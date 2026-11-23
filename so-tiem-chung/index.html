@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
-<title>DIAG · Sổ tiêm chủng — prototype bản 7</title>
+<title>DIAG · Sổ tiêm chủng — prototype bản 8</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -233,7 +233,8 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 2px}
 .tic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center}
 .tlab{height:30px;font-size:11.5px;line-height:14px;font-weight:600;text-align:center}
-.newb{position:absolute;top:0;right:6px;height:18px;padding:0 6px;border-radius:9px;border:2px solid #fff;background:#C9301C;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center}
+.numb{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:11px;border:2px solid #fff;background:#C9301C;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.tile .numb{position:absolute;top:-2px;right:calc(50% - 36px)}
 .hcard{border-radius:22px;box-shadow:0 4px 11px rgba(15,28,42,.09);padding:16px;display:flex;flex-direction:column;gap:12px}
 .h17{margin:0;font-size:17px;font-weight:700}
 .ubox{width:44px;height:44px;border-radius:12px;background:#E3F0FD;color:#0766F7;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -260,7 +261,6 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
 .mlist{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;padding:14px;background:#fff;border-radius:12px}
 .mic{width:40px;height:40px;border-radius:20px;background:#E6F0FE;color:#0766F7;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.newi{height:20px;padding:0 8px;border-radius:10px;background:#C9301C;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;flex-shrink:0}
 
 /* lock screen */
 .lock{position:absolute;inset:0;background:#1B2733;color:#fff;display:flex;flex-direction:column;align-items:center;padding:74px 12px 0}
@@ -292,16 +292,25 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
   <aside class="side">
     <header class="intro">
       <h1>Sổ tiêm chủng</h1>
-      <p><span class="ver">Bản 7</span>Đã cập nhật theo góp ý ngày 10/11/2026: danh sách "Các mũi …" ở màn chi tiết mũi tiêm không còn dòng "Hoàn thành phác đồ"; nhãn này chỉ hiện ở "Mũi tiếp theo". App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
+      <p><span class="ver">Bản 8</span>Đã cập nhật theo góp ý ngày 23/11/2026: Trang chủ không còn thẻ "Nhắc lịch tiêm", và nút "Tiêm chủng" hiện một số do BE trả về thay cho nhãn "Mới". App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
       <p>Hồ sơ đang chọn trong app: Nguyễn Minh An, 7 tháng tuổi (tài khoản của mẹ, Trần Thu Hà). Bấm trực tiếp trên điện thoại để đi theo luồng, hoặc chọn màn trong danh sách. Trên máy tính có thể dùng phím ← →.</p>
     </header>
 
     <section class="panel">
-      <h2>Đã sửa ở bản 7 (góp ý 10/11/2026)</h2>
+      <h2>Đã sửa ở bản 8 (góp ý 23/11/2026)</h2>
+      <ul>
+        <li><b>Trang chủ:</b> bỏ thẻ "Nhắc lịch tiêm" (màn A).</li>
+        <li><b>Số thay cho nhãn "Mới":</b> nút "Tiêm chủng" trên Trang chủ và dòng "Sổ tiêm chủng" ở tab Hồ Sơ Của Tôi hiện một số do BE trả về (màn A, A2). Số 0 thì không hiện; trên 99 thì hiện "99+".</li>
+        <li><b>Cách đếm (đề xuất, cần BO xác nhận):</b> số lịch cần chú ý, gồm lịch hẹn trong 30 ngày tới và lịch đã bỏ lỡ trong 1 tháng qua. Ở dữ liệu mẫu là 2: Cúm hẹn 16/11 và Não mô cầu bỏ lỡ 24/10. Số không mất khi mở sổ; số đổi khi lịch hẹn thay đổi.</li>
+      </ul>
+    </section>
+
+    <details class="panel">
+      <summary>Đã sửa ở bản 7 (góp ý 10/11/2026)</summary>
       <ul>
         <li><b>Danh sách mũi ở màn chi tiết:</b> "Các mũi Rota virus" dừng ở mũi cuối, bỏ dòng "Hoàn thành phác đồ" ở cuối danh sách (màn E2). Nhãn xanh "Hoàn thành phác đồ" chỉ hiện ở "Mũi tiếp theo" của mũi cuối; thẻ nhóm ở tab Đã tiêm vẫn giữ nhãn này.</li>
       </ul>
-    </section>
+    </details>
 
     <details class="panel">
       <summary>Đã sửa ở bản 6 (trả lời BO cho bản 5, 07/11/2026)</summary>
@@ -379,12 +388,12 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
         <li>Không nhắc lịch đã bỏ lỡ; lịch đó chỉ hiện trong sổ.</li>
         <li>Thông báo đến app của tài khoản có hồ sơ đó, kể cả hồ sơ con. Chạm vào thì app chuyển sang đúng hồ sơ rồi mở mũi tiêm.</li>
         <li>Thông báo cũng lưu trong mục Thông báo của app.</li>
-        <li>Thẻ "Nhắc lịch tiêm" trên Trang chủ: lịch hẹn gần nhất trong 30 ngày tới của hồ sơ đang chọn, thêm dòng đỏ nếu có lịch bỏ lỡ trong 1 tháng qua.</li>
+        <li>Trang chủ không còn thẻ "Nhắc lịch tiêm" (góp ý 23/11/2026). Nút "Tiêm chủng" hiện số lịch cần chú ý do BE trả về.</li>
       </ul>
     </section>
 
     <button type="button" class="reset" id="resetBtn">Đặt lại dữ liệu mẫu</button>
-    <p class="foot">DIAG Patient iOS · bản thiết kế nháp, bản 7 (10/11/2026). Tên người, số điện thoại, PID và các mũi tiêm là dữ liệu mẫu. Tên và địa chỉ Trung tâm Y khoa Diag Cao Thắng lấy từ danh sách chi nhánh trong app; 1900 1717 là tổng đài DIAG.</p>
+    <p class="foot">DIAG Patient iOS · bản thiết kế nháp, bản 8 (23/11/2026). Tên người, số điện thoại, PID và các mũi tiêm là dữ liệu mẫu. Tên và địa chỉ Trung tâm Y khoa Diag Cao Thắng lấy từ danh sách chi nhánh trong app; 1900 1717 là tổng đài DIAG.</p>
   </aside>
 </div>
 
@@ -547,8 +556,13 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
     return items;
   }
   function upItems() { return upcomingItems().filter(function (x) { return x.d.st === 'up'; }).sort(byDate); }
-  /* A missed appointment stays in Sắp tới and on the Home card for one month from its date; Đã tiêm keeps it (BO, 06/11/2026). */
+  /* A missed appointment stays in Sắp tới for one month from its date; Đã tiêm keeps it (BO, 06/11/2026). */
   function missedItems() { return upcomingItems().filter(function (x) { return x.d.st === 'over' && TODAY <= plusMonth(x.d.date); }).sort(byDate); }
+  /* badge_number from BE (23/11/2026). Proposed rule: appointments due within 30 days plus missed ones still inside their month. */
+  function badgeNumber() {
+    return upItems().filter(function (x) { return daysFrom(x.d.date) <= 30; }).length + missedItems().length;
+  }
+  function badgeHtml(n) { return n > 0 ? '<span class="numb">' + (n > 99 ? '99+' : n) + '</span>' : ''; }
   function doneTotal() { return SERIES.reduce(function (n, s) { return n + doneN(s); }, 0); }
   function seg(active) {
     var missed = missedItems().length;
@@ -613,9 +627,9 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
     return '<button class="card help" data-act="call"><span class="hbox">' + ic('headset', 20) + '</span>' +
       '<span class="col"><span class="t16">' + title + '</span><span class="t14 lh2">' + body + '</span></span>' + chev() + '</button>';
   }
-  function tile(label, color, icon, attrs, isNew) {
+  function tile(label, color, icon, attrs, badge) {
     return '<button class="tile" ' + attrs + '><span class="tic" style="background:' + color + ';box-shadow:0 4px 10px ' + hexA(color, 0.45) + '">' +
-      ic(icon, 26, '#fff', 2) + '</span>' + (isNew ? '<span class="newb">Mới</span>' : '') + '<span class="tlab">' + label + '</span></button>';
+      ic(icon, 26, '#fff', 2) + '</span>' + badgeHtml(badge || 0) + '<span class="tlab">' + label + '</span></button>';
   }
   function tabbar(active) {
     var t = [['home', 'Trang chủ', 'A'], ['calTab', 'Lịch Hẹn'], ['doc', 'Kết Quả'], ['user', 'Hồ Sơ Của Tôi', 'A2']];
@@ -633,43 +647,24 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
 
   /* ---------- screens ---------- */
   function scrA() {
-    var missed = missedItems();
-    var next = upcomingItems().filter(function (x) { return x.d.st === 'up' && daysFrom(x.d.date) <= 30; }).sort(byDate)[0];
-    var card = '';
-    if (next || missed.length) {
-      card = '<section class="card hcard" aria-label="Nhắc lịch tiêm">' +
-        '<div class="between"><h2 class="h17">Nhắc lịch tiêm</h2><button class="lnk" data-go="B">Sổ tiêm chủng</button></div>' +
-        (next
-          ? '<button class="row" ' + doseAttrs('up', next.s.id, next.d.n) + '><span class="ubox">' + ic('syringe', 22, 'currentColor', 1.9) + '</span>' +
-            '<span class="col"><span class="t16">' + next.s.disease + ' · Mũi ' + next.d.n + '</span>' +
-            '<span class="bl14">' + ic('clock', 14, 'currentColor', 2.2) + wd(next.d.date) + ', ' + dm(next.d.date) + ' · ' + rel(next.d.date).toLowerCase() + '</span>' +
-            '<span class="t14 ell">' + CENTER.name + '</span></span>' + chev() + '</button>'
-          : '') +
-        (next && missed.length ? '<span class="divider"></span>' : '') +
-        (missed.length
-          ? '<button class="row missrow" data-go="B">' + ic('alert', 17, 'currentColor', 2.2) + '<span class="grow">' + missed.length + ' lịch tiêm đã bị bỏ lỡ</span>' + chev() + '</button>'
-          : '') +
-        '</section>';
-    }
     return '<div class="hhead">' + avatarSeal('an', 46) + '<span class="col"><span class="t13">Xin chào,</span><span class="hn">NGUYỄN MINH AN</span></span>' +
       '<button class="hic" ' + OUT + ' aria-label="Thông báo">' + ic('bell', 23, '#0766F7', 1.9) + '</button></div>' +
       '<div class="body hb">' +
         '<nav class="qa" aria-label="Truy cập nhanh">' +
           tile('Đặt lịch hẹn', '#0766F7', 'calPlus', OUT) +
           tile('Kết quả', '#12BAB4', 'doc', OUT) +
-          tile('Tiêm chủng', '#13A36B', 'syringe', 'data-go="B"', true) +
+          tile('Tiêm chủng', '#13A36B', 'syringe', 'data-go="B"', badgeNumber()) +
           tile('Ưu đãi', '#E8412C', 'tag', OUT) +
         '</nav>' +
-        card +
         '<div class="skel" aria-hidden="true"><i style="width:40%"></i><i style="width:90%"></i><i style="width:75%"></i></div>' +
         '<div class="skel" aria-hidden="true"><i style="width:55%"></i><i style="width:85%"></i></div>' +
       '</div>' + tabbar('A');
   }
 
   function scrA2() {
-    function mrow(icon, title, attrs, isNew) {
+    function mrow(icon, title, attrs, badge) {
       return '<button class="mrow" ' + attrs + '><span class="mic">' + ic(icon, 18) + '</span><span class="grow t16n">' + title + '</span>' +
-        (isNew ? '<span class="newi">Mới</span>' : '') + ic('chev', 16, '#A3A9AF', 2.2, 'chev') + '</button>';
+        badgeHtml(badge || 0) + ic('chev', 16, '#A3A9AF', 2.2, 'chev') + '</button>';
     }
     return '<header class="ptop"><h1>Hồ Sơ Của Tôi</h1></header>' +
       '<div class="body pb">' +
@@ -681,7 +676,7 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
         '<div class="mlist">' +
           mrow('qr', 'Mã của tôi', OUT) +
           mrow('kit', 'Hồ sơ bệnh án điện tử', OUT) +
-          mrow('syringe', 'Sổ tiêm chủng', 'data-go="B"', true) +
+          mrow('syringe', 'Sổ tiêm chủng', 'data-go="B"', badgeNumber()) +
           mrow('gift', 'Thử thách', OUT) +
           mrow('tag', 'Khuyến mãi của tôi', OUT) +
           mrow('doc', 'Đơn hàng đã mua', OUT) +
@@ -852,12 +847,13 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
   var SCREENS = [
     { id: 'A', g: 0, name: 'Trang chủ · lối vào', render: scrA, notes: [
       'Trang chủ đang chọn hồ sơ Nguyễn Minh An. Đổi hồ sơ bằng nút ⇆ trên ảnh đại diện như hiện nay; sổ tiêm chủng luôn theo hồ sơ đang chọn.',
-      'Nút nhanh "Tiêm chủng" có nhãn "Mới"; bật/tắt bằng cấu hình CDN như các nút khác. Màu xanh lá #13A36B là màu mới, cần thống nhất với Android.',
-      'Thẻ "Nhắc lịch tiêm" hiện lịch hẹn gần nhất trong 30 ngày tới, thêm dòng đỏ khi có lịch bỏ lỡ trong 1 tháng qua (cùng quy tắc với tab Sắp tới). Không có gì thì ẩn thẻ.',
-      'Thử bấm: nút Tiêm chủng, thẻ nhắc, dòng đỏ, hoặc tab Hồ Sơ Của Tôi.'] },
+      'Nút nhanh "Tiêm chủng" hiện số do BE trả về thay cho nhãn "Mới". Đề xuất: số lịch cần chú ý, gồm lịch hẹn trong 30 ngày tới và lịch bỏ lỡ trong 1 tháng qua (ở đây là 2). Số 0 thì không hiện; trên 99 thì hiện "99+".',
+      'Bật/tắt bằng cấu hình CDN như các nút khác. Màu xanh lá #13A36B là màu mới, cần thống nhất với Android.',
+      'Bỏ thẻ "Nhắc lịch tiêm" theo góp ý 23/11/2026.',
+      'Thử bấm: nút Tiêm chủng, hoặc tab Hồ Sơ Của Tôi.'] },
     { id: 'A2', g: 0, name: 'Hồ Sơ Của Tôi · lối vào', render: scrA2, notes: [
-      'Dòng "Sổ tiêm chủng" ngay dưới "Hồ sơ bệnh án điện tử", để khách không có nhắc lịch vẫn tìm được sổ.',
-      'Cùng kiểu dòng menu đang có trong tab; nhãn "Mới" bỏ sau vài phiên bản.',
+      'Dòng "Sổ tiêm chủng" ngay dưới "Hồ sơ bệnh án điện tử": lối vào thứ hai, ngoài nút trên Trang chủ.',
+      'Cùng kiểu dòng menu đang có trong tab, với cùng số như nút Tiêm chủng trên Trang chủ.',
       'Thử bấm dòng Sổ tiêm chủng.'] },
     { id: 'B', g: 1, name: 'Sổ tiêm chủng · Sắp tới', render: scrB, notes: [
       'Sổ hiện theo hồ sơ (PID) đang chọn trong app; một dòng tên cho biết đang xem sổ của ai.',
