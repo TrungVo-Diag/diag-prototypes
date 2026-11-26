@@ -292,16 +292,17 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
   <aside class="side">
     <header class="intro">
       <h1>Sổ tiêm chủng</h1>
-      <p><span class="ver">Bản 8</span>Đã cập nhật theo góp ý ngày 23/11/2026: Trang chủ không còn thẻ "Nhắc lịch tiêm", và nút "Tiêm chủng" hiện một số do BE trả về thay cho nhãn "Mới". App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
+      <p><span class="ver">Bản 8</span>Đã cập nhật theo góp ý ngày 23/11/2026: Trang chủ không còn thẻ "Nhắc lịch tiêm", và nút "Tiêm chủng" hiện một số do BE trả về thay cho nhãn "Mới". Cách đếm và mốc 30 ngày theo BE ngày 25/11/2026. App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
       <p>Hồ sơ đang chọn trong app: Nguyễn Minh An, 7 tháng tuổi (tài khoản của mẹ, Trần Thu Hà). Bấm trực tiếp trên điện thoại để đi theo luồng, hoặc chọn màn trong danh sách. Trên máy tính có thể dùng phím ← →.</p>
     </header>
 
     <section class="panel">
-      <h2>Đã sửa ở bản 8 (góp ý 23/11/2026)</h2>
+      <h2>Đã sửa ở bản 8 (góp ý 23/11/2026, cập nhật theo BE ngày 26/11/2026)</h2>
       <ul>
         <li><b>Trang chủ:</b> bỏ thẻ "Nhắc lịch tiêm" (màn A).</li>
         <li><b>Số thay cho nhãn "Mới":</b> nút "Tiêm chủng" trên Trang chủ và dòng "Sổ tiêm chủng" ở tab Hồ Sơ Của Tôi hiện một số do BE trả về (màn A, A2). Số 0 thì không hiện; trên 99 thì hiện "99+".</li>
-        <li><b>Cách đếm (đề xuất, cần BO xác nhận):</b> số lịch cần chú ý, gồm lịch hẹn trong 30 ngày tới và lịch đã bỏ lỡ trong 1 tháng qua. Ở dữ liệu mẫu là 2: Cúm hẹn 16/11 và Não mô cầu bỏ lỡ 24/10. Số không mất khi mở sổ; số đổi khi lịch hẹn thay đổi.</li>
+        <li><b>Cách đếm (BE chốt 25/11/2026):</b> số lịch hẹn từ 30 ngày trước (đã bỏ lỡ) đến 30 ngày tới. Ở dữ liệu mẫu là 2: Cúm hẹn 16/11 và Não mô cầu bỏ lỡ 24/10. Lịch hẹn xa hơn 30 ngày vẫn hiện ở tab Sắp tới nhưng không được đếm. Số không mất khi mở sổ; số đổi khi lịch hẹn thay đổi.</li>
+        <li><b>Lịch đã bỏ lỡ:</b> hiện ở tab Sắp tới 30 ngày kể từ ngày hẹn, thay cho 1 tháng (BE đổi ngày 25/11/2026). Lịch hẹn 24/10 hiện đến hết 23/11, thay vì 24/11.</li>
       </ul>
     </section>
 
@@ -453,10 +454,6 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
     return 'Còn ' + m + ' tháng';
   }
   /* the same day one month later, or that month's last day */
-  function plusMonth(d) {
-    var b = parse(d), last = new Date(b.getFullYear(), b.getMonth() + 2, 0).getDate();
-    return new Date(b.getFullYear(), b.getMonth() + 1, Math.min(b.getDate(), last));
-  }
 
   /* ---------- sample data (made up, except the branch) ---------- */
   var PROFILES = {
@@ -556,9 +553,9 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
     return items;
   }
   function upItems() { return upcomingItems().filter(function (x) { return x.d.st === 'up'; }).sort(byDate); }
-  /* A missed appointment stays in Sắp tới for one month from its date; Đã tiêm keeps it (BO, 06/11/2026). */
-  function missedItems() { return upcomingItems().filter(function (x) { return x.d.st === 'over' && TODAY <= plusMonth(x.d.date); }).sort(byDate); }
-  /* badge_number from BE (23/11/2026). Proposed rule: appointments due within 30 days plus missed ones still inside their month. */
+  /* A missed appointment stays in Sắp tới while it is at most 30 days old; Đã tiêm keeps it (BE's Rule 7, 25/11/2026; one month before). */
+  function missedItems() { return upcomingItems().filter(function (x) { return x.d.st === 'over' && daysFrom(x.d.date) >= -30; }).sort(byDate); }
+  /* upcoming_count from BE's upcoming-count endpoint (Rule 10, 25/11/2026): appointments from 30 days ago (missed) to 30 days ahead. */
   function badgeNumber() {
     return upItems().filter(function (x) { return daysFrom(x.d.date) <= 30; }).length + missedItems().length;
   }
@@ -847,7 +844,7 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
   var SCREENS = [
     { id: 'A', g: 0, name: 'Trang chủ · lối vào', render: scrA, notes: [
       'Trang chủ đang chọn hồ sơ Nguyễn Minh An. Đổi hồ sơ bằng nút ⇆ trên ảnh đại diện như hiện nay; sổ tiêm chủng luôn theo hồ sơ đang chọn.',
-      'Nút nhanh "Tiêm chủng" hiện số do BE trả về thay cho nhãn "Mới". Đề xuất: số lịch cần chú ý, gồm lịch hẹn trong 30 ngày tới và lịch bỏ lỡ trong 1 tháng qua (ở đây là 2). Số 0 thì không hiện; trên 99 thì hiện "99+".',
+      'Nút nhanh "Tiêm chủng" hiện số do BE trả về thay cho nhãn "Mới": số lịch hẹn từ 30 ngày trước (đã bỏ lỡ) đến 30 ngày tới (ở đây là 2). Số 0 thì không hiện; trên 99 thì hiện "99+".',
       'Bật/tắt bằng cấu hình CDN như các nút khác. Màu xanh lá #13A36B là màu mới, cần thống nhất với Android.',
       'Bỏ thẻ "Nhắc lịch tiêm" theo góp ý 23/11/2026.',
       'Thử bấm: nút Tiêm chủng, hoặc tab Hồ Sơ Của Tôi.'] },
@@ -859,11 +856,11 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
       'Sổ hiện theo hồ sơ (PID) đang chọn trong app; một dòng tên cho biết đang xem sổ của ai.',
       'Chỉ có các ngày hẹn y tá đã ghi sau mỗi mũi tiêm. Vắc xin chưa tiêm mũi nào thì không có lịch hẹn.',
       'Lịch đã bỏ lỡ (từ ngày sau ngày hẹn) nằm trên cùng, màu đỏ, với câu "Lịch tiêm vắc xin đã bị bỏ lỡ." như VNVC và nút "Gọi CSKH" để khách hỏi lại lịch tiêm.',
-      'Lịch bỏ lỡ chỉ hiện ở tab này 1 tháng kể từ ngày hẹn (BO đã xác nhận): Não mô cầu hẹn 24/10 thì hiện đến hết 24/11/2026, sau đó chỉ còn ở tab Đã tiêm.',
+      'Lịch bỏ lỡ chỉ hiện ở tab này 30 ngày kể từ ngày hẹn (BE đổi từ 1 tháng, 25/11/2026): Não mô cầu hẹn 24/10 thì hiện đến hết 23/11/2026, sau đó chỉ còn ở tab Đã tiêm.',
       'Mỗi lịch hẹn có tên, địa chỉ Trung tâm Y khoa Diag Cao Thắng và nút "Chỉ đường" (Google Maps, không có thì Apple Maps); không ghi giờ tiêm. Nhiều mũi hẹn cùng ngày gộp thành một buổi.'] },
     { id: 'C', g: 1, name: 'Sổ tiêm chủng · Đã tiêm', render: scrC, notes: [
       'Nhóm theo bệnh, nhóm mới tiêm gần nhất lên trước. Tên nhóm là tên ngắn BE trả về theo mã nhóm vắc xin (Phế cầu, Não mô cầu…); không còn dòng mô tả dài.',
-      'Còn mũi tiếp theo thì ngày hẹn hiện ngay trong nhóm; lịch đã bỏ lỡ vẫn hiện ở đây sau 1 tháng. Mũi cuối, hoặc vắc xin chỉ 1 mũi, y tá ghi "Hoàn thành phác đồ" và nhóm có nhãn xanh (ví dụ Rota virus).',
+      'Còn mũi tiếp theo thì ngày hẹn hiện ngay trong nhóm; lịch đã bỏ lỡ vẫn hiện ở đây sau 30 ngày. Mũi cuối, hoặc vắc xin chỉ 1 mũi, y tá ghi "Hoàn thành phác đồ" và nhóm có nhãn xanh (ví dụ Rota virus).',
       'Mũi tiêm nơi khác: Phế cầu mũi 1 tiêm ở nơi khác, mũi 2 và 3 tại DIAG, nên mũi 1 hiện "Chưa xác định" và không tính vào số mũi. Chạm vào để xem (màn E3).',
       'Tên vắc xin hiện đúng như y tá nhập (ví dụ mũi Phế cầu 3).',
       'Thẻ "Thiếu lịch sử tiêm chủng tại DIAG?" (tiêu đề theo BO) gọi CSKH 1900 1717; dùng cả khi thông tin mũi tiêm chưa đúng.'] },
@@ -877,7 +874,7 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
       '"Các mũi Cúm" chỉ gồm mũi đã tiêm và ngày hẹn này, không đoán các mũi sau.'] },
     { id: 'D2', g: 1, name: 'Chi tiết lịch đã bỏ lỡ', render: scrD2, notes: [
       'Câu "Lịch tiêm vắc xin đã bị bỏ lỡ." như VNVC và nút "Gọi CSKH" (1900 1717) để khách hỏi lại lịch tiêm. Không có Chỉ đường, Thêm vào Lịch hay phần tiêm bù.',
-      'Mở từ tab Sắp tới trong 1 tháng kể từ ngày hẹn; sau đó vẫn mở được từ tab Đã tiêm.'] },
+      'Mở từ tab Sắp tới trong 30 ngày kể từ ngày hẹn; sau đó vẫn mở được từ tab Đã tiêm.'] },
     { id: 'E', g: 1, name: 'Chi tiết mũi đã tiêm', render: scrE, notes: [
       'Hiện đúng những gì y tá ghi: tên vắc xin (gồm nhà sản xuất, số lô, liều nếu có), nơi tiêm và ngày hẹn mũi tiếp theo.',
       'Tiêu đề là tên ngắn của nhóm (Phế cầu), không còn dòng mô tả dài.',
