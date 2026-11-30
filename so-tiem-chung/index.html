@@ -292,15 +292,16 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
   <aside class="side">
     <header class="intro">
       <h1>Sổ tiêm chủng</h1>
-      <p><span class="ver">Bản 9</span>Đã cập nhật theo góp ý QC ngày 27/11/2026: tab Đã tiêm xếp các mũi trong mỗi nhóm theo số mũi (Mũi 1 → Mũi 2 → …), và màn chi tiết mũi không còn PID. App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
+      <p><span class="ver">Bản 9</span>Đã cập nhật theo góp ý QC ngày 27/11/2026: tab Đã tiêm xếp các mũi trong mỗi nhóm theo số mũi (Mũi 1 → Mũi 2 → …), và màn chi tiết mũi không còn PID. Thông báo nhắc lịch theo BE ngày 27/11/2026: chạm vào mở tab Sắp tới. App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
       <p>Hồ sơ đang chọn trong app: Nguyễn Minh An, 7 tháng tuổi (tài khoản của mẹ, Trần Thu Hà). Bấm trực tiếp trên điện thoại để đi theo luồng, hoặc chọn màn trong danh sách. Trên máy tính có thể dùng phím ← →.</p>
     </header>
 
     <section class="panel">
-      <h2>Đã sửa ở bản 9 (góp ý QC 27/11/2026)</h2>
+      <h2>Đã sửa ở bản 9 (góp ý QC 27/11/2026; nhắc lịch theo BE)</h2>
       <ul>
         <li><b>Thứ tự mũi trong một nhóm:</b> tab Đã tiêm xếp theo số mũi từ trên xuống, Mũi 1 → Mũi 2 → Mũi 3, rồi tới lịch hẹn mũi tiếp theo; giống phần "Các mũi …" ở màn chi tiết (màn C). Trước đây mũi mới nhất nằm trên cùng.</li>
         <li><b>Bỏ PID:</b> màn chi tiết mũi chỉ còn tên, ngày sinh, giới tính (màn E, E2). Sổ theo tài khoản, gồm mọi PID của cùng một người, chứ không theo một PID.</li>
+        <li><b>Thông báo nhắc lịch (BE đã làm, 27/11/2026):</b> chạm vào mở tab Sắp tới của sổ, không mở thẳng một mũi, vì thông báo không kèm ngày hẹn. Mỗi SMS một thông báo, nên hai mũi hẹn cùng ngày là hai thông báo (màn J).</li>
       </ul>
     </section>
 
@@ -390,12 +391,12 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
     </section>
 
     <section class="panel">
-      <h2>Nhắc lịch (theo BO)</h2>
+      <h2>Nhắc lịch</h2>
       <ul>
-        <li><b>8:00 sáng, 2 ngày trước ngày hẹn:</b> BE gửi thông báo trong app, cùng lúc với SMS.</li>
-        <li><b>Nội dung giống SMS, có dấu:</b> "Xin chào {tên}, bạn có lịch hẹn tiêm ngừa ngày {ngày hẹn} tại DIAG. Rất mong được đón tiếp và phục vụ." Tiêu đề đề xuất: "Nhắc lịch tiêm".</li>
+        <li><b>8:00 sáng, 2 ngày trước ngày hẹn:</b> BE gửi thông báo trong app, cùng lúc với SMS; mỗi SMS một thông báo. Không có SMS (đơn không có số điện thoại) thì không có thông báo; lịch hẹn của mũi HIS Admin thêm tay không được nhắc.</li>
+        <li><b>Nội dung giống SMS, có dấu:</b> "Xin chào {tên}, bạn có lịch hẹn tiêm ngừa ngày {ngày hẹn} tại DIAG. Rất mong được đón tiếp và phục vụ." Tiêu đề: "Nhắc lịch tiêm".</li>
         <li>Không nhắc lịch đã bỏ lỡ; lịch đó chỉ hiện trong sổ.</li>
-        <li>Thông báo đến app của tài khoản có hồ sơ đó, kể cả hồ sơ con. Chạm vào thì app chuyển sang đúng hồ sơ rồi mở mũi tiêm.</li>
+        <li>Thông báo đến máy đang mở hồ sơ của người được tiêm, như các thông báo khác. Chạm vào thì app mở tab Sắp tới của sổ, chuyển về đúng hồ sơ trước nếu máy đã chuyển sang hồ sơ khác.</li>
         <li>Thông báo cũng lưu trong mục Thông báo của app.</li>
         <li>Trang chủ không còn thẻ "Nhắc lịch tiêm" (góp ý 23/11/2026). Nút "Tiêm chủng" hiện số lịch cần chú ý do BE trả về.</li>
       </ul>
@@ -843,7 +844,7 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
         '<span class="between"><span class="nt">' + title + '</span><span class="ntime">' + time + '</span></span><span class="nb">' + body + '</span></span></button>';
     }
     return '<div class="lock"><div class="ldate">Thứ Bảy, 14 tháng 11</div><div class="ltime">8:00</div><div class="nstack">' +
-      n('Nhắc lịch tiêm', smsText('Nguyễn Minh An', '16/11/2026'), 'bây giờ', doseAttrs('up', 'flu', 2)) +
+      n('Nhắc lịch tiêm', smsText('Nguyễn Minh An', '16/11/2026'), 'bây giờ', 'data-go="B"') +
       '</div></div>';
   }
 
@@ -899,8 +900,8 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
       'Thẻ gọi CSKH dùng chung tiêu đề "Thiếu lịch sử tiêm chủng tại DIAG?" (BO, 07/11/2026). Y tá tra được mũi tiêm trên cổng tiêm chủng quốc gia; BE đang kiểm tra có đẩy đủ dữ liệu đó về app được không.'] },
     { id: 'J', g: 2, name: 'Thông báo nhắc lịch', render: scrJ, dark: true, notes: [
       'BE gửi lúc 8:00 sáng, 2 ngày trước ngày hẹn, cùng lúc và cùng nội dung với SMS, thêm dấu cho dễ đọc.',
-      'Tiêu đề "Nhắc lịch tiêm" là đề xuất. Mỗi ngày hẹn một thông báo; chạm vào mở mũi tiêm đó, hoặc tab Sắp tới nếu hôm đó có nhiều mũi.',
-      'Gửi đến app của tài khoản có hồ sơ đó, kể cả hồ sơ con. Chạm vào thì app chuyển sang đúng hồ sơ trước.',
+      'Tiêu đề "Nhắc lịch tiêm". Mỗi SMS một thông báo: hai mũi hẹn cùng ngày là hai thông báo. Chạm vào mở tab Sắp tới của sổ; thông báo không kèm ngày hẹn nên không mở thẳng một mũi (BE, 27/11/2026).',
+      'Gửi đến máy đang mở hồ sơ của người được tiêm, như các thông báo khác; không có SMS (đơn không có số điện thoại) thì không có thông báo. Nếu máy đã chuyển sang hồ sơ khác trong tài khoản, chạm vào thì app chuyển về đúng hồ sơ trước.',
       'Không nhắc khi đã bỏ lỡ lịch. Thử bấm thông báo.'] }
   ];
   var PARENT = { A2: 'A', B: 'A', C: 'A', C2: 'A', D: 'B', D2: 'B', E: 'C', E2: 'C', E3: 'C', J: 'A' };
