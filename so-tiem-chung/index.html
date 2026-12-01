@@ -298,7 +298,7 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
   <aside class="side">
     <header class="intro">
       <h1>Sổ tiêm chủng</h1>
-      <p><span class="ver">Bản 10</span>Đã cập nhật theo góp ý BO sau buổi demo ngày 30/11/2026: tab Sắp tới thay câu "Không cần đặt lịch trước" bằng thẻ khuyến nghị tiêm nhắc cúm mỗi năm; tab Đã tiêm nhắc Cúm cần tiêm hằng năm; bỏ thẻ gọi CSKH ở tab Đã tiêm và ở mũi chưa xác định. App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
+      <p><span class="ver">Bản 10</span>Đã cập nhật theo góp ý BO sau buổi demo ngày 30/11/2026: tab Sắp tới thay câu "Không cần đặt lịch trước" bằng thẻ khuyến nghị tiêm nhắc cúm mỗi năm, và màn chi tiết mũi sắp tới cũng bỏ câu này; tab Đã tiêm nhắc Cúm cần tiêm hằng năm; bỏ thẻ gọi CSKH ở tab Đã tiêm và ở mũi chưa xác định. App đang được làm theo bản này. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Sáu 06/11/2026.</p>
       <p>Hồ sơ đang chọn trong app: Nguyễn Minh An, 7 tháng tuổi (tài khoản của mẹ, Trần Thu Hà). Bấm trực tiếp trên điện thoại để đi theo luồng, hoặc chọn màn trong danh sách. Trên máy tính có thể dùng phím ← →.</p>
     </header>
 
@@ -307,6 +307,7 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
       <ul>
         <li><b>Tab Sắp tới:</b> bỏ câu "Không cần đặt lịch trước: đến DIAG vào ngày hẹn…" cuối tab; thay bằng thẻ "Khuyến nghị · Tiêm nhắc cúm mỗi năm" (màn B).</li>
         <li><b>Tab Đã tiêm:</b> nhóm Cúm đã có mũi tiêm hiện thêm dòng nhỏ "Cúm cần tiêm nhắc hằng năm" dưới tên nhóm (màn C).</li>
+        <li><b>Màn chi tiết mũi sắp tới:</b> bỏ luôn câu "Không cần đặt lịch trước. Đến DIAG vào ngày hẹn…" (màn D), như tab Sắp tới.</li>
         <li><b>Bỏ thẻ gọi CSKH</b> "Thiếu lịch sử tiêm chủng tại DIAG?" cuối tab Đã tiêm (màn C) và ở mũi chưa xác định (màn E3). Sổ trống (màn C2) vẫn giữ nút Gọi CSKH; lịch đã bỏ lỡ vẫn có nút Gọi CSKH để hỏi lại lịch.</li>
       </ul>
     </section>
@@ -794,7 +795,6 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
     return nav('Mũi tiêm sắp tới') + '<div class="body">' +
       '<section class="card hero">' + chip + '<h2>' + s.disease + '</h2><div class="t15">' + s.vaccine + '</div>' +
         stats('MŨI', d.n, 'NGÀY HẸN', d.date, wd(d.date)) + '</section>' +
-      '<div class="note blue">' + ic('info', 17) + '<span>Không cần đặt lịch trước. Đến DIAG vào ngày hẹn để được khám sàng lọc và tiêm.</span></div>' +
       '<div class="lbl">Nơi tiêm</div>' +
       '<section class="card kv"><div class="kvr top"><span class="col"><span class="t15b">' + CENTER.name + '</span><span class="t14">' + CENTER.addr + '</span>' +
         '</span></div></section>' +
@@ -897,7 +897,8 @@ body.narrow .intro h1{font-size:24px;line-height:30px}
       'Nút chính "Chỉ đường" tới Trung tâm Y khoa Diag Cao Thắng. "Thêm vào Lịch" tạo sự kiện cả ngày, có sẵn tên và địa chỉ.',
       'Không ghi giờ tiêm, vì có lúc bác sĩ và y tá tiêm cả buổi tối, Chủ nhật.',
       '"Chuẩn bị trước khi tiêm" theo đúng nội dung BO gửi; sửa được qua CMS.',
-      '"Các mũi Cúm" chỉ gồm mũi đã tiêm và ngày hẹn này, không đoán các mũi sau.'] },
+      '"Các mũi Cúm" chỉ gồm mũi đã tiêm và ngày hẹn này, không đoán các mũi sau.',
+      'Không còn câu "Không cần đặt lịch trước…" (01/12/2026), như tab Sắp tới.'] },
     { id: 'D2', g: 1, name: 'Chi tiết lịch đã bỏ lỡ', render: scrD2, notes: [
       'Câu "Lịch tiêm vắc xin đã bị bỏ lỡ." như VNVC và nút "Gọi CSKH" (1900 1717) để khách hỏi lại lịch tiêm. Không có Chỉ đường, Thêm vào Lịch hay phần tiêm bù.',
       'Mở từ tab Sắp tới trong 30 ngày kể từ ngày hẹn; sau đó vẫn mở được từ tab Đã tiêm.'] },
