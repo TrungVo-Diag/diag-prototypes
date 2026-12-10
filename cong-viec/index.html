@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Công việc Sapoche</title>
-<meta name="claude:search" content="Prototype bấm được của module Công việc (Job, Task, checklist) trên app nhân viên Sapoche, bản 2. Người xem chọn vai trò nhân viên, quản lý chi nhánh hay quản lý Hội sở rồi bấm qua từng màn trên một điện thoại giả lập; ghi chú thiết kế, bảng đối chiếu API và câu hỏi mở nằm bên cạnh. Giống bản mock-up của một ứng dụng giao việc và duyệt kết quả, thay cho ticket Jira.">
+<meta name="claude:search" content="Prototype bấm được của module Công việc (Job, Task, checklist) trên app nhân viên Sapoche của Diag. Người xem chọn vai trò nhân viên, quản lý chi nhánh hay quản lý Hội sở rồi bấm qua từng màn trên một điện thoại giả lập; ghi chú thiết kế, bảng đối chiếu API và câu hỏi mở nằm bên cạnh. Đầu trang xanh Diag có logo Diag, màn chính của app có thanh tiêu đề xanh. Giống bản mock-up của một ứng dụng giao việc và duyệt kết quả, thay cho ticket Jira.">
 <style>
 /* VOICE work: an internal design review for BO, backend and mobile
    IDEA the Sapoche staff app on a real phone, with the reviewer's notes pinned beside it
    PICTURE the clickable phone itself: every screen of the Task module, live
-   COLOUR DIAG blue #0766F7 on white app surfaces; status colours only for status
+   COLOUR Diag blue #0766F7 leads: the masthead with the Diag logo and the module's main headers; white app surfaces; status colours only for status
    TYPE system sans (SF / Roboto), as the Flutter app renders
    LAYOUT phone sticky left, notes right; below 980px the notes stack under the phone */
-:root{color-scheme:light dark;--pg:light-dark(#E8EDF4,#0D131A);--pink:light-dark(#0F1C2A,#E6EDF5);--pmut:light-dark(#4A535C,#A9B4C0);--pnl:light-dark(#fff,#16202B);--pln:light-dark(#DCE3EB,#26323F);--phv:light-dark(#F1F5FA,#1D2935);--pcur:light-dark(#E6F0FE,#16304F);--acc:#0766F7}
+:root{color-scheme:light dark;--pg:light-dark(#E2EAF8,#09111D);--pink:light-dark(#0D1B2E,#E6EDF7);--pmut:light-dark(#46536A,#A7B4C6);--pnl:light-dark(#fff,#121C2B);--pln:light-dark(#D3DDEE,#23324A);--phv:light-dark(#EEF3FB,#1A273A);--pcur:light-dark(#E3EDFE,#14305A);--acc:#0766F7;--logo:url("data:image/png;base64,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")}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -30,13 +30,19 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pager button:disabled{opacity:.45;cursor:default}
 .pager span{min-width:96px;text-align:center;font-size:14px;font-weight:600;color:var(--pmut)}
 .side{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding-top:4px}
-.swap{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--pnl);border:1px solid var(--pln);margin-bottom:12px}
-.swap a,.swap span{height:34px;padding:0 14px;border-radius:10px;display:flex;align-items:center;font-size:14px;font-weight:650;color:var(--pmut);text-decoration:none}
-.swap span{background:var(--acc);color:#fff}
-.intro h1{margin:0 0 8px;font-size:32px;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
-.intro p{margin:0;font-size:15px;line-height:22px;color:var(--pmut);max-width:680px}
-.intro p+p{margin-top:6px}
-.ver{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.intro{border-radius:24px;padding:16px 22px 22px;background:#0766F7;color:#fff}
+.brand{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
+.logo{display:block;flex-shrink:0;background:currentColor;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.brand .logo{width:80px;height:40px}
+.bapp{font-size:14px;font-weight:600;line-height:20px;padding-left:14px;border-left:1px solid rgba(255,255,255,.5)}
+.swap{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:rgba(3,37,99,.22);margin-left:auto}
+.swap a,.swap span{height:34px;padding:0 14px;border-radius:10px;display:flex;align-items:center;font-size:14px;font-weight:650;color:#fff;text-decoration:none}
+.swap a:hover{background:rgba(255,255,255,.14)}
+.swap a:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.swap span{background:#fff;color:#0766F7}
+.intro h1{margin:0 0 10px;font-size:34px;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;color:#fff}
+.intro p{margin:0;font-size:15px;line-height:22px;color:#fff;max-width:680px}
+.intro p+p{margin-top:8px}
 .panel{background:var(--pnl);border-radius:18px;padding:16px 18px;border:1px solid var(--pln)}
 .panel h2{margin:0 0 8px;font-size:17px;line-height:22px}
 .panel p{margin:0 0 8px;font-size:14px;line-height:21px;color:var(--pmut)}
@@ -73,7 +79,6 @@ details.panel[open]>summary{margin-bottom:10px}
 .item[aria-current=true] .code{background:var(--acc);color:#fff}
 .item .who{margin-left:auto;font-size:12px;font-weight:600;color:var(--pmut);flex-shrink:0}
 .item .gd{margin-left:auto;font-size:11px;font-weight:700;color:#8A4B00;background:#FFF1D6;padding:2px 8px;border-radius:10px;flex-shrink:0}
-.item .b2{margin-left:auto;font-size:11px;font-weight:700;color:#0564BB;background:#E3F0FD;padding:2px 8px;border-radius:10px;flex-shrink:0}
 .notes-title{display:flex;align-items:center;gap:8px}
 .notes-title .code{min-width:32px;height:24px;padding:0 6px;border-radius:7px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .dbt{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
@@ -112,20 +117,31 @@ body.narrow .intro h1{font-size:26px}
 .nav .back,.nav .act{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#0766F7}
 .nav .act{margin-left:auto}
 .nav .txt{height:44px;padding:0 8px;margin-left:auto;color:#0766F7;font-size:15px;font-weight:600}
-.top{padding:52px 16px 0;background:#fff;flex-shrink:0}
+.top{padding:52px 16px 20px;background:#0766F7;color:#fff;flex-shrink:0}
 .top .row1{display:flex;align-items:center;gap:10px;height:44px}
-.top h1{margin:0;font-size:26px;font-weight:750;letter-spacing:-.3px;flex:1}
+.top h1{margin:0;font-size:26px;font-weight:750;letter-spacing:-.3px;flex:1;color:#fff}
 .ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#3B444D;background:#F1F3F6;flex-shrink:0;position:relative}
-.top .sub{font-size:13px;color:#6F777F;margin:0 0 10px}
+.top .sub{font-size:13px;font-weight:500;color:#fff;margin:0 0 12px}
+.top .ibtn{background:rgba(255,255,255,.16);color:#fff}
+.top .lnk{color:#fff}
+.top+.body{position:relative;margin-top:-16px;border-radius:20px 20px 0 0;background:#F4F6F9;padding-top:14px}
 .seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#EEF1F5;margin:0 0 10px}
 .seg button{flex:1;height:34px;border-radius:9px;font-size:14px;font-weight:600;color:#4A535C;display:flex;align-items:center;justify-content:center;gap:5px}
 .seg button[aria-pressed=true]{background:#fff;color:#0F1C2A;box-shadow:0 1px 2px rgba(15,28,42,.12)}
 .seg .n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E1E6EC;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .seg .n.red{background:#FDE7E7;color:#B42318}
+.top .seg{background:rgba(3,37,99,.24)}
+.top .seg button{color:#fff}
+.top .seg button[aria-pressed=true]{background:#fff;color:#0766F7;box-shadow:0 1px 3px rgba(3,37,99,.25)}
+.top .seg .n{background:#fff;color:#0766F7}
+.top .seg button[aria-pressed=true] .n{background:#E3F0FD;color:#0564BB}
+.top .seg .n.red,.top .seg button[aria-pressed=true] .n.red{background:#FDE7E7;color:#B42318}
 .fchips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;margin:0 -16px;scrollbar-width:none}
 .fchips::-webkit-scrollbar{display:none}
 .fchip{height:32px;padding:0 12px;border-radius:16px;border:1px solid #DDE2E8;background:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;color:#3B444D}
 .fchip[aria-pressed=true]{background:#0F1C2A;border-color:#0F1C2A;color:#fff}
+.top .fchip{background:rgba(3,37,99,.22);border-color:rgba(255,255,255,.3);color:#fff}
+.top .fchip[aria-pressed=true]{background:#fff;border-color:#fff;color:#0766F7}
 .fchip .d{width:7px;height:7px;border-radius:4px}
 .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px 24px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
 .body::-webkit-scrollbar{display:none}
@@ -178,7 +194,7 @@ body.narrow .intro h1{font-size:26px}
 .ring.WAITING_REVIEW{border-color:#E8A317;background:#FFF1D6}
 .ring.REJECTED{border-color:#D92D20;background:#FEE4E2}
 .ring.COMPLETED{border-color:#12A150;background:#12A150;color:#fff}
-.ring.lock{border-style:dashed}
+.ring.wait{border-style:dashed}
 .tmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:12.5px;color:#6F777F}
 .tmeta .x{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .tmeta svg,.kv svg,.lbl svg,.note svg,.row svg{flex-shrink:0}
@@ -256,7 +272,7 @@ textarea.inp{resize:none;min-height:84px}
 .opt{min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid #D5DAE0;background:#fff;font-size:14.5px;font-weight:600;color:#3B444D}
 .opt[aria-pressed=true]{border-color:#0766F7;background:#E8F1FE;color:#0564BB}
 .num{display:flex;align-items:center;border:1px solid #D5DAE0;border-radius:12px;background:#fff;overflow:hidden;height:48px}
-.num button{width:48px;height:48px;font-size:22px;color:#0766F7;flex-shrink:0}
+.num button{width:48px;height:48px;font-size:22px;color:#0766F7;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .num input{flex:1;border:0;text-align:center;font-size:18px;font-weight:650;height:46px;background:transparent;font-variant-numeric:tabular-nums}
 .sw{width:50px;height:30px;border-radius:15px;background:#D5DAE0;position:relative;flex-shrink:0;transition:background .15s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
@@ -298,7 +314,7 @@ textarea.inp{resize:none;min-height:84px}
 .hbar{padding:52px 16px 8px;background:#fff;display:flex;align-items:center;gap:10px;border-bottom:1px solid #E9ECF0;flex-shrink:0}
 .hbtn{height:48px;width:100%;border-radius:24px;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative}
 .hbtn .hb{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#fff;color:#D92D20;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.hnew{position:absolute;left:12px;top:-8px;font-size:10.5px;font-weight:800;color:#0C7640;background:#E3FCEF;border:1.5px solid #fff;padding:1px 7px;border-radius:9px}
+.hnew{position:absolute;z-index:1;left:12px;top:-8px;font-size:10.5px;font-weight:800;color:#0C7640;background:#E3FCEF;border:1.5px solid #fff;padding:1px 7px;border-radius:9px}
 /* lock screen */
 .lock{position:absolute;inset:0;background:linear-gradient(170deg,#1B3A63,#0B1726 70%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:96px 14px 0}
 .lock .time{font-size:84px;font-weight:600;letter-spacing:-2px;line-height:1}
@@ -348,26 +364,15 @@ textarea.inp{resize:none;min-height:84px}
 
   <aside class="side">
     <header class="intro">
-      <nav class="swap" aria-label="Chọn bản"><span aria-current="page">App mobile</span><a href="web.html">Web</a></nav>
-      <h1>Công việc (Job · Task) trên app Sapoche</h1>
-      <p><span class="ver">Bản 2</span>Chỉnh theo tài liệu API của backend (thư mục task-management/BE trong doc-context, 09–10/12/2026): chỗ nào khác bản 1 thì theo backend. Tài khoản quản trị dùng web ERP; app không làm cho quản trị. Prototype bấm được, dữ liệu mẫu; mốc thời gian là Thứ Hai 07/12/2026, 9:41.</p>
+      <div class="brand">
+        <span class="logo" role="img" aria-label="Diag"></span>
+        <span class="bapp">App Sapoche</span>
+        <nav class="swap" aria-label="Chọn bản"><span aria-current="page">App mobile</span><a href="web.html">Web</a></nav>
+      </div>
+      <h1>Công việc (Job · Task)</h1>
+      <p>Prototype bấm được của module giao việc và duyệt kết quả cho nhân viên Diag, theo tài liệu API của backend (doc-context, thư mục task-management/BE). Tài khoản quản trị dùng web ERP; app không làm cho quản trị. Dữ liệu mẫu; mốc thời gian là Thứ Hai 07/12/2026, 9:41.</p>
       <p>Chọn vai trò để xem app như nhân viên chi nhánh, quản lý chi nhánh hay quản lý Hội sở. Bấm trực tiếp trên điện thoại hoặc chọn màn trong danh sách; trên máy tính dùng phím ← →.</p>
     </header>
-
-    <section class="panel">
-      <h2>Bản 2 khác bản 1 thế nào</h2>
-      <ul>
-        <li><b>Ai tạo việc:</b> trên app chỉ quản lý chi nhánh tạo, trong chi nhánh mình: task cho một nhân viên hoặc cả chi nhánh, giao nhiều nhân viên cùng lúc, việc con. Nhân viên và Hội sở không có nút +; bỏ "Báo sự cố thiết bị" gửi Phòng IT (màn K, M3, N–N3).</li>
-        <li><b>Job là một đợt giao (batch):</b> một việc giao cùng lúc cho nhiều chi nhánh hoặc nhiều nhân viên. Không còn bối cảnh, điều kiện hoàn thành, hạn chung, người duyệt chung, nút nhắc và Đóng Job; hạn, tệp hướng dẫn, người duyệt nằm trên từng task. Job nhiều chi nhánh tạo trên web (màn G, H, H3).</li>
-        <li><b>Việc nhiều bước</b> thành task cha và việc con, thay cho Job nhiều bước (màn H2).</li>
-        <li><b>Nhận việc</b> là hai lệnh của backend, nhận rồi bắt đầu; app vẫn một nút. Nhận trước giờ bắt đầu được (màn B2, C).</li>
-        <li><b>Bị yêu cầu làm lại:</b> bấm "Bắt đầu làm lại" rồi mới sửa checklist và nộp lại; lời nhắn của người duyệt vẫn hiện khi đang làm lại (màn C3, C5).</li>
-        <li><b>Duyệt</b> theo từng bài nộp; không chỉ định người duyệt thì người giao duyệt. Hủy chỉ khi chưa nộp, không kèm lý do.</li>
-        <li><b>Quá hạn</b> tính cả việc đang chờ duyệt; đúng hạn hay trễ vẫn tính theo giờ nộp.</li>
-        <li><b>Ảnh minh chứng</b> tải lên trước rồi mới nộp: JPEG, PNG hoặc PDF, tối đa 20 MB một tệp.</li>
-        <li>Bỏ màn P2 (Job tự động từ quy trình Sapoche): backend chưa có nguồn tạo này. Trao đổi và Thông báo giữ như bản 1, chờ backend có API.</li>
-      </ul>
-    </section>
 
     <section class="panel">
       <h2>Xem với vai trò</h2>
@@ -440,7 +445,7 @@ textarea.inp{resize:none;min-height:84px}
         <li><b>Giao việc của chi nhánh cho một người:</b> app giữ <code>target_type = BRANCH</code> và thêm <code>assigned_user_id</code>, như khi nhân viên nhận việc. Đúng không?</li>
         <li><b>Sửa, hủy:</b> quyền nào, ai được làm? App cho quản lý của chi nhánh có task.</li>
         <li><b>Lọc "Tôi giao":</b> thêm tham số lọc theo người giao cho <code>GET /tasks</code>.</li>
-        <li><b>Trao đổi trong task:</b> có làm không (đề xuất cũ: dùng lại <code>/api/threads</code> của Recollect)?</li>
+        <li><b>Trao đổi trong task:</b> có làm không (đề xuất: dùng lại <code>/api/threads</code> của Recollect)?</li>
         <li><b>Thông báo:</b> danh sách thông báo trong app, và push mang những trường nào để mở đúng task.</li>
         <li><b>Tệp cho Job:</b> tệp gắn theo từng task; giao nhiều nhân viên thì đính tệp thế nào?</li>
         <li><b>Lịch định kỳ:</b> Job kèm tên lịch ("06:00 hằng ngày") được không? Chỉ quản trị đọc được lịch.</li>
@@ -462,7 +467,7 @@ textarea.inp{resize:none;min-height:84px}
     </section>
 
     <button type="button" class="reset" id="resetBtn">Đặt lại dữ liệu mẫu</button>
-    <p class="foot">Sapoche app · Công việc · bản thiết kế nháp, bản 2 (10/12/2026). Tên người, chi nhánh, số liệu và nội dung công việc là dữ liệu mẫu.</p>
+    <p class="foot">Diag · App Sapoche · Công việc · bản thiết kế nháp, bản 1 (10/12/2026). Tên người, chi nhánh, số liệu và nội dung công việc là dữ liệu mẫu.</p>
   </aside>
 </div>
 <script>
@@ -725,7 +730,7 @@ function prio(p, s) {
 }
 function ring(t) {
   var c = cks(t), pct = c.n ? Math.max(8, Math.round(c.d / c.n * 100)) : 30;
-  return '<span class="ring ' + t.st + (notStarted(t) ? ' lock' : '') + '" style="--p:' + pct + '%">' + (t.st === 'COMPLETED' ? ic('check', 13, '#fff', 3.4) : t.st === 'REJECTED' ? ic('undo', 11, '#D92D20', 3) : '') + '</span>';
+  return '<span class="ring ' + t.st + (notStarted(t) ? ' wait' : '') + '" style="--p:' + pct + '%">' + (t.st === 'COMPLETED' ? ic('check', 13, '#fff', 3.4) : t.st === 'REJECTED' ? ic('undo', 11, '#D92D20', 3) : '') + '</span>';
 }
 function who(t) {
   if (t.u) return '<span class="x">' + av(t.u, 18) + esc(P(t.u).s) + '</span>';
@@ -997,11 +1002,12 @@ function scrInbox() {
 }
 
 /* ---------- E2: push ---------- */
+var APPIC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.6"/><path d="M6.5 8.3v5.2M8.6 8.3v5.2M10.4 8.3v5.2M12.8 8.3v5.2M14.6 8.3v5.2M17.4 8.3v5.2"/><path d="M6.5 16h.01M9 16h.01M11.5 16h.01M14 16h.01M16.5 16h.01"/></svg>';
 function scrPush() {
   return '<div class="lock"><div class="date">Thứ Hai, 7 tháng 12</div><div class="time">9:41</div><div style="height:28px"></div>' +
-    '<button class="pn" data-act="pushopen" data-task="t2"><span class="pi">' + ic('list', 20, '#fff') + '</span><span class="col"><span class="between"><span class="t13 b">SAPOCHE · CÔNG VIỆC</span><span class="t12">hôm qua</span></span><span class="t14 b">Cần làm lại: Treo poster Tết 2027</span><span class="t14 cl2">Hải Yến: Poster bên trái dán lệch, che mất mã QR. Em dán lại cho thẳng rồi chụp chính diện…</span></span></button>' +
-    '<button class="pn" data-act="pushopen" data-task="t4"><span class="pi" style="background:#D92D20">' + ic('alert', 20, '#fff') + '</span><span class="col"><span class="between"><span class="t13 b">SAPOCHE · CÔNG VIỆC</span><span class="t12">08:00</span></span><span class="t14 b">Quá hạn: Gửi lại 3 mẫu bị lỗi barcode</span><span class="t14">Hạn 17:00 hôm qua. Bấm để mở task.</span></span></button>' +
-    '<button class="pn" data-act="pushopen" data-task="t3"><span class="pi" style="background:#0E7490">' + ic('store', 20, '#fff') + '</span><span class="col"><span class="between"><span class="t13 b">SAPOCHE · CÔNG VIỆC</span><span class="t12">00:00</span></span><span class="t14 b">Việc mới cho CN Phú Nhuận</span><span class="t14 cl2">Kiểm kê vật tư lấy mẫu tuần 50, mở lúc 14:00. Ai rảnh bấm Nhận việc.</span></span></button></div>';
+    '<button class="pn" data-act="pushopen" data-task="t2"><span class="pi">' + APPIC + '</span><span class="col"><span class="between"><span class="t13 b">SAPOCHE · CÔNG VIỆC</span><span class="t12">hôm qua</span></span><span class="t14 b">Cần làm lại: Treo poster Tết 2027</span><span class="t14 cl2">Hải Yến: Poster bên trái dán lệch, che mất mã QR. Em dán lại cho thẳng rồi chụp chính diện…</span></span></button>' +
+    '<button class="pn" data-act="pushopen" data-task="t4"><span class="pi">' + APPIC + '</span><span class="col"><span class="between"><span class="t13 b">SAPOCHE · CÔNG VIỆC</span><span class="t12">08:00</span></span><span class="t14 b">Quá hạn: Gửi lại 3 mẫu bị lỗi barcode</span><span class="t14">Hạn 17:00 hôm qua. Bấm để mở task.</span></span></button>' +
+    '<button class="pn" data-act="pushopen" data-task="t3"><span class="pi">' + APPIC + '</span><span class="col"><span class="between"><span class="t13 b">SAPOCHE · CÔNG VIỆC</span><span class="t12">00:00</span></span><span class="t14 b">Việc mới cho CN Phú Nhuận</span><span class="t14 cl2">Kiểm kê vật tư lấy mẫu tuần 50, mở lúc 14:00. Ai rảnh bấm Nhận việc.</span></span></button></div>';
 }
 
 /* ---------- G: jobs ---------- */
@@ -1168,54 +1174,54 @@ function sheetHtml() {
 var SCREENS = [
   { c: 'A', t: 'Trang chủ Sapoche: nút Công việc', role: 'staff', scr: 'home', g: 'Nhân viên chi nhánh · Ngọc Ánh',
     n: ['Nút "Công việc" cho nhân viên, quản lý chi nhánh và quản lý Hội sở, đặt đầu danh sách; các nút khác giữ như app hiện tại.', 'Số đỏ: việc người dùng còn phải làm (cần làm, đang làm, cần làm lại) đã quá hạn hoặc hạn hôm nay. App đếm từ <code>GET /me/tasks</code>; 0 thì không hiện.', 'Tài khoản quản trị (<code>role = ADMIN</code>): app báo dùng Công việc trên web ERP, không mở module.'] },
-  { c: 'B', t: 'Việc của tôi', role: 'staff', scr: 'my', seg: 'mine', b2: 1,
+  { c: 'B', t: 'Việc của tôi', role: 'staff', scr: 'my', seg: 'mine',
     n: ['Nhân viên có 2 tab: <b>Của tôi</b>, <b>Chi nhánh</b>. Tab <b>Cần duyệt</b> chỉ hiện khi được chỉ định duyệt; không có nút + vì nhân viên không tạo việc.', 'Của tôi nhóm theo hạn: Quá hạn (đỏ), Hôm nay, Ngày mai, Tuần này, Sau; việc xong hôm nay ở cuối. Việc đang chờ duyệt quá hạn cũng vào nhóm Quá hạn, như backend tính.', 'Thẻ: vòng trạng thái, tiêu đề, trạng thái, hạn, checklist, số trao đổi, loại việc; việc thuộc Job mang tiêu đề của Job nên thẻ hiện loại việc.', 'API: <code>GET /me/tasks?sort=due_at</code>. Tên người, loại việc và tiến độ checklist trên thẻ backend chưa trả trong danh sách (câu hỏi 1, 2).'] },
-  { c: 'B2', t: 'Việc của chi nhánh', role: 'staff', scr: 'my', seg: 'branch', b2: 1,
+  { c: 'B2', t: 'Việc của chi nhánh', role: 'staff', scr: 'my', seg: 'branch',
     n: ['Việc giao cho cả chi nhánh (<code>target_type = BRANCH</code>), từ <code>GET /me/branch-tasks</code>.', 'Chưa có người nhận: mở việc rồi bấm "Nhận việc và bắt đầu". App gọi <code>claim</code> rồi <code>start</code>; người bấm thành người làm, người sau nhận lỗi đã có người nhận.', 'Đang có người làm hiện tên người làm. Việc định kỳ (mở ca, đóng ca, kiểm kê) đến theo lịch quản trị đặt trên web.'] },
-  { c: 'C', t: 'Task chưa tới giờ bắt đầu', role: 'staff', scr: 'task', p: { id: 't3' }, base: { scr: 'my', seg: 'branch' }, b2: 1,
+  { c: 'C', t: 'Task chưa tới giờ bắt đầu', role: 'staff', scr: 'task', p: { id: 't3' }, base: { scr: 'my', seg: 'branch' },
     n: ['<code>start_at</code> chưa tới: xem trước nội dung, nhận việc trước được; checklist và nộp mở khi tới giờ. Backend có chặn trước <code>start_at</code> không: câu hỏi 12.', 'Nút "Nhận việc" chỉ nhận; tới giờ bấm Bắt đầu làm.', 'Thông tin: trường INPUT của loại việc, mô tả, tệp hướng dẫn. Lịch sử: "Hệ thống" tạo theo lịch (<code>actor_id</code> NULL).'] },
-  { c: 'C2', t: 'Task đang làm: tick checklist', role: 'staff', scr: 'task', p: { id: 't1' }, base: { scr: 'my', seg: 'mine' }, b2: 1,
+  { c: 'C2', t: 'Task đang làm: tick checklist', role: 'staff', scr: 'task', p: { id: 't1' }, base: { scr: 'my', seg: 'mine' },
     n: ['Tick lưu ngay từng mục (<code>PATCH /tasks/{id}/checklists/{itemId}</code>), chỉ khi task đang làm.', 'Nhãn "Bắt buộc" theo <code>is_required</code>; loại Kiểm tra PCCC yêu cầu tick đủ mục bắt buộc mới nộp được. Bấm Nộp kết quả khi chưa đủ thì các mục còn thiếu được tô vàng.', 'Tệp hướng dẫn nằm trên task (backend gắn tệp theo từng task). Thẻ Job: đợt giao 12 chi nhánh, bấm để xem phần của chi nhánh mình.', 'Trao đổi: 2 tin gần nhất (chưa có API, câu hỏi 8).'] },
-  { c: 'D', t: 'Nộp kết quả', role: 'staff', scr: 'submit', p: { id: 't1' }, base: { scr: 'task', p: { id: 't1' } }, demo: true, b2: 1,
+  { c: 'D', t: 'Nộp kết quả', role: 'staff', scr: 'submit', p: { id: 't1' }, base: { scr: 'task', p: { id: 't1' } }, demo: true,
     n: ['Form vẽ theo trường RESULT trong <code>config_snapshot</code> của task: số có nút −/+, chọn một là các nút lựa chọn.', 'Ảnh minh chứng bắt buộc khi <code>requires_attachment</code>. Khi bấm nộp, app tải từng ảnh lên trước (JPEG, PNG, PDF, tối đa 20 MB), rồi gửi bài nộp kèm id ảnh.', 'Bài nộp có <code>Idempotency-Key</code>: mất mạng giữa chừng, thử lại không tạo bài nộp thứ hai; ảnh đã lên không tải lại.', 'Loại cần duyệt thành Chờ duyệt; không cần duyệt thành Hoàn thành ngay.'] },
   { c: 'D2', t: 'Đã nộp, chờ duyệt', role: 'staff', scr: 'task', p: { id: 't1' }, base: { scr: 'my', seg: 'mine' }, setup: 'submitT1',
     n: ['Sau khi nộp: thẻ vàng "chờ Thanh Hương duyệt", kết quả đã nộp hiện bên dưới.', 'Nộp trước hạn thì không tính trễ dù duyệt muộn: backend tính đúng hạn theo giờ nộp bài được duyệt.', 'Đang chờ duyệt thì người làm không sửa được.'] },
-  { c: 'C3', t: 'Task cần làm lại', role: 'staff', scr: 'task', p: { id: 't2' }, base: { scr: 'my', seg: 'mine' }, b2: 1,
+  { c: 'C3', t: 'Task cần làm lại', role: 'staff', scr: 'task', p: { id: 't2' }, base: { scr: 'my', seg: 'mine' },
     n: ['REJECTED: thẻ đỏ kèm lời nhắn của người duyệt.', 'Nút "Bắt đầu làm lại" (<code>POST /start</code>, Cần làm lại → Đang làm), rồi mới sửa checklist và nộp lại. Backend cũng cho nộp lại thẳng; app chọn bắt đầu lại trước để người làm sửa được checklist.', 'Mỗi lần nộp là một bài nộp mới; app hiện lần mới nhất, các lần trước gấp lại.'] },
-  { c: 'C5', t: 'Đang làm lại sau khi bị trả về', role: 'staff', scr: 'task', p: { id: 't2' }, base: { scr: 'my', seg: 'mine' }, setup: 'restartT2', b2: 1,
+  { c: 'C5', t: 'Đang làm lại sau khi bị trả về', role: 'staff', scr: 'task', p: { id: 't2' }, base: { scr: 'my', seg: 'mine' }, setup: 'restartT2',
     n: ['Sau "Bắt đầu làm lại": task Đang làm, lời nhắn của người duyệt vẫn ở đầu màn để người làm sửa đúng chỗ.', 'Checklist tick lại được. Nút "Nộp lại kết quả": form điền sẵn số liệu lần trước, chỉ cần chụp lại ảnh.'] },
   { c: 'C4', t: 'Task hoàn thành', role: 'staff', scr: 'task', p: { id: 't5' }, base: { scr: 'my', seg: 'branch' },
     n: ['Thẻ xanh: ai hoàn thành, lúc nào, đúng hạn hay không.', 'Task chi nhánh lưu <code>completed_by</code>: người thực tế làm (Minh Tâm). Lịch sử có hai dòng: nhận việc, bắt đầu làm.', 'Loại Checklist vận hành ca không cần duyệt: nộp là hoàn thành.'] },
-  { c: 'T', t: 'Trao đổi trong task', role: 'staff', scr: 'thread', p: { id: 't1' }, base: { scr: 'task', p: { id: 't1' } }, b2: 1,
-    n: ['Backend chưa có API trao đổi (câu hỏi 8). Màn này giữ như bản 1 để BO xem; đề xuất cũ là dùng lại dịch vụ bình luận <code>/api/threads</code> đang chạy cho Recollect.', '@nhắc tên gửi thông báo cho người được nhắc.'] },
-  { c: 'E', t: 'Thông báo', role: 'staff', scr: 'inbox', b2: 1,
+  { c: 'T', t: 'Trao đổi trong task', role: 'staff', scr: 'thread', p: { id: 't1' }, base: { scr: 'task', p: { id: 't1' } },
+    n: ['Backend chưa có API trao đổi (câu hỏi 8). Màn này để BO xem trước; đề xuất dùng lại dịch vụ bình luận <code>/api/threads</code> đang chạy cho Recollect.', '@nhắc tên gửi thông báo cho người được nhắc.'] },
+  { c: 'E', t: 'Thông báo', role: 'staff', scr: 'inbox',
     n: ['Gom mọi thay đổi: được giao, quá hạn, bị yêu cầu làm lại, được duyệt, việc mới của chi nhánh.', 'Chạm vào mở đúng task. Số trên tab là số chưa đọc.', 'Backend mới có đăng ký thiết bị cho push, chưa có danh sách thông báo (câu hỏi 9). Nếu không làm, bỏ tab này và chỉ dùng push.'] },
-  { c: 'E2', t: 'Thông báo đẩy', role: 'staff', scr: 'push', b2: 1,
-    n: ['Đăng ký thiết bị: <code>POST /me/devices</code> (token, <code>installation_secret</code>) khi đăng nhập, <code>DELETE /me/devices/{id}</code> khi đăng xuất. App Sapoche chưa có FCM: cần thêm <code>firebase_messaging</code>, APNs cho iOS.', 'Chạm vào push mở chi tiết task; nội dung push backend chưa mô tả (câu hỏi 9).', 'Mốc nhắc đề xuất: lúc được giao, 2 giờ trước hạn, 8:00 sáng sau ngày quá hạn, khi bị yêu cầu làm lại, khi được duyệt.'] },
-  { c: 'M', t: 'Việc của chi nhánh (quản lý)', role: 'bm', scr: 'my', seg: 'branch', g: 'Quản lý chi nhánh · Quốc Huy', b2: 1,
+  { c: 'E2', t: 'Thông báo đẩy', role: 'staff', scr: 'push',
+    n: ['Đăng ký thiết bị: <code>POST /me/devices</code> (token, <code>installation_secret</code>) khi đăng nhập, <code>DELETE /me/devices/{id}</code> khi đăng xuất. App Sapoche chưa có FCM: cần thêm <code>firebase_messaging</code>, APNs cho iOS.', 'Chạm vào push mở chi tiết task; nội dung push backend chưa mô tả (câu hỏi 9).', 'Push luôn mang biểu tượng app Sapoche như iOS hiển thị; loại thông báo nằm ở đầu tiêu đề: Cần làm lại, Quá hạn, Việc mới.', 'Mốc nhắc đề xuất: lúc được giao, 2 giờ trước hạn, 8:00 sáng sau ngày quá hạn, khi bị yêu cầu làm lại, khi được duyệt.'] },
+  { c: 'M', t: 'Việc của chi nhánh (quản lý)', role: 'bm', scr: 'my', seg: 'branch', g: 'Quản lý chi nhánh · Quốc Huy',
     n: ['Quản lý chi nhánh thấy mọi việc của chi nhánh và giao việc chưa có người nhận cho nhân viên; nhân viên vẫn tự nhận được nếu quản lý chưa giao.', 'Nút + chỉ có ở quản lý chi nhánh: tạo việc trong chi nhánh mình.', 'Tab Tôi giao: bài nộp chờ duyệt (việc quản lý giao, không chỉ định người duyệt thì quản lý duyệt) và việc lẻ đã giao.'] },
-  { c: 'M2', t: 'Giao task cho nhân viên', role: 'bm', scr: 'task', p: { id: 't3' }, base: { scr: 'my', seg: 'branch' }, sheet: 'assign', b2: 1,
+  { c: 'M2', t: 'Giao task cho nhân viên', role: 'bm', scr: 'task', p: { id: 't3' }, base: { scr: 'my', seg: 'branch' }, sheet: 'assign',
     n: ['Danh sách nhân viên chi nhánh (<code>GET /users</code>) kèm số việc đang mở, để chia đều.', 'Giao: <code>POST /tasks/{id}/assign</code>. App giữ việc là việc của chi nhánh và thêm người làm, như khi nhân viên tự nhận (câu hỏi 5).', 'Đổi người được khi task chưa nộp.'] },
-  { c: 'M3', t: 'Menu ⋯: đổi hạn, việc con, hủy', role: 'bm', scr: 'task', p: { id: 't4' }, base: { scr: 'my', seg: 'given' }, sheet: 'more', b2: 1,
+  { c: 'M3', t: 'Menu ⋯: đổi hạn, việc con, hủy', role: 'bm', scr: 'task', p: { id: 't4' }, base: { scr: 'my', seg: 'given' }, sheet: 'more',
     n: ['Quản lý của chi nhánh có task: giao hoặc đổi người làm, đổi hạn (<code>PATCH /tasks/{id}</code>), thêm việc con, hủy (<code>POST /cancel</code>). Ma trận phân quyền chưa ghi quyền sửa và hủy (câu hỏi 6).', 'Đổi hạn tính lại quá hạn ngay; thử Đổi hạn trên việc đang quá hạn này.', 'Hủy chỉ khi Cần làm hoặc Đang làm, không kèm lý do (backend không nhận lý do).'] },
-  { c: 'K', t: 'Tạo task cho nhân viên hoặc cả chi nhánh', role: 'bm', scr: 'my', seg: 'given', sheet: 'quick', b2: 1,
-    n: ['Mở từ nút +: một bảng gọn, giao việc trong vài giây. Giao cho: một nhân viên chi nhánh, hoặc cả chi nhánh (ai rảnh thì nhận).', 'Không chọn người duyệt: loại việc cần duyệt thì người giao duyệt. Hạn gợi ý theo thời lượng của loại việc.', '<code>POST /tasks</code> có <code>Idempotency-Key</code>; ảnh hướng dẫn tải lên ngay sau khi task được tạo.', 'Bỏ "Báo sự cố thiết bị" của bản 1: nhân viên không tạo task, và quản lý chi nhánh chỉ giao trong chi nhánh mình (câu hỏi 4).'] },
-  { c: 'N', t: 'Giao nhiều nhân viên · 1 Nội dung', role: 'bm', scr: 'cj', p: { step: 1 }, base: { scr: 'jobs' }, b2: 1,
-    n: ['Thay "Tạo Job giao nhiều chi nhánh" của bản 1: quản lý chi nhánh giao một việc cho nhiều nhân viên chi nhánh mình (<code>POST /task-batches</code>). Job nhiều chi nhánh tạo trên web.', 'Chọn mẫu: điền sẵn tiêu đề, loại việc, mô tả, ưu tiên, checklist và số liệu nhập sẵn của mẫu.', 'Bỏ bối cảnh, điều kiện hoàn thành và tệp của Job: backend không có; nội dung nằm ở mô tả và checklist của từng việc.'] },
-  { c: 'N2', t: 'Giao nhiều nhân viên · 2 Checklist', role: 'bm', scr: 'cj', p: { step: 2 }, base: { scr: 'cj', p: { step: 1 } }, b2: 1,
+  { c: 'K', t: 'Tạo task cho nhân viên hoặc cả chi nhánh', role: 'bm', scr: 'my', seg: 'given', sheet: 'quick',
+    n: ['Mở từ nút +: một bảng gọn, giao việc trong vài giây. Giao cho: một nhân viên chi nhánh, hoặc cả chi nhánh (ai rảnh thì nhận).', 'Không chọn người duyệt: loại việc cần duyệt thì người giao duyệt. Hạn gợi ý theo thời lượng của loại việc.', '<code>POST /tasks</code> có <code>Idempotency-Key</code>; ảnh hướng dẫn tải lên ngay sau khi task được tạo.', 'Nhân viên không tạo task; quản lý chi nhánh chỉ giao trong chi nhánh mình (câu hỏi 4).'] },
+  { c: 'N', t: 'Giao nhiều nhân viên · 1 Nội dung', role: 'bm', scr: 'cj', p: { step: 1 }, base: { scr: 'jobs' },
+    n: ['Quản lý chi nhánh giao một việc cho nhiều nhân viên chi nhánh mình (<code>POST /task-batches</code>). Job giao nhiều chi nhánh tạo trên web.', 'Chọn mẫu: điền sẵn tiêu đề, loại việc, mô tả, ưu tiên, checklist và số liệu nhập sẵn của mẫu.', 'Job không có bối cảnh, điều kiện hoàn thành hay tệp riêng; nội dung nằm ở mô tả và checklist của từng việc.'] },
+  { c: 'N2', t: 'Giao nhiều nhân viên · 2 Checklist', role: 'bm', scr: 'cj', p: { step: 2 }, base: { scr: 'cj', p: { step: 1 } },
     n: ['Checklist cho mỗi việc; bật tắt bắt buộc từng mục.', 'Yêu cầu khi nộp (tick đủ, ảnh, duyệt) theo loại công việc, chỉ xem, không sửa ở đây: backend chụp cấu hình của loại vào từng task.', 'Số liệu phải báo hiện ra để người giao biết nhân viên sẽ điền gì.'] },
-  { c: 'N3', t: 'Giao nhiều nhân viên · 3 Giao cho, hạn', role: 'bm', scr: 'cj', p: { step: 3 }, base: { scr: 'cj', p: { step: 2 } }, b2: 1,
+  { c: 'N3', t: 'Giao nhiều nhân viên · 3 Giao cho, hạn', role: 'bm', scr: 'cj', p: { step: 3 }, base: { scr: 'cj', p: { step: 2 } },
     n: ['Từng nhân viên (<code>user_ids</code>): mỗi người một việc. Cả chi nhánh (<code>branch_ids</code> là chi nhánh mình): một việc, ai rảnh thì nhận.', 'Hạn chót bắt buộc, gợi ý theo thời lượng của mẫu; bắt đầu để trống được. Lịch lặp lại đặt trên web.', 'Giao: tạo một Job và các việc, nhân viên nhận push; app mở Job vừa tạo, tiến độ theo người làm.'] },
-  { c: 'H3', t: 'Job của Hội sở: phần của chi nhánh', role: 'bm', scr: 'job', p: { id: 'pccc' }, base: { scr: 'jobs' }, b2: 1,
+  { c: 'H3', t: 'Job của Hội sở: phần của chi nhánh', role: 'bm', scr: 'job', p: { id: 'pccc' }, base: { scr: 'jobs' },
     n: ['Quản lý chi nhánh mở Job 12 chi nhánh của Hội sở: thấy việc của chi nhánh mình, và tổng số việc, số xong của cả Job.', 'Chi tiết theo trạng thái và theo chi nhánh chỉ người tạo Job thấy. Ai thấy Job nào backend chưa ghi rõ (câu 8 trong tài liệu tích hợp mobile).'] },
-  { c: 'F', t: 'Cần duyệt, việc đã giao', role: 'hq', scr: 'my', seg: 'given', g: 'Quản lý Hội sở · Thanh Hương', b2: 1,
+  { c: 'F', t: 'Cần duyệt, việc đã giao', role: 'hq', scr: 'my', seg: 'given', g: 'Quản lý Hội sở · Thanh Hương',
     n: ['Chờ bạn duyệt lên đầu, bài nộp cũ nhất trước (<code>GET /reviews/pending</code>).', 'Job của bạn: mỗi Job một dòng, chỉ có tổng và số xong như danh sách của backend.', 'Hội sở không có nút + trên app: theo ma trận, chỉ quản trị và quản lý chi nhánh tạo việc. Hội sở "khởi tạo" việc bằng cách nào: câu hỏi 3.'] },
-  { c: 'G', t: 'Danh sách Job', role: 'hq', scr: 'jobs', b2: 1,
+  { c: 'G', t: 'Danh sách Job', role: 'hq', scr: 'jobs',
     n: ['Hai tab Đang chạy và Định kỳ. Thẻ: loại, tiêu đề, người tạo, ngày giao hoặc đợt, x/y xong.', 'Không còn hạn chung và cảnh báo trên thẻ: Job của backend không có hạn, danh sách không có số chờ duyệt, quá hạn.', 'Job định kỳ chỉ ghi "Định kỳ": chỉ quản trị đọc được lịch (câu hỏi 11). Nút biểu đồ mở Tổng quan (GĐ2).'] },
-  { c: 'H', t: 'Job giao 12 chi nhánh', role: 'hq', scr: 'job', p: { id: 'pccc' }, base: { scr: 'jobs' }, b2: 1,
-    n: ['Một Job là một đợt giao: 12 task cùng tiêu đề, mỗi chi nhánh một task. Tạo trên web ERP.', 'Người tạo thấy đủ: chi tiết theo trạng thái, lọc, chờ duyệt và làm lại lên đầu. Chạm vào chi nhánh để mở task và duyệt.', 'Bỏ bối cảnh, điều kiện hoàn thành, nút nhắc chi nhánh và Đóng Job của bản 1: backend không có. Job xong khi mọi task xong.'] },
-  { c: 'H2', t: 'Task cha và việc con: khai trương', role: 'hq', scr: 'task', p: { id: 'open' }, base: { scr: 'my', seg: 'mine' }, b2: 1,
-    n: ['Thay Job nhiều bước của bản 1: một task cha (Giám đốc vận hành giao Thanh Hương), mỗi phòng ban một việc con (<code>parent_task_id</code>, <code>GET /tasks/{id}/children</code>).', 'Việc con QA "bắt đầu 19/12" dùng <code>start_at</code> để làm sau cùng; GĐ2 có thể thêm thứ tự giữa các việc con.', 'Việc con hiện thẻ "Là việc con của"; liên kết cha con đặt lúc tạo, không đổi sau.'] },
+  { c: 'H', t: 'Job giao 12 chi nhánh', role: 'hq', scr: 'job', p: { id: 'pccc' }, base: { scr: 'jobs' },
+    n: ['Một Job là một đợt giao: 12 task cùng tiêu đề, mỗi chi nhánh một task. Tạo trên web ERP.', 'Người tạo thấy đủ: chi tiết theo trạng thái, lọc, chờ duyệt và làm lại lên đầu. Chạm vào chi nhánh để mở task và duyệt.', 'Job không có nút nhắc chi nhánh hay nút Đóng: Job xong khi mọi task xong.'] },
+  { c: 'H2', t: 'Task cha và việc con: khai trương', role: 'hq', scr: 'task', p: { id: 'open' }, base: { scr: 'my', seg: 'mine' },
+    n: ['Việc nhiều bước: một task cha (Giám đốc vận hành giao Thanh Hương), mỗi phòng ban một việc con (<code>parent_task_id</code>, <code>GET /tasks/{id}/children</code>).', 'Việc con QA "bắt đầu 19/12" dùng <code>start_at</code> để làm sau cùng; GĐ2 có thể thêm thứ tự giữa các việc con.', 'Việc con hiện thẻ "Là việc con của"; liên kết cha con đặt lúc tạo, không đổi sau.'] },
   { c: 'I', t: 'Duyệt kết quả', role: 'hq', scr: 'task', p: { id: 'pQ7' }, base: { scr: 'job', p: { id: 'pccc' } },
     n: ['Người duyệt thấy kết quả lên đầu: số liệu, ảnh, ghi chú, giờ nộp so với hạn.', 'Duyệt đạt: <code>POST /submissions/{id}/approve</code> cho bài nộp mới nhất; task thành Hoàn thành, tiến độ Job tăng.', 'Yêu cầu làm lại: <code>POST /submissions/{id}/reject</code>, bắt buộc ghi chú.'] },
   { c: 'I2', t: 'Yêu cầu làm lại', role: 'hq', scr: 'task', p: { id: 'pQ7' }, base: { scr: 'job', p: { id: 'pccc' } }, sheet: 'reject',
@@ -1290,7 +1296,7 @@ function render(top) {
     case 'dash': h = scrDash(); break;
     default: h = scrMy();
   }
-  el.innerHTML = '<div class="sb' + (S.scr === 'push' ? ' light' : '') + '"><span class="t">9:41</span>' + SB + '</div>' + h + sheetHtml() + '<div class="island"></div><div class="toast" id="toast" role="status"></div>';
+  el.innerHTML = '<div class="sb' + (S.scr === 'push' || h.indexOf('<header class="top"') > -1 ? ' light' : '') + '"><span class="t">9:41</span>' + SB + '</div>' + h + sheetHtml() + '<div class="island"></div><div class="toast" id="toast" role="status"></div>';
   var nb = el.querySelector('.body'); if (nb && keep) nb.scrollTop = keep;
   if (S.scr === 'thread') { var tb = el.querySelector('.body'); if (tb) tb.scrollTop = tb.scrollHeight; }
   side();
@@ -1299,7 +1305,7 @@ function side() {
   var e = SCREENS[S.cur], list = document.getElementById('screenList'), g = '', html = '';
   SCREENS.forEach(function (s, i) {
     if (s.g && s.g !== g) { g = s.g; html += '<h3>' + s.g + '</h3>'; }
-    html += '<button class="item" data-i="' + i + '" aria-current="' + (i === S.cur) + '"><span class="code">' + s.c + '</span><span>' + s.t + '</span>' + (s.gd ? '<span class="gd">' + s.gd + '</span>' : s.b2 ? '<span class="b2">Bản 2</span>' : '') + '</button>';
+    html += '<button class="item" data-i="' + i + '" aria-current="' + (i === S.cur) + '"><span class="code">' + s.c + '</span><span>' + s.t + '</span>' + (s.gd ? '<span class="gd">' + s.gd + '</span>' : '') + '</button>';
   });
   list.innerHTML = html;
   document.getElementById('notesTitle').innerHTML = '<span class="code">' + e.c + '</span>' + e.t;
