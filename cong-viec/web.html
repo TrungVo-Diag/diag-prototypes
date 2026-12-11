@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Công việc Sapoche Web</title>
+<style>
+/* VOICE work: design review of the Task module's web version, for BO, backend and web devs
+   IDEA a real desktop browser window running the module, with the reviewer's notes underneath
+   PICTURE the 1360×850 web app itself, clickable, scaled to the page width
+   COLOUR DIAG blue #0766F7 on white surfaces and a cool grey canvas; status colours only for status
+   TYPE system sans (SF / Segoe / Roboto) at web density, 14px body
+   LAYOUT header and screen picker on top, the window full width, notes in two columns below */
+:root{color-scheme:light dark;--pg:light-dark(#E8EDF4,#0D131A);--pink:light-dark(#0F1C2A,#E6EDF5);--pmut:light-dark(#4A535C,#A9B4C0);--pnl:light-dark(#fff,#16202B);--pln:light-dark(#DCE3EB,#26323F);--phv:light-dark(#F1F5FA,#1D2935);--pcur:light-dark(#E6F0FE,#16304F);--acc:#0766F7}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pg);color:var(--pink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:24px max(2vw,16px) 48px;display:flex;flex-direction:column;gap:16px}
+.intro{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.intro h1{margin:0 0 6px;font-size:32px;line-height:1.08;letter-spacing:-.02em}
+.intro p{margin:0;font-size:15px;line-height:22px;color:var(--pmut);max-width:820px}
+.ver{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.swap{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--pnl);border:1px solid var(--pln);flex-shrink:0}
+.swap a,.swap span{height:36px;padding:0 14px;border-radius:10px;display:flex;align-items:center;font-size:14px;font-weight:650;color:var(--pmut);text-decoration:none}
+.swap span{background:var(--acc);color:#fff}
+.tools{display:flex;flex-direction:column;gap:10px;background:var(--pnl);border:1px solid var(--pln);border-radius:18px;padding:12px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.roles .lab{font-size:13px;font-weight:650;color:var(--pmut);margin-right:4px}
+.roles button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border-radius:20px;border:1px solid var(--pln);background:var(--pnl);cursor:pointer}
+.roles button[aria-pressed=true]{border-color:var(--acc);background:var(--pcur)}
+.roles .rav{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.roles b{font-size:13.5px}
+.roles small{font-size:12px;color:var(--pmut);margin-left:2px}
+.picker{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.picker button{flex-shrink:0;display:flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 6px;border-radius:10px;border:1px solid var(--pln);background:var(--pnl);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.picker button .code{min-width:30px;height:24px;padding:0 5px;border-radius:7px;background:var(--phv);color:var(--pmut);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.picker button[aria-current=true]{border-color:var(--acc);background:var(--pcur)}
+.picker button[aria-current=true] .code{background:var(--acc);color:#fff}
+.picker .gd{font-size:10.5px;font-weight:800;color:#8A4B00;background:#FFF1D6;padding:1px 6px;border-radius:8px}
+.pager{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pager button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--pln);background:var(--pnl);font-size:13.5px;font-weight:600;cursor:pointer}
+.pager button:disabled{opacity:.45;cursor:default}
+.pager span{font-size:13.5px;font-weight:650;color:var(--pmut);text-align:center}
+.art-wrap{position:relative;width:100%}
+.art{position:absolute;left:0;top:0;width:1360px;height:850px;transform-origin:0 0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(15,28,42,.22),0 0 0 1px rgba(15,28,42,.08);color:#0F1C2A;isolation:isolate}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--pnl);border-radius:18px;padding:16px 18px;border:1px solid var(--pln)}
+.panel h2{margin:0 0 8px;font-size:17px;line-height:22px;display:flex;align-items:center;gap:8px}
+.panel h2 .code{min-width:32px;height:24px;padding:0 6px;border-radius:7px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.panel ul,.panel ol{margin:0;padding-left:20px;font-size:14px;line-height:21px;color:var(--pmut)}
+.panel li+li{margin-top:5px}
+.panel li b,.panel p b{color:var(--pink)}
+.panel p{margin:0 0 8px;font-size:14px;line-height:21px;color:var(--pmut)}
+.panel code{font-size:12.5px;padding:1px 5px;border-radius:5px;background:var(--phv);color:var(--pink);overflow-wrap:anywhere}
+.stackp{display:flex;flex-direction:column;gap:16px}
+.reset{align-self:flex-start;height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--pln);background:var(--pnl);font-size:14px;font-weight:600;cursor:pointer}
+.foot{margin:0;font-size:12px;line-height:18px;color:var(--pmut)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.intro h1{font-size:26px}}
+
+/* ---------- window + app (always light: it is a mock of the product) ---------- */
+.win{position:absolute;inset:0;display:flex;flex-direction:column;font-size:14px;line-height:1.35;background:#F4F6F9}
+:where(.win) button{border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;color:inherit;text-align:inherit}
+.win button:focus-visible,.win input:focus-visible,.win textarea:focus-visible{outline:2px solid #0766F7;outline-offset:2px}
+.chrome{height:38px;background:#E9EDF2;display:flex;align-items:center;gap:14px;padding:0 14px;flex-shrink:0;border-bottom:1px solid #D9DFE6}
+.dots{display:flex;gap:7px}
+.dots i{width:12px;height:12px;border-radius:6px;display:block}
+.tab0{height:30px;margin-top:8px;padding:0 14px;border-radius:9px 9px 0 0;background:#F4F6F9;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#3B444D}
+.url{flex:1;max-width:560px;height:26px;border-radius:13px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12.5px;color:#5E666E}
+.appbar{height:56px;background:#fff;border-bottom:1px solid #E4E8EE;display:flex;align-items:center;gap:16px;padding:0 18px 0 16px;flex-shrink:0}
+.brand{width:216px;display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}
+.brand .mk{width:30px;height:30px;border-radius:9px;background:#0766F7;display:flex;align-items:center;justify-content:center}
+.brand small{display:block;font-size:11.5px;font-weight:600;color:#8A939C;line-height:12px}
+.gsearch{flex:1;max-width:480px;height:36px;border-radius:10px;background:#F1F3F6;display:flex;align-items:center;gap:8px;padding:0 12px;color:#8A939C;font-size:13.5px}
+.gsearch kbd{margin-left:auto;font-family:inherit;font-size:11.5px;font-weight:700;color:#6F777F;background:#fff;border:1px solid #DDE2E8;border-radius:6px;padding:1px 6px}
+.abtn{height:36px;padding:0 14px;border-radius:10px;background:#0766F7;color:#fff;font-weight:650;display:flex;align-items:center;gap:6px}
+.icb{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#3B444D;position:relative}
+.icb:hover{background:#F1F3F6}
+.icb .bd{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D92D20;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+.me{display:flex;align-items:center;gap:8px;padding-left:6px}
+.body2{flex:1;min-height:0;display:flex}
+.side{width:232px;flex-shrink:0;background:#fff;border-right:1px solid #E4E8EE;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-i{height:38px;border-radius:9px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;font-weight:600;color:#3B444D;width:100%}
+.nav-i:hover{background:#F4F6F9}
+.nav-i[aria-current=page]{background:#E8F1FE;color:#0564BB}
+.nav-i .n{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#EEF1F4;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#4A535C}
+.nav-i .n.red{background:#FDE7E7;color:#B42318}
+.nav-i .gd{margin-left:auto;font-size:10px;font-weight:800;color:#8A4B00;background:#FFF1D6;padding:1px 6px;border-radius:8px}
+.nav-h{font-size:12px;font-weight:700;color:#8A939C;padding:14px 10px 6px}
+.pin{height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:9px;font-size:13px;color:#3B444D;width:100%}
+.pin:hover{background:#F4F6F9}
+.main{flex:1;min-width:0;display:flex}
+.content{flex:1;min-width:0;overflow-y:auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:14px}
+.ch{display:flex;align-items:flex-end;gap:12px}
+.ch h1{margin:0;font-size:24px;font-weight:750;letter-spacing:-.3px}
+.ch .sub{font-size:13px;color:#6F777F;margin-top:3px}
+.ch .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.crumb{font-size:13px;color:#6F777F;display:flex;align-items:center;gap:6px}
+.crumb a{color:#0564BB;text-decoration:none;font-weight:600;cursor:pointer}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #E4E8EE}
+.tabs button{height:40px;padding:0 14px;font-size:14px;font-weight:650;color:#5E666E;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.tabs button[aria-pressed=true]{color:#0F1C2A;border-color:#0766F7}
+.tabs .n{min-width:20px;height:19px;padding:0 6px;border-radius:10px;background:#EEF1F4;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.tabs .n.red{background:#FDE7E7;color:#B42318}
+.vsw{display:flex;padding:3px;border-radius:10px;background:#EEF1F4}
+.vsw button{height:30px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:650;color:#5E666E;display:flex;align-items:center;gap:6px}
+.vsw button[aria-pressed=true]{background:#fff;color:#0F1C2A;box-shadow:0 1px 2px rgba(15,28,42,.12)}
+.vsw .gd{font-size:9.5px;font-weight:800;color:#8A4B00;background:#FFF1D6;padding:0 5px;border-radius:7px}
+.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fb{height:32px;padding:0 10px;border-radius:9px;border:1px solid #DDE2E8;background:#fff;font-size:13px;font-weight:600;color:#3B444D;display:flex;align-items:center;gap:6px}
+.fb[aria-pressed=true]{background:#0F1C2A;color:#fff;border-color:#0F1C2A}
+.fb .d{width:7px;height:7px;border-radius:4px}
+.lsearch{height:32px;width:220px;border-radius:9px;border:1px solid #DDE2E8;background:#fff;display:flex;align-items:center;gap:6px;padding:0 10px;color:#8A939C;font-size:13px;margin-left:auto}
+.box{background:#fff;border:1px solid #E4E8EE;border-radius:12px}
+.bx-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #EEF1F4;font-size:14px;font-weight:700}
+.bx-h .more{margin-left:auto;font-size:13px;font-weight:600;color:#0564BB}
+.bx-b{padding:14px 16px}
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.tb td.ov{overflow:visible}
+.main{position:relative}
+.dp.over{position:absolute;top:0;right:0;bottom:0;z-index:12;box-shadow:-14px 0 34px rgba(15,28,42,.16)}
+.tb th{height:36px;padding:0 10px;text-align:left;font-size:12px;font-weight:700;color:#6F777F;background:#F8FAFC;border-bottom:1px solid #E4E8EE;white-space:nowrap}
+.tb td{height:50px;padding:6px 10px;border-bottom:1px solid #EEF1F4;vertical-align:middle;overflow:hidden}
+.tb tr.rw{cursor:pointer}
+.tb tr.rw:hover td{background:#F8FAFC}
+.tb tr.rsel td{background:#EEF5FF}
+.tb tr.grp td{height:34px;background:#fff;font-size:12.5px;font-weight:700;color:#5E666E;padding-top:10px;cursor:default}
+.tb tr.grp.red td{color:#B42318}
+.tb tr.tot td{font-weight:700;background:#F8FAFC}
+.tb .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb .c{text-align:center}
+.ttl{font-weight:600;color:#0F1C2A;line-height:19px}
+.ttl.done{color:#8A939C;text-decoration:line-through}
+.mut{font-size:12px;color:#6F777F;display:flex;align-items:center;gap:5px;margin-top:2px;white-space:nowrap;max-width:100%}
+.mut svg{flex-shrink:0}
+.od{color:#B42318;font-weight:650}
+.warn{color:#B54708;font-weight:650}
+.pbar{display:flex;align-items:center;gap:8px;min-width:120px}
+.pbar .prog{flex:1}
+.who{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* shared helper output */
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t12{font-size:12px;color:#6F777F}
+.t13{font-size:13px;color:#6F777F;line-height:18px}
+.t14{font-size:14px;color:#3B444D;line-height:20px}
+.b{font-weight:650;color:#0F1C2A}
+.red{color:#B42318}
+.grn{color:#0C7640}
+.amb{color:#B54708}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw{white-space:nowrap}
+.cl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:650;white-space:nowrap;flex-shrink:0}
+.s-PENDING{background:#EEF1F4;color:#4A535C}
+.s-IN_PROGRESS{background:#E3F0FD;color:#0564BB}
+.s-WAITING_REVIEW{background:#FFF1D6;color:#8A4B00}
+.s-REJECTED{background:#FEE4E2;color:#B42318}
+.s-COMPLETED{background:#E3FCEF;color:#0C7640}
+.s-CANCELLED{background:#F1F2F4;color:#6F777F}
+.tchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:#4A535C;white-space:nowrap}
+.tchip i{width:8px;height:8px;border-radius:3px;display:block;flex-shrink:0}
+.code{font-size:12px;font-weight:600;color:#6F777F;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prio{display:inline-flex;flex-shrink:0}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;box-shadow:0 0 0 2px #fff}
+.br{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:6px;background:#EEF1F4;color:#3B444D;font-size:11.5px;font-weight:700;flex-shrink:0}
+.ring{width:18px;height:18px;border-radius:9px;border:2px solid #C3CAD2;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.ring.IN_PROGRESS{border-color:#0766F7;background:conic-gradient(#0766F7 var(--p,30%),transparent 0);box-shadow:inset 0 0 0 2.5px #fff}
+.ring.WAITING_REVIEW{border-color:#E8A317;background:#FFF1D6}
+.ring.REJECTED{border-color:#D92D20;background:#FEE4E2}
+.ring.COMPLETED{border-color:#12A150;background:#12A150;color:#fff}
+.ring.lock{border-style:dashed}
+.prog{height:6px;border-radius:3px;background:#EEF1F4;overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#4A535C}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:8px;height:8px;border-radius:4px;display:block}
+.phs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ph{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:#DDE3EA}
+.ph svg{width:100%;height:100%;display:block}
+.file{display:flex;align-items:center;gap:10px;padding:8px 0}
+.fic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.tl{padding:4px 0}
+.tli{display:flex;gap:10px;padding:7px 0;position:relative}
+.tli::before{content:"";position:absolute;left:11px;top:30px;bottom:-7px;width:2px;background:#EEF1F4}
+.tli:last-child::before{display:none}
+.tli .dot{width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* detail panel / page */
+.dp{width:440px;flex-shrink:0;background:#fff;border-left:1px solid #E4E8EE;display:flex;flex-direction:column;min-height:0}
+.dp.wide{width:540px}
+.dp-h{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;border-bottom:1px solid #EEF1F4;flex-shrink:0}
+.dp-b{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.dp-b>*,.content>*{flex-shrink:0}
+.dp-f{border-top:1px solid #EEF1F4;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-shrink:0}
+.dtitle{font-size:19px;line-height:25px;font-weight:700}
+.kv2{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 12px;font-size:13.5px;align-items:center}
+.kv2 .k{color:#6F777F}
+.kv2 .v{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#0F1C2A}
+.sec{font-size:12.5px;font-weight:700;color:#5E666E;display:flex;align-items:center;gap:6px}
+.sec .c{color:#8A939C;font-weight:600}
+.sec .more{margin-left:auto;font-weight:650;color:#B54708}
+.ck2{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:9px;width:100%;text-align:left}
+.ck2:hover{background:#F8FAFC}
+.ck2 .bx{width:18px;height:18px;border-radius:5px;border:2px solid #B8C0C9;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:1px}
+.ck2.on .bx{background:#0766F7;border-color:#0766F7}
+.ck2.on .tx{color:#6F777F;text-decoration:line-through}
+.ck2:disabled{cursor:default}
+.ck2:disabled .bx{background:#F4F6F9;border-color:#D5DAE0}
+.ck2 .tx{font-size:13.5px;line-height:19px;color:#0F1C2A}
+.ck2 .rq{font-size:10.5px;font-weight:800;color:#B54708;margin-left:6px;white-space:nowrap;text-decoration:none;display:inline-block}
+.ck2 .by{display:block;font-size:11.5px;color:#8A939C;margin-top:1px}
+.ck2.hl{background:#FFF7E6}
+.note{border-radius:10px;padding:10px 12px;display:flex;gap:9px;font-size:13.5px;line-height:19px}
+.note svg{flex-shrink:0;margin-top:1px}
+.note.blue{background:#E8F1FE;color:#0B3E8A}
+.note.red{background:#FEF0EF;color:#912018}
+.note.amber{background:#FFF6E0;color:#7A4100}
+.note.green{background:#E7F8EE;color:#0B5F34}
+.note.gray{background:#F1F3F6;color:#3B444D}
+.note .q{display:block;margin-top:4px;padding-left:9px;border-left:3px solid currentColor;opacity:.9}
+.btn{height:38px;padding:0 16px;border-radius:10px;background:#0766F7;color:#fff;font-size:14px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn.tint{background:#E3F0FD;color:#0564BB}
+.btn.ghost{background:#fff;color:#B42318;border:1px solid #F4C7C3}
+.btn.gray{background:#fff;color:#3B444D;border:1px solid #DDE2E8}
+.btn.grn{background:#12A150}
+.btn[aria-disabled=true]{background:#C9D3DF;color:#fff;border-color:#C9D3DF}
+.btn.full{width:100%}
+.kbd{font-size:11px;font-weight:700;color:#6F777F;background:#F1F3F6;border:1px solid #DDE2E8;border-radius:5px;padding:0 5px;margin-left:4px}
+.cm2{display:flex;gap:10px;padding:6px 0}
+.cm2 .bub{background:#F1F3F6;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:13.5px;line-height:19px}
+.mention{color:#0766F7;font-weight:650}
+.comp{display:flex;gap:8px;align-items:center;border:1px solid #DDE2E8;border-radius:10px;padding:6px 6px 6px 12px;color:#8A939C;font-size:13.5px}
+/* forms */
+.fl{font-size:12.5px;font-weight:700;color:#4A535C;margin-bottom:6px;display:flex;gap:4px}
+.fl .rq{color:#B42318}
+.inp{width:100%;min-height:38px;border-radius:9px;border:1px solid #D5DAE0;background:#fff;padding:8px 11px;font-size:14px;line-height:20px;color:#0F1C2A}
+textarea.inp{resize:none;min-height:70px}
+.sel{width:100%;height:38px;border-radius:9px;border:1px solid #D5DAE0;background:#fff;padding:0 11px;display:flex;align-items:center;gap:8px;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sw{width:38px;height:22px;border-radius:11px;background:#D5DAE0;position:relative;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw[aria-checked=true]{background:#12A150}
+.sw[aria-checked=true]::after{left:18px}
+.opt{height:34px;padding:0 12px;border-radius:9px;border:1px solid #D5DAE0;background:#fff;font-size:13px;font-weight:600;color:#3B444D;display:inline-flex;align-items:center;gap:6px}
+.opt[aria-pressed=true]{border-color:#0766F7;background:#E8F1FE;color:#0564BB}
+.cbx{width:17px;height:17px;border-radius:5px;border:2px solid #B8C0C9;display:inline-flex;align-items:center;justify-content:center;background:#fff;flex-shrink:0}
+.cbx.on{background:#0766F7;border-color:#0766F7}
+.tplc{border:1.5px solid #E1E6EC;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;text-align:left;background:#fff}
+.tplc[aria-pressed=true]{border-color:#0766F7;background:#F2F7FF}
+/* overlays */
+.scrim{position:absolute;inset:0;background:rgba(15,28,42,.36);z-index:30;display:flex;align-items:center;justify-content:center}
+.modal{width:600px;max-height:88%;background:#fff;border-radius:16px;box-shadow:0 30px 70px rgba(15,28,42,.3);display:flex;flex-direction:column;overflow:hidden}
+.modal-h{display:flex;align-items:center;padding:16px 18px 10px;font-size:17px;font-weight:700}
+.modal-b{padding:6px 18px 16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.modal-f{padding:12px 18px;border-top:1px solid #EEF1F4;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.dropdown{position:absolute;z-index:31;top:96px;right:72px;width:400px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(15,28,42,.24),0 0 0 1px rgba(15,28,42,.06);overflow:hidden}
+.nrow{display:flex;gap:10px;padding:11px 14px;width:100%;text-align:left;position:relative;border-top:1px solid #F0F2F5}
+.nrow.unread{background:#F5F9FF}
+.nrow .nic{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nrow .ud{position:absolute;right:14px;top:15px;width:8px;height:8px;border-radius:4px;background:#0766F7}
+.toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(15,28,42,.94);color:#fff;font-size:13.5px;font-weight:500;padding:10px 16px;border-radius:12px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+/* kanban, timeline, dashboard, config */
+.kb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.kcol{background:#EEF1F5;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:420px}
+.kcol h3{margin:0 2px 2px;font-size:13px;display:flex;align-items:center;gap:6px}
+.kcard{background:#fff;border-radius:10px;padding:10px;box-shadow:0 1px 2px rgba(15,28,42,.08);display:flex;flex-direction:column;gap:6px;text-align:left}
+.tlh{display:grid;grid-template-columns:repeat(27,minmax(0,1fr));font-size:10.5px;color:#8A939C;text-align:center}
+.track{position:relative;height:22px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/27 - 1px),#EEF1F4 calc(100%/27 - 1px),#EEF1F4 calc(100%/27))}
+.track i{position:absolute;top:4px;height:14px;border-radius:7px;display:block}
+.today{position:absolute;top:-4px;bottom:-4px;width:2px;background:#D92D20;border-radius:1px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #E4E8EE;border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:30px;font-weight:750;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:#6F777F}
+.kpi em{font-style:normal;font-size:12px;font-weight:650}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding:8px 4px 0}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%}
+.bars i{display:block;border-radius:4px 4px 0 0}
+.blab{display:flex;gap:8px;padding:4px 4px 0}
+.blab span{flex:1;text-align:center;font-size:10.5px;color:#8A939C}
+.typ{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;width:100%;text-align:left}
+.typ:hover{background:#F4F6F9}
+.typ[aria-current=true]{background:#E8F1FE}
+.flag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#EEF1F4;color:#8A939C}
+.flag.on{background:#E3F0FD;color:#0564BB}
+.daychips{display:flex;gap:6px}
+.daychips span{width:34px;height:30px;border-radius:8px;border:1px solid #D5DAE0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:650;color:#4A535C}
+.daychips span.on{background:#0766F7;border-color:#0766F7;color:#fff}
+.flow{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.step{border:1px solid #E1E6EC;border-radius:12px;padding:12px 14px;background:#fff;display:flex;gap:12px;align-items:flex-start}
+.step.new{border-color:#0766F7;box-shadow:0 0 0 3px #E8F1FE}
+.arrow{height:22px;width:2px;background:#C9D3DF;margin-left:30px}
+.si{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <h1>Công việc (Job · Task) · bản web</h1>
+      <p><span class="ver">Bản 1</span>Cùng luật và dữ liệu với bản app. Web không có màn chọn tính năng như app Sapoche: mở thẳng vào Việc của tôi, menu của module ở bên trái. Web thêm những việc màn hình lớn làm tốt hơn: bảng, xem nhanh không rời danh sách, duyệt nhanh, bảng kết quả theo chi nhánh, tạo Job trên một trang, tổng quan và cấu hình. Prototype bấm được, dữ liệu mẫu, mốc Thứ Hai 07/12/2026, 9:41. Nên xem trên máy tính.</p>
+    </div>
+    <nav class="swap" aria-label="Chọn bản"><a href="index.html">App mobile</a><span aria-current="page">Web</span></nav>
+  </header>
+
+  <section class="tools">
+    <div class="roles" id="roles">
+      <span class="lab">Xem với vai trò</span>
+      <button type="button" data-role="staff"><span class="rav" style="background:#0E9F6E">NA</span><b>Ngọc Ánh</b><small>Nhân viên · Phú Nhuận</small></button>
+      <button type="button" data-role="bm"><span class="rav" style="background:#7A5AF8">QH</span><b>Quốc Huy</b><small>Quản lý chi nhánh</small></button>
+      <button type="button" data-role="hq"><span class="rav" style="background:#C2410C">TH</span><b>Thanh Hương</b><small>Quản lý Hội sở</small></button>
+      <button type="button" data-role="admin"><span class="rav" style="background:#0F766E">HP</span><b>Hoàng Phúc</b><small>Admin</small></button>
+    </div>
+    <div class="picker" id="picker" aria-label="Danh sách màn hình"></div>
+    <div class="pager">
+      <button type="button" id="prevBtn">‹ Màn trước</button>
+      <span id="pagerLabel" aria-live="polite"></span>
+      <button type="button" id="nextBtn">Màn sau ›</button>
+    </div>
+  </section>
+
+  <div class="art-wrap" id="artWrap"><div class="art" id="art"></div></div>
+
+  <div class="cols">
+    <div class="stackp">
+      <section class="panel" aria-labelledby="notesTitle">
+        <h2 id="notesTitle"></h2>
+        <ul id="notes"></ul>
+      </section>
+      <section class="panel">
+        <h2>Web khác app ở đâu</h2>
+        <ul>
+          <li><b>Không có Trang chủ chọn tính năng:</b> vào thẳng Việc của tôi; menu của module bên trái, mục hiện theo vai trò.</li>
+          <li><b>Bảng thay cho thẻ:</b> bấm một dòng mở xem nhanh bên phải, không rời danh sách.</li>
+          <li><b>Duyệt nhanh:</b> hàng đợi bài nộp từ mọi Job, ảnh xem lớn, phím tắt.</li>
+          <li><b>Bảng kết quả Job:</b> mỗi chi nhánh một dòng, mỗi trường kết quả một cột, có dòng tổng và xuất Excel.</li>
+          <li><b>Tạo Job trên một trang,</b> đặt lịch lặp lại được ngay.</li>
+          <li><b>Tổng quan cho quản lý</b> có ngay giai đoạn 1.</li>
+          <li><b>Cấu hình chỉ có trên web:</b> loại công việc, trường thông tin, mẫu, lịch định kỳ.</li>
+          <li><b>Thông báo</b> là bảng thả xuống từ chuông; trạng thái đã đọc đồng bộ với app.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="stackp">
+      <section class="panel">
+        <h2>Chia giai đoạn bản web</h2>
+        <ul>
+          <li><b>GĐ1:</b> Việc của tôi và xem nhanh, chi tiết task, tạo task, việc chi nhánh, chờ duyệt, Job và bảng kết quả, tạo Job, tổng quan, cấu hình loại việc, mẫu, lịch định kỳ.</li>
+          <li><b>GĐ2:</b> bảng Kanban, lịch, dòng thời gian của Job nhiều bước, phím tắt và duyệt hàng loạt, ghim, bộ lọc lưu sẵn, nhập ticket Jira.</li>
+          <li><b>GĐ3:</b> bước "Tạo Job" trong quy trình Sapoche, SLA, KPI theo người và phòng ban.</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>Câu hỏi thêm cho bản web</h2>
+        <ol>
+          <li><b>Chỗ đặt:</b> web Công việc là trang riêng hay một mục trong web Sapoche hiện có? Prototype giả định trang riêng, đăng nhập bằng tài khoản Sapoche.</li>
+          <li><b>Cấu hình:</b> chỉ Admin, hay quản lý phòng ban được tạo mẫu và lịch cho phòng mình?</li>
+          <li><b>Bảng kết quả Job:</b> cần xuất Excel không, thêm cột nào?</li>
+          <li><b>Duyệt hàng loạt:</b> có cho không? Đề xuất GĐ2, chỉ cho loại việc không bắt buộc ảnh.</li>
+          <li><b>Sửa loại công việc đang dùng:</b> chỉ áp dụng cho task tạo sau (đề xuất), hay cả task đang mở?</li>
+        </ol>
+      </section>
+      <button type="button" class="reset" id="resetBtn">Đặt lại dữ liệu mẫu</button>
+      <p class="foot">Sapoche · Công việc · bản web nháp, bản 1 (08/12/2026). Tên người, chi nhánh, số liệu và nội dung công việc là dữ liệu mẫu, giống bản app.</p>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+'use strict';
+
+/* ---------- time ---------- */
+var NOW = new Date(2026, 11, 7, 9, 41);
+function D(day, h, m, mon) { return new Date(2026, mon == null ? 11 : mon, day, h || 0, m || 0); }
+var WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function hm(d) { return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function dm(d) { return p2(d.getDate()) + '/' + p2(d.getMonth() + 1); }
+function dayIdx(d) { return Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(2026, 11, 7)) / 86400000); }
+function when(d) {
+  var i = dayIdx(d);
+  if (i === 0) return 'hôm nay ' + hm(d);
+  if (i === -1) return 'hôm qua ' + hm(d);
+  if (i === 1) return 'mai ' + hm(d);
+  return hm(d) + ' ' + dm(d);
+}
+function ago(d) {
+  var m = Math.round((NOW - d) / 60000);
+  if (m < 60) return m + ' phút';
+  if (dayIdx(d) === 0) return Math.round(m / 60) + ' giờ';
+  if (dayIdx(d) === -1) return 'Hôm qua';
+  return dm(d);
+}
+
+/* ---------- icons ---------- */
+var I = {
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  chev: '<path d="M9 18l6-6-6-6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  filter: '<path d="M3 5h18M6 12h12M10 19h4"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  clip: '<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
+  job: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  store: '<path d="M4 10v10h16V10"/><path d="M2 10l2-6h16l2 6H2z"/><path d="M10 20v-5h4v5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.3 2.6 3.8 5.5"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',
+  send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  alert: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  ext: '<path d="M14 3h-3M12.5 3v3M9 10a3.5 3.5 0 0 1 7 0v10a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M16 8l3-2"/>',
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  home: '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  drag: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'
+};
+function ic(n, s, c, w, extra) {
+  return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + (c || 'currentColor') + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + I[n] + '</svg>';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---------- people, branches, types ---------- */
+var U = {
+  anh: { n: 'Nguyễn Ngọc Ánh', s: 'Ngọc Ánh', i: 'NA', c: '#0E9F6E', t: 'Kỹ thuật viên lấy mẫu', b: 'PN', load: 4 },
+  tam: { n: 'Lý Minh Tâm', s: 'Minh Tâm', i: 'MT', c: '#0891B2', t: 'Lễ tân', b: 'PN', load: 1 },
+  khoa: { n: 'Võ Đăng Khoa', s: 'Đăng Khoa', i: 'ĐK', c: '#4F46E5', t: 'Kỹ thuật viên lấy mẫu (mới)', b: 'PN', load: 0 },
+  huy: { n: 'Trần Quốc Huy', s: 'Quốc Huy', i: 'QH', c: '#7A5AF8', t: 'Quản lý chi nhánh', b: 'PN', load: 2 },
+  huong: { n: 'Đỗ Thanh Hương', s: 'Thanh Hương', i: 'TH', c: '#C2410C', t: 'Trưởng phòng Vận hành chuỗi', d: 'Hội sở' },
+  duc: { n: 'Tạ Quang Đức', s: 'Quang Đức', i: 'QĐ', c: '#334155', t: 'Giám đốc vận hành', d: 'Hội sở' },
+  manh: { n: 'Phan Đức Mạnh', s: 'Đức Mạnh', i: 'ĐM', c: '#2563EB', t: 'Kỹ thuật IT', d: 'Phòng IT' },
+  yen: { n: 'Vũ Hải Yến', s: 'Hải Yến', i: 'HY', c: '#DB2777', t: 'Trưởng nhóm Marketing', d: 'Phòng Marketing' },
+  bao: { n: 'Hoàng Gia Bảo', s: 'Gia Bảo', i: 'GB', c: '#0D9488', t: 'Chuyên viên QA', d: 'Phòng QA/QC' },
+  linh: { n: 'Mai Thùy Linh', s: 'Thùy Linh', i: 'TL', c: '#9333EA', t: 'Thủ kho', d: 'Kho vật tư' },
+  son: { n: 'Bùi Ngọc Sơn', s: 'Ngọc Sơn', i: 'NS', c: '#65A30D', t: 'Chuyên viên nhân sự', d: 'Phòng Nhân sự' },
+  ngoc: { n: 'Lâm Bảo Ngọc', s: 'Bảo Ngọc', i: 'BN', c: '#EA580C', t: 'Quản lý chi nhánh', b: 'Q7' },
+  auto: { n: 'Quy trình Sapoche', s: 'Sapoche', i: '', c: '#6366F1', t: 'Tự động' }
+};
+var ME = { staff: 'anh', bm: 'huy', hq: 'huong' };
+var BR = {
+  PN: { code: 'D05', n: 'Phú Nhuận' }, Q7: { code: 'D09', n: 'Quận 7' }, TD: { code: 'D12', n: 'Thủ Đức' },
+  BT: { code: 'D18', n: 'Bình Thạnh' }, Q10: { code: 'D03', n: 'Quận 10' }, TB: { code: 'D07', n: 'Tân Bình' },
+  BTN: { code: 'D15', n: 'Bình Tân' }, BH: { code: 'D27', n: 'Biên Hòa' }, DN: { code: 'D30', n: 'Đà Nẵng' },
+  CT: { code: 'D33', n: 'Cần Thơ' }, CG: { code: 'D41', n: 'Cầu Giấy' }, HD: { code: 'D44', n: 'Hà Đông' },
+  GV: { code: 'D21', n: 'Gò Vấp' }
+};
+var REGION = { 'TP.HCM': ['PN', 'Q7', 'TD', 'BT', 'Q10', 'TB', 'BTN'], 'Miền Nam khác': ['BH', 'CT'], 'Miền Trung': ['DN'], 'Hà Nội': ['CG', 'HD'] };
+var PCCC_BR = ['PN', 'Q7', 'TD', 'BT', 'Q10', 'TB', 'BTN', 'BH', 'DN', 'CT', 'CG', 'HD'];
+var BR_PEOPLE = { Q7: 'Bảo Ngọc', TD: 'Thanh Tùng', BT: 'Kim Oanh', Q10: 'Văn Phúc', TB: 'Hồng Nhung', BTN: 'Quang Vinh', BH: 'Thu Hằng', DN: 'Minh Trí', CT: 'Bích Trâm', CG: 'Đức Anh', HD: '' };
+
+var TY = {
+  check: { n: 'Kiểm tra PCCC', c: '#2563EB', rv: 1, ck: 1, at: 1,
+    res: [{ k: 'ok', l: 'Số bình chữa cháy còn hạn', dt: 'NUMBER', rq: 1 }, { k: 'bad', l: 'Số bình cần thay', dt: 'NUMBER', rq: 1 }, { k: 'eval', l: 'Đánh giá chung', dt: 'SELECT', o: ['Đạt', 'Đạt, cần khắc phục nhỏ', 'Không đạt'], rq: 1 }] },
+  shift: { n: 'Checklist vận hành ca', c: '#0891B2', rv: 0, ck: 1, at: 1,
+    res: [{ k: 'temp', l: 'Nhiệt độ tủ trữ mẫu (°C)', dt: 'NUMBER', rq: 1 }, { k: 'clean', l: 'Vệ sinh khu lấy mẫu', dt: 'SELECT', o: ['Đạt chuẩn', 'Cần lưu ý', 'Chưa đạt'], rq: 1 }] },
+  posm: { n: 'Trưng bày & hình ảnh', c: '#7C3AED', rv: 1, ck: 1, at: 1, res: [{ k: 'qty', l: 'Số poster đã treo', dt: 'NUMBER', rq: 1 }] },
+  stock: { n: 'Kiểm kê vật tư', c: '#D97706', rv: 1, ck: 0, at: 0, res: [{ k: 'sku', l: 'Số mã vật tư đã đếm', dt: 'NUMBER', rq: 1 }, { k: 'diff', l: 'Số mã lệch tồn', dt: 'NUMBER', rq: 1 }] },
+  fix: { n: 'Bảo trì & sửa chữa', c: '#DC2626', rv: 1, ck: 0, at: 1, res: [{ k: 'cost', l: 'Chi phí xử lý (VNĐ)', dt: 'NUMBER', rq: 0 }] },
+  gen: { n: 'Công việc chung', c: '#059669', rv: 0, ck: 0, at: 0, res: [] }
+};
+var ST = { PENDING: 'Cần làm', IN_PROGRESS: 'Đang làm', WAITING_REVIEW: 'Chờ duyệt', REJECTED: 'Cần làm lại', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã hủy' };
+var STC = { PENDING: '#AEB6BF', IN_PROGRESS: '#0766F7', WAITING_REVIEW: '#E8A317', REJECTED: '#D92D20', COMPLETED: '#12A150', CANCELLED: '#D5DAE0' };
+var PR = { URGENT: 'Khẩn cấp', HIGH: 'Cao', MEDIUM: 'Trung bình', LOW: 'Thấp' };
+
+/* ---------- seed ---------- */
+function CK(list, doneN, by, at) {
+  return list.map(function (x, i) {
+    var o = typeof x === 'string' ? { t: x, rq: true } : { t: x[0], rq: x[1] };
+    o.done = i < doneN; if (o.done) { o.by = by; o.at = new Date(at.getTime() + i * 240000); }
+    return o;
+  });
+}
+var PCCC_CK = ['Áp suất và hạn dùng của từng bình chữa cháy', 'Đèn thoát hiểm, đèn sự cố sáng khi ngắt điện', 'Lối thoát hiểm thông thoáng, không để thùng hàng', 'Sơ đồ thoát hiểm dán đúng vị trí, còn rõ', 'Tủ điện đóng nắp, không có dây điện hở', ['Danh sách đội PCCC cơ sở cập nhật tháng 12', false]];
+var SHIFT_CK = ['Bật máy lạnh phòng lấy mẫu, nhiệt độ 22–26°C', 'Ghi nhiệt độ tủ lạnh trữ mẫu (2–8°C) vào sổ', 'Khay lấy máu đủ ống nghiệm, kim, bông cồn cho ca', 'Bật máy ly tâm, chạy thử một vòng', 'Vệ sinh quầy tiếp đón và khu chờ'];
+
+function seed() {
+  var T = {};
+  function add(o) { o.log = o.log || []; o.cm = o.cm || []; o.subs = o.subs || []; o.ck = o.ck || []; o.files = o.files || []; T[o.id] = o; }
+  add({ id: 't1', code: 'TSK-202612-0142', job: 'pccc', ty: 'check', t: 'Kiểm tra PCCC tháng 12 · CN Phú Nhuận', tg: 'BRANCH', br: 'PN', u: 'anh', by: 'huong', rv: 'huong', pr: 'HIGH', st: 'IN_PROGRESS', due: D(15, 17), started: D(5, 8, 10),
+    inp: [['Phạm vi', 'Toàn chi nhánh, gồm kho và phòng lấy mẫu']], ck: CK(PCCC_CK, 3, 'anh', D(5, 8, 20)),
+    log: [['CREATED', 'huong', D(1, 8, 30), 'tạo task trong Job (12 chi nhánh)'], ['ASSIGNED', 'huy', D(2, 9, 5), 'giao cho Ngọc Ánh'], ['STARTED', 'anh', D(5, 8, 10), 'bắt đầu làm']],
+    cm: [['huy', D(6, 10, 2), 'Bình số 4 ở kho hết hạn 11/2026, em ghi vào số bình cần thay nhé.', 'anh'], ['anh', D(6, 10, 9), 'Dạ em ghi rồi anh.']] });
+  add({ id: 't2', code: 'TSK-202612-0177', job: 'tet', ty: 'posm', t: 'Treo poster Tết 2027 · CN Phú Nhuận', tg: 'BRANCH', br: 'PN', u: 'anh', by: 'yen', rv: 'yen', pr: 'MEDIUM', st: 'REJECTED', due: D(10, 17), started: D(6, 14, 30),
+    inp: [['Mã chiến dịch', 'TET-2027'], ['Vị trí treo', 'Sảnh chờ, cạnh quầy tiếp đón']], ck: CK(['Treo 2 poster A1 đúng chiều', 'Không che mã QR trên poster', 'Gỡ poster chiến dịch cũ'], 3, 'anh', D(6, 15, 0)),
+    files: [{ n: 'TET-2027-poster-A1.pdf', s: '4,8 MB', k: 'PDF', c: '#DC2626' }],
+    subs: [{ by: 'anh', at: D(6, 15, 20), res: { qty: 2 }, ph: ['poster', 'poster2'], note: 'Đã treo 2 poster ở sảnh chờ.', rv: 'REJECTED', rvBy: 'yen', rvAt: D(6, 16, 45), rvNote: 'Poster bên trái dán lệch, che mất mã QR. Em dán lại cho thẳng rồi chụp chính diện cả 2 poster giúp chị.' }],
+    log: [['CREATED', 'yen', D(3, 9, 0), 'tạo task trong Job (12 chi nhánh)'], ['ASSIGNED', 'huy', D(3, 10, 0), 'giao cho Ngọc Ánh'], ['STARTED', 'anh', D(6, 14, 30), 'bắt đầu làm'], ['SUBMITTED', 'anh', D(6, 15, 20), 'nộp kết quả lần 1'], ['REJECTED', 'yen', D(6, 16, 45), 'yêu cầu làm lại']] });
+  add({ id: 't3', code: 'TSK-202612-0190', job: 'stock', ty: 'stock', t: 'Kiểm kê vật tư lấy mẫu tuần 50 · CN Phú Nhuận', tg: 'BRANCH', br: 'PN', u: null, by: 'linh', rv: 'linh', pr: 'MEDIUM', st: 'PENDING', start: D(7, 14), due: D(7, 18),
+    inp: [['Nhóm vật tư', 'Ống nghiệm, kim lấy máu, bông cồn, băng cá nhân']], ck: CK([['In phiếu tồn trên Sapoche trước khi đếm', false], ['Đếm kho phụ và tủ ở phòng lấy mẫu', false]], 0),
+    desc: 'Đếm tồn thực tế, so với phiếu tồn. Mã nào lệch thì ghi chú lý do.',
+    log: [['CREATED', null, D(7, 0, 0), 'tạo tự động theo lịch "Kiểm kê vật tư thứ Hai"']] });
+  add({ id: 't4', code: 'TSK-202612-0151', ty: 'gen', t: 'Gửi lại 3 mẫu bị lỗi barcode cho Lab trung tâm', tg: 'USER', br: 'PN', u: 'anh', by: 'huy', pr: 'HIGH', st: 'PENDING', due: D(6, 17),
+    desc: 'Lab báo 3 ống của đơn 2612-0388, 2612-0391, 2612-0402 bị in barcode mờ, máy không đọc được. In lại nhãn, dán đè và gửi theo chuyến xe 10:30.',
+    log: [['CREATED', 'huy', D(6, 9, 30), 'giao cho Ngọc Ánh']] });
+  add({ id: 't5', code: 'TSK-202612-0201', job: 'shift', ty: 'shift', t: 'Checklist mở ca sáng · CN Phú Nhuận', tg: 'BRANCH', br: 'PN', u: 'tam', by: 'huong', pr: 'HIGH', st: 'COMPLETED', start: D(7, 6), due: D(7, 7, 30), started: D(7, 6, 5), done: D(7, 7, 12), doneBy: 'tam', onTime: true,
+    inp: [['Ca làm việc', 'Ca sáng (06:00 – 14:00)']], ck: CK(SHIFT_CK, 5, 'tam', D(7, 6, 20)),
+    subs: [{ by: 'tam', at: D(7, 7, 12), res: { temp: 5.2, clean: 'Đạt chuẩn' }, ph: ['fridge', 'counter'], note: '' }],
+    log: [['CREATED', null, D(7, 6, 0), 'tạo tự động theo lịch "Checklist mở ca sáng"'], ['STARTED', 'tam', D(7, 6, 5), 'nhận và bắt đầu làm'], ['COMPLETED', 'tam', D(7, 7, 12), 'hoàn thành, đúng hạn']] });
+  add({ id: 't6', code: 'TSK-202612-0202', job: 'shiftEve', ty: 'shift', t: 'Checklist đóng ca tối · CN Phú Nhuận', tg: 'BRANCH', br: 'PN', u: null, by: 'huong', pr: 'HIGH', st: 'PENDING', start: D(7, 17), due: D(7, 20, 30),
+    inp: [['Ca làm việc', 'Ca chiều (14:00 – 20:00)']], ck: CK(['Tắt máy ly tâm, vệ sinh khoang', 'Ghi nhiệt độ tủ trữ mẫu cuối ca', 'Bàn giao mẫu chưa gửi cho chuyến xe tối', 'Khóa tủ vật tư và cửa kho'], 0),
+    log: [['CREATED', null, D(7, 0, 0), 'tạo tự động theo lịch "Checklist đóng ca tối"']] });
+  add({ id: 't7', code: 'TSK-202612-0120', ty: 'gen', t: 'Cập nhật giấy khám sức khỏe định kỳ 2026', tg: 'USER', br: 'PN', u: 'anh', by: 'son', pr: 'LOW', st: 'PENDING', due: D(12, 17),
+    desc: 'Chụp giấy khám sức khỏe định kỳ năm 2026 và gửi lên hồ sơ nhân sự.', log: [['CREATED', 'son', D(1, 14, 0), 'giao cho Ngọc Ánh']] });
+  add({ id: 't8', code: 'TSK-202612-0205', ty: 'fix', t: 'Máy in barcode quầy 2 không in được', tg: 'USER', br: null, u: 'manh', by: 'anh', rv: 'anh', pr: 'URGENT', st: 'IN_PROGRESS', due: D(7, 12), started: D(7, 8, 55),
+    inp: [['Thiết bị', 'Máy in barcode quầy 2, CN Phú Nhuận']], desc: 'Máy báo đèn đỏ, kéo giấy nhưng không ra nhãn. Đang dùng tạm máy quầy 1.', files: [{ n: 'IMG_2041.jpg', s: '1,9 MB', k: 'JPG', c: '#0891B2' }],
+    log: [['CREATED', 'anh', D(7, 8, 31), 'giao cho Đức Mạnh'], ['STARTED', 'manh', D(7, 8, 55), 'nhận và bắt đầu xử lý']],
+    cm: [['manh', D(7, 9, 12), 'Mình đang qua, khoảng 10:30 tới. Chị kiểm tra giúp còn cuộn nhãn dự phòng không?'], ['anh', D(7, 9, 15), 'Còn 2 cuộn trong tủ quầy 1 anh nhé.']] });
+  add({ id: 't9', code: 'TSK-202612-0196', ty: 'gen', t: 'Kèm Đăng Khoa lấy mẫu ca chiều', tg: 'USER', br: 'PN', u: 'anh', by: 'huy', pr: 'MEDIUM', st: 'PENDING', due: D(7, 17),
+    ck: CK([['Hướng dẫn định danh khách bằng 2 thông tin', false], ['Quan sát Đăng Khoa lấy 5 mẫu', false], ['Ghi nhận xét vào phiếu đào tạo', false]], 0), log: [['CREATED', 'huy', D(4, 16, 0), 'giao cho Ngọc Ánh']] });
+  add({ id: 'b1', code: 'TSK-202612-0160', ty: 'gen', t: 'Gửi bảng chấm công tháng 11 của chi nhánh', tg: 'USER', br: 'PN', u: 'huy', by: 'son', pr: 'MEDIUM', st: 'PENDING', due: D(8, 12), log: [['CREATED', 'son', D(1, 9, 0), 'giao cho Quốc Huy']] });
+  add({ id: 'b2', code: 'TSK-202612-0188', ty: 'gen', t: 'Trực lấy mẫu sáng Chủ nhật 13/12', tg: 'USER', br: 'PN', u: 'khoa', by: 'huy', pr: 'MEDIUM', st: 'PENDING', due: D(13, 6), log: [['CREATED', 'huy', D(5, 11, 0), 'giao cho Đăng Khoa']] });
+  add({ id: 'h1', code: 'TSK-202612-0099', ty: 'gen', t: 'Báo cáo vận hành tháng 11 cho Ban điều hành', tg: 'USER', u: 'huong', by: 'duc', pr: 'HIGH', st: 'IN_PROGRESS', due: D(9, 17), started: D(4, 9, 0), log: [['CREATED', 'duc', D(30, 18, 0, 10), 'giao cho Thanh Hương']] });
+  add({ id: 'h2', code: 'TSK-202612-0131', ty: 'gen', t: 'Duyệt lịch trực Tết của 12 chi nhánh', tg: 'USER', u: 'huong', by: 'duc', pr: 'MEDIUM', st: 'PENDING', due: D(12, 17), log: [['CREATED', 'duc', D(2, 8, 0), 'giao cho Thanh Hương']] });
+
+  /* PCCC: one task per branch */
+  var pst = { Q7: 'WAITING_REVIEW', TD: 'WAITING_REVIEW', CG: 'REJECTED', HD: 'PENDING', BT: 'COMPLETED', Q10: 'COMPLETED', TB: 'COMPLETED', BTN: 'COMPLETED', BH: 'COMPLETED', DN: 'COMPLETED', CT: 'COMPLETED' };
+  PCCC_BR.forEach(function (b, i) {
+    if (b === 'PN') return;
+    var st = pst[b], o = { id: 'p' + b, code: 'TSK-202612-0' + (143 + i), job: 'pccc', ty: 'check', t: 'Kiểm tra PCCC tháng 12 · CN ' + BR[b].n, tg: 'BRANCH', br: b, u: st === 'PENDING' ? null : 'x' + b, by: 'huong', rv: 'huong', pr: 'HIGH', st: st, due: D(15, 17),
+      inp: [['Phạm vi', 'Toàn chi nhánh, gồm kho và phòng lấy mẫu']], ck: CK(PCCC_CK, st === 'PENDING' ? 0 : 6, 'x' + b, D(4, 9, 0)), log: [['CREATED', 'huong', D(1, 8, 30), 'tạo task trong Job (12 chi nhánh)']] };
+    if (st === 'COMPLETED') { o.done = D(3 + (i % 3), 15, 10 + i); o.onTime = true; o.subs = [{ by: 'x' + b, at: o.done, res: { ok: 6 + (i % 4), bad: i % 2, eval: 'Đạt' }, ph: ['ext', 'map'], note: '', rv: 'APPROVED', rvBy: 'huong', rvAt: o.done }]; }
+    if (b === 'Q7') o.subs = [{ by: 'xQ7', at: D(7, 8, 40), res: { ok: 8, bad: 1, eval: 'Đạt, cần khắc phục nhỏ' }, ph: ['ext', 'ext2', 'map', 'panel'], note: 'Bình số 6 ở kho áp suất thấp, đã gọi nhà cung cấp thay ngày 10/12. Sơ đồ thoát hiểm tầng 2 dán lại mới.', rv: 'PENDING' }];
+    if (b === 'TD') o.subs = [{ by: 'xTD', at: D(6, 17, 5), res: { ok: 10, bad: 0, eval: 'Đạt' }, ph: ['ext', 'map', 'panel'], note: '', rv: 'PENDING' }];
+    if (b === 'CG') o.subs = [{ by: 'xCG', at: D(5, 16, 0), res: { ok: 7, bad: 0, eval: 'Đạt' }, ph: ['ext'], note: '', rv: 'REJECTED', rvBy: 'huong', rvAt: D(6, 9, 15), rvNote: 'Thiếu ảnh sơ đồ thoát hiểm và đèn sự cố.' }];
+    if (o.subs && o.subs.length) { o.log.push(['SUBMITTED', 'x' + b, o.subs[0].at, 'nộp kết quả']); }
+    add(o);
+  });
+  /* opening Gò Vấp: different tasks */
+  [['o1', 'manh', 'Lắp mạng, 3 máy tính và 2 máy in barcode', 'IN_PROGRESS', D(16, 17), 'fix'], ['o2', 'linh', 'Nhập vật tư lấy mẫu ban đầu (theo danh mục chuẩn)', 'PENDING', D(18, 17), 'gen'], ['o3', 'yen', 'Treo biển hiệu và standee khai trương', 'WAITING_REVIEW', D(17, 17), 'posm'], ['o4', 'son', 'Tuyển và đào tạo 4 nhân sự', 'COMPLETED', D(10, 17), 'gen'], ['o5', 'bao', 'Thẩm định QA phòng lấy mẫu', 'PENDING', D(20, 12), 'gen']].forEach(function (x, i) {
+    var o = { id: x[0], code: 'TSK-202611-08' + (40 + i), job: 'open', ty: x[5], t: x[2], tg: 'USER', u: x[1], br: null, by: 'huong', rv: 'huong', pr: i === 4 ? 'HIGH' : 'MEDIUM', st: x[3], due: x[4], log: [['CREATED', 'huong', D(25, 10, 0, 10), 'tạo task trong Job khai trương']] };
+    if (x[0] === 'o5') { o.start = D(19, 8); o.desc = 'Làm sau cùng, khi IT, kho và marketing đã xong.'; }
+    if (x[0] === 'o4') { o.done = D(5, 10, 0); o.onTime = true; }
+    if (x[0] === 'o3') o.subs = [{ by: 'yen', at: D(6, 16, 0), res: { qty: 3 }, ph: ['sign', 'poster'], note: 'Biển hiệu đã lắp, standee để trong kho, sáng 21/12 mang ra.', rv: 'PENDING' }];
+    add(o);
+  });
+  add({ id: 'w1', code: 'TSK-202612-0210', job: 'po', ty: 'gen', t: 'Kiểm đếm và nhận hàng PO-2026-1188', tg: 'USER', u: 'linh', by: 'auto', rv: null, pr: 'HIGH', st: 'IN_PROGRESS', due: D(8, 17), started: D(7, 9, 0), ck: CK(['Đối chiếu số lượng với phiếu giao hàng', 'Kiểm tra hạn dùng từng lô', 'Chụp ảnh lô bị móp, ướt (nếu có)'], 1, 'linh', D(7, 9, 10)), log: [['CREATED', null, D(7, 8, 15), 'tạo tự động khi PO được duyệt']] });
+  add({ id: 'w2', code: 'TSK-202612-0211', job: 'po', ty: 'gen', t: 'Đối chiếu hóa đơn và nhập kho trên Sapoche', tg: 'USER', u: 'son', by: 'auto', rv: null, pr: 'MEDIUM', st: 'PENDING', due: D(9, 17), log: [['CREATED', null, D(7, 8, 15), 'tạo tự động khi PO được duyệt']] });
+
+  var J = {
+    pccc: { id: 'pccc', code: 'JOB-202612-008', kind: 'batch', ty: 'check', t: 'Kiểm tra PCCC và thiết bị an toàn tháng 12', owner: 'huong', rv: 'huong', pr: 'HIGH', created: D(1, 8, 30), due: D(15, 17),
+      ctx: 'Trước đợt kiểm tra của Cảnh sát PCCC dự kiến ngày 18/12, mỗi chi nhánh tự kiểm tra và khắc phục. Kết quả dùng làm hồ sơ an toàn quý IV.',
+      cond: ['Tick đủ 5 mục bắt buộc trong checklist', 'Ảnh đồng hồ áp suất từng bình và sơ đồ thoát hiểm', 'Báo số bình còn hạn và số bình cần thay'], files: [{ n: 'Huong-dan-tu-kiem-tra-PCCC.pdf', s: '1,2 MB', k: 'PDF', c: '#DC2626' }] },
+    tet: { id: 'tet', code: 'JOB-202612-011', kind: 'batch', ty: 'posm', t: 'Treo poster gói khám sức khỏe Tết 2027', owner: 'yen', rv: 'yen', pr: 'MEDIUM', created: D(3, 9), due: D(10, 17), total: 12, doneN: 5,
+      ctx: 'Chiến dịch TET-2027 bắt đầu ngày 15/12. Mỗi chi nhánh treo 2 poster A1 ở sảnh chờ, cạnh quầy tiếp đón, đúng file thiết kế.', cond: ['Poster thẳng, không che mã QR', 'Ảnh chụp chính diện, thấy rõ cả 2 poster'] },
+    stock: { id: 'stock', code: 'JOB-202612-014', kind: 'batch', ty: 'stock', t: 'Kiểm kê vật tư lấy mẫu tuần 50', owner: 'linh', rv: 'linh', pr: 'MEDIUM', created: D(7, 0), due: D(7, 18), rec: 'Thứ Hai hằng tuần, 14:00', total: 7, doneN: 0, ctx: 'Kiểm kê hằng tuần các chi nhánh TP.HCM để kho trung tâm bổ sung vật tư trước thứ Tư.', cond: ['Báo số mã đã đếm và số mã lệch'] },
+    shift: { id: 'shift', code: 'JOB-202612-019', kind: 'batch', ty: 'shift', t: 'Checklist mở ca sáng', owner: 'huong', pr: 'HIGH', created: D(7, 6), due: D(7, 7, 30), rec: '06:00 hằng ngày, hạn 90 phút', total: 12, doneN: 11, ctx: 'Kiểm tra đầu ca trước khi đón khách lấy máu lúc 06:30.', cond: ['Tick đủ 5 mục', 'Ảnh nhiệt kế tủ trữ mẫu'] },
+    shiftEve: { id: 'shiftEve', code: 'JOB-202612-020', kind: 'batch', ty: 'shift', t: 'Checklist đóng ca tối', owner: 'huong', pr: 'HIGH', created: D(7, 0), due: D(7, 20, 30), rec: '17:00 hằng ngày, hạn 3 giờ 30', total: 12, doneN: 0, ctx: 'Đóng ca, bàn giao mẫu và khóa kho.', cond: ['Tick đủ 4 mục', 'Ảnh nhiệt kế tủ trữ mẫu'] },
+    open: { id: 'open', code: 'JOB-202611-031', kind: 'multi', ty: 'gen', t: 'Chuẩn bị khai trương CN Gò Vấp (D21)', owner: 'huong', rv: 'huong', pr: 'HIGH', created: D(25, 10, 0, 10), due: D(20, 17),
+      ctx: 'CN Gò Vấp khai trương ngày 21/12. Mỗi phòng ban xong phần việc của mình trước 20/12; QA thẩm định phòng lấy mẫu sau cùng.', cond: ['5 task hoàn thành', 'QA ký biên bản thẩm định phòng lấy mẫu'], files: [{ n: 'Ke-hoach-khai-truong-D21.xlsx', s: '86 KB', k: 'XLS', c: '#12A150' }] },
+    po: { id: 'po', code: 'JOB-202612-022', kind: 'multi', auto: true, ty: 'gen', t: 'Nhận hàng và nhập kho PO-2026-1188', owner: 'auto', pr: 'HIGH', created: D(7, 8, 15), due: D(9, 17),
+      src: 'Quy trình "Duyệt đơn mua hàng"', srcRef: 'PO-2026-1188 · 42 mã vật tư · NCC Thiết bị Y tế Sao Mai', ctx: 'Tạo tự động khi đơn mua hàng PO-2026-1188 được Giám đốc vận hành duyệt lúc 08:15. Hàng giao về kho trung tâm sáng 08/12.', cond: ['Kho nhận đủ hàng, ghi lô và hạn dùng', 'Kế toán đối chiếu hóa đơn trước 09/12'] }
+  };
+  return { T: T, J: J, read: {} };
+}
+
+/* ---------- state ---------- */
+var S, data;
+function all() { return Object.keys(data.T).map(function (k) { return data.T[k]; }); }
+function me() { return ME[S.role]; }
+function myBranch() { var u = U[me()]; return u && u.b; }
+function initials(n) { var w = n.trim().split(/\s+/); return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); }
+function P(uid) {
+  if (!uid) return null;
+  if (U[uid]) return U[uid];
+  if (uid.charAt(0) === 'x') { var b = uid.slice(1), nm = BR_PEOPLE[b] || 'Nhân viên'; return { n: nm, s: nm, i: initials(nm), c: '#64748B', t: 'Quản lý CN ' + BR[b].n, b: b }; }
+  return { n: uid, s: uid, i: '?', c: '#94A3B8', t: '' };
+}
+function av(uid, s) {
+  s = s || 28;
+  if (uid === 'auto') return '<span class="av" style="width:' + s + 'px;height:' + s + 'px;background:#6366F1">' + ic('bolt', Math.round(s * .56), '#fff', 2.2) + '</span>';
+  var p = P(uid);
+  return '<span class="av" style="width:' + s + 'px;height:' + s + 'px;background:' + p.c + ';font-size:' + Math.round(s * .38) + 'px">' + esc(p.i) + '</span>';
+}
+function brTag(b) { return '<span class="br">' + esc(BR[b].code) + '</span>'; }
+
+/* ---------- task rules ---------- */
+function isOpen(t) { return t.st !== 'COMPLETED' && t.st !== 'CANCELLED'; }
+function overdue(t) { return (t.st === 'PENDING' || t.st === 'IN_PROGRESS' || t.st === 'REJECTED') && t.due < NOW; }
+function notStarted(t) { return !!t.start && t.start > NOW && t.st === 'PENDING'; }
+function cks(t) { var d = 0, rl = 0; t.ck.forEach(function (c) { if (c.done) d++; else if (c.rq) rl++; }); return { d: d, n: t.ck.length, rl: rl }; }
+function rel(t) {
+  var m = me(), r = {};
+  r.assignee = t.u === m;
+  r.member = t.tg === 'BRANCH' && !!t.br && t.br === myBranch();
+  r.claim = r.member && !t.u && S.role !== 'hq';
+  r.doer = r.assignee || r.claim;
+  r.reviewer = !!t.rv && t.rv === m;
+  r.assigner = t.by === m;
+  r.bm = S.role === 'bm' && t.br === myBranch();
+  return r;
+}
+function group(t) {
+  if (overdue(t)) return 'over';
+  var i = dayIdx(t.due);
+  return i <= 0 ? 'today' : i === 1 ? 'tom' : i <= 6 ? 'week' : 'later';
+}
+function dueTxt(t) {
+  var d = t.due, i = dayIdx(d);
+  if (t.st === 'COMPLETED') return { s: 'Xong ' + (t.done ? when(t.done) : ''), c: '' };
+  if (t.st === 'WAITING_REVIEW') return { s: 'Hạn ' + (i === 0 ? hm(d) : dm(d)), c: '' };
+  if (overdue(t)) return { s: 'Quá hạn · ' + (i === -1 ? hm(d) + ' hôm qua' : i === 0 ? hm(d) : dm(d)), c: 'od' };
+  if (i === 0) return { s: 'Hôm nay ' + hm(d), c: d - NOW < 3 * 3600000 ? 'warn' : '' };
+  if (i === 1) return { s: 'Mai ' + hm(d), c: '' };
+  if (i <= 6) return { s: WD[d.getDay()] + ', ' + dm(d), c: '' };
+  return { s: dm(d), c: '' };
+}
+function chip(st) { return '<span class="chip s-' + st + '">' + ST[st] + '</span>'; }
+function tchip(ty) { return '<span class="tchip"><i style="background:' + TY[ty].c + '"></i>' + TY[ty].n + '</span>'; }
+function prio(p, s) {
+  s = s || 16;
+  var m = { URGENT: ['#D92D20', '<path d="M6 12l6-6 6 6M6 18l6-6 6 6"/>'], HIGH: ['#F97316', '<path d="M6 15l6-6 6 6"/>'], MEDIUM: ['#0766F7', '<path d="M6 10h12M6 15h12"/>'], LOW: ['#8A939C', '<path d="M6 9l6 6 6-6"/>'] }[p];
+  return '<span class="prio" title="Ưu tiên ' + PR[p] + '"><svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + m[0] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Ưu tiên ' + PR[p] + '">' + m[1] + '</svg></span>';
+}
+function ring(t) {
+  var c = cks(t), pct = c.n ? Math.max(8, Math.round(c.d / c.n * 100)) : 30;
+  return '<span class="ring ' + t.st + (notStarted(t) ? ' lock' : '') + '" style="--p:' + pct + '%">' + (t.st === 'COMPLETED' ? ic('check', 13, '#fff', 3.4) : t.st === 'REJECTED' ? ic('undo', 11, '#D92D20', 3) : '') + '</span>';
+}
+function who(t) {
+  if (t.u) return '<span class="x">' + av(t.u, 18) + esc(P(t.u).s) + '</span>';
+  return '<span class="x warn">' + ic('users', 13) + 'Chưa có người nhận</span>';
+}
+function tcard(t, o) {
+  o = o || {};
+  var c = cks(t), du = dueTxt(t), m = [];
+  if (t.st !== 'PENDING') m.push(chip(t.st));
+  if (notStarted(t)) m.push('<span class="x">' + ic('lock', 13) + 'Bắt đầu ' + hm(t.start) + '</span>');
+  m.push('<span class="x ' + du.c + '">' + ic('clock', 13) + du.s + '</span>');
+  if (c.n) m.push('<span class="x">' + ic('list', 13) + c.d + '/' + c.n + '</span>');
+  if (t.cm.length) m.push('<span class="x">' + ic('chat', 13) + t.cm.length + '</span>');
+  var sub = [];
+  if (o.who) sub.push(who(t));
+  if (o.br && t.br) sub.push('<span class="x">' + brTag(t.br) + esc(BR[t.br].n) + '</span>');
+  if (!o.noJob && t.job && data.J[t.job]) sub.push('<span class="x ell" style="max-width:240px">' + ic('job', 13) + esc(data.J[t.job].t) + '</span>');
+  else if (!o.noJob && !t.job) sub.push('<span class="x">' + tchip(t.ty) + '</span>');
+  return '<button class="tcard' + (t.st === 'COMPLETED' ? ' done' : '') + '" data-act="task" data-id="' + t.id + '">' + ring(t) +
+    '<span class="col"><span class="tt cl2">' + esc(t.t) + '</span><span class="tmeta">' + m.join('') + '</span>' + (sub.length ? '<span class="tmeta">' + sub.join('') + '</span>' : '') + '</span>' + prio(t.pr) + '</button>';
+}
+function cardList(list, o) { return list.length ? '<section class="card">' + list.map(function (t) { return tcard(t, o); }).join('') + '</section>' : ''; }
+function byDue(a, b) { return a.due - b.due; }
+
+/* ---------- jobs ---------- */
+function jobTasks(id) { return all().filter(function (t) { return t.job === id; }); }
+function jcount(j) {
+  var ts = jobTasks(j.id), c = { n: 0, PENDING: 0, IN_PROGRESS: 0, WAITING_REVIEW: 0, REJECTED: 0, COMPLETED: 0, CANCELLED: 0, over: 0 };
+  if (j.total) { c.n = j.total; c.COMPLETED = j.doneN; c.PENDING = j.total - j.doneN; ts.forEach(function (t) { if (t.st !== 'PENDING') { c.PENDING--; c[t.st]++; } if (overdue(t)) c.over++; }); return c; }
+  ts.forEach(function (t) { c.n++; c[t.st]++; if (overdue(t)) c.over++; });
+  return c;
+}
+function stackbar(c, h) {
+  var order = ['COMPLETED', 'WAITING_REVIEW', 'IN_PROGRESS', 'REJECTED'];
+  return '<div class="prog" style="height:' + (h || 6) + 'px">' + order.map(function (k) { return c[k] ? '<i style="width:' + (c[k] / c.n * 100) + '%;background:' + STC[k] + '"></i>' : ''; }).join('') + '</div>';
+}
+
+/* ---------- small parts ---------- */
+var PH = {
+  ext: ['#B91C1C', '<rect x="40" y="34" width="20" height="50" rx="7" fill="#EF4444"/><rect x="40" y="46" width="20" height="8" fill="#FEE2E2"/><circle cx="50" cy="27" r="8" fill="#F8FAFC" stroke="#111827" stroke-width="2"/><path d="M50 27l4-3" stroke="#16A34A" stroke-width="2.5"/>'],
+  ext2: ['#B45309', '<rect x="40" y="34" width="20" height="50" rx="7" fill="#EF4444"/><circle cx="50" cy="27" r="8" fill="#F8FAFC" stroke="#111827" stroke-width="2"/><path d="M50 27l-4-3" stroke="#DC2626" stroke-width="2.5"/>'],
+  map: ['#15803D', '<rect x="20" y="20" width="60" height="60" rx="3" fill="#F0FDF4"/><path d="M28 30h24v16H28zM56 30h16v32H56zM28 50h24v14H28z" fill="none" stroke="#16A34A" stroke-width="2.5"/><path d="M36 72h14l-4-4M50 72l-4 4" stroke="#DC2626" stroke-width="2.5" fill="none"/>'],
+  panel: ['#475569', '<rect x="28" y="16" width="44" height="68" rx="3" fill="#CBD5E1"/><rect x="34" y="24" width="32" height="40" fill="#334155"/><path d="M40 30v28M48 30v28M56 30v28" stroke="#FACC15" stroke-width="2.5"/>'],
+  poster: ['#9A3412', '<g transform="rotate(-7 50 50)"><rect x="30" y="14" width="40" height="66" rx="2" fill="#FFF7ED"/><path d="M36 26h28M36 34h20" stroke="#EA580C" stroke-width="4"/><rect x="40" y="56" width="14" height="14" fill="#111827"/></g>'],
+  poster2: ['#9D174D', '<rect x="16" y="18" width="30" height="50" rx="2" fill="#FFF7ED"/><rect x="54" y="18" width="30" height="50" rx="2" fill="#FFF7ED"/><path d="M20 28h22M58 28h22" stroke="#DB2777" stroke-width="4"/><rect x="24" y="52" width="10" height="10" fill="#111827"/><rect x="62" y="52" width="10" height="10" fill="#111827"/>'],
+  fridge: ['#0369A1', '<rect x="30" y="12" width="40" height="76" rx="4" fill="#E0F2FE"/><path d="M30 40h40" stroke="#0284C7" stroke-width="2"/><rect x="40" y="52" width="20" height="12" rx="2" fill="#0F172A"/><path d="M44 58h12" stroke="#22D3EE" stroke-width="3"/>'],
+  counter: ['#52525B', '<rect x="12" y="50" width="76" height="30" rx="3" fill="#E4E4E7"/><rect x="20" y="30" width="24" height="20" rx="2" fill="#A1A1AA"/><circle cx="68" cy="40" r="7" fill="#22C55E"/>'],
+  sign: ['#1D4ED8', '<rect x="14" y="26" width="72" height="30" rx="4" fill="#fff"/><path d="M24 41h30" stroke="#0766F7" stroke-width="7"/><path d="M60 41h16" stroke="#94A3B8" stroke-width="5"/><path d="M30 56v28M70 56v28" stroke="#E2E8F0" stroke-width="4"/>'],
+  shot: ['#0E7490', '<rect x="22" y="24" width="56" height="44" rx="4" fill="#ECFEFF"/><circle cx="50" cy="46" r="12" fill="#06B6D4"/><path d="M44 46l4 4 8-8" stroke="#fff" stroke-width="3" fill="none"/>']
+};
+function photo(k) { var p = PH[k] || PH.shot; return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="' + p[0] + '"/><rect y="70" width="100" height="30" fill="#000" opacity=".18"/>' + p[1] + '</svg>'; }
+function photos(list) { return '<div class="phs">' + list.map(function (k) { return '<div class="ph">' + photo(k) + '</div>'; }).join('') + '</div>'; }
+function fileRow(f) { return '<div class="file"><span class="fic" style="background:' + f.c + '">' + f.k + '</span><span class="col"><span class="t14 b ell">' + esc(f.n) + '</span><span class="t12">' + f.s + '</span></span>' + ic('chev', 18, '#B8BDC2') + '</div>'; }
+var LOGI = { CREATED: ['plus', '#4A535C', '#EEF1F4'], ASSIGNED: ['user', '#6941C6', '#F1EDFF'], STARTED: ['clock', '#0564BB', '#E3F0FD'], SUBMITTED: ['send', '#8A4B00', '#FFF1D6'], REJECTED: ['undo', '#B42318', '#FEE4E2'], APPROVED: ['check', '#0C7640', '#E3FCEF'], COMPLETED: ['check', '#0C7640', '#E3FCEF'], CANCELLED: ['x', '#6F777F', '#F1F2F4'], CHECKED: ['list', '#0564BB', '#E3F0FD'] };
+function timeline(t) {
+  var rows = t.log.slice().reverse().map(function (l) {
+    var k = LOGI[l[0]] || LOGI.CREATED, who = l[1] ? '<b>' + esc(P(l[1]).s) + '</b> ' : '<b>Hệ thống</b> ';
+    return '<div class="tli"><span class="dot" style="background:' + k[2] + ';color:' + k[1] + '">' + ic(k[0], 13, k[1], 2.6) + '</span><span class="col"><span class="t14">' + who + esc(l[3]) + '</span><span class="t12">' + when(l[2]) + '</span></span></div>';
+  });
+  return '<section class="card tl">' + rows.join('') + '</section>';
+}
+function navBar(title, sub, right) {
+  return '<header class="nav"><button class="back" data-act="back" aria-label="Quay lại">' + ic('back', 24, null, 2.4) + '</button><h1>' + esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</h1>' + (right || '<span></span>') + '</header>';
+}
+function tabbar(active) {
+  var unread = inbox().filter(function (n) { return !data.read[n.id] && n.u; }).length;
+  var mine = all().filter(function (t) { return t.u === me() && isOpen(t) && (overdue(t) || dayIdx(t.due) <= 0); }).length;
+  var tabs = [['my', 'list', 'Việc của tôi', mine], ['jobs', 'job', 'Job', 0], ['inbox', 'bell', 'Thông báo', unread]];
+  return '<nav class="tabbar" aria-label="Thanh điều hướng">' + tabs.map(function (x) {
+    return '<button data-act="tab" data-to="' + x[0] + '"' + (active === x[0] ? ' aria-current="page"' : '') + '>' + ic(x[1], 24, null, active === x[0] ? 2.4 : 2) + x[2] + (x[3] ? '<span class="bd">' + x[3] + '</span>' : '') + '</button>';
+  }).join('') + '</nav>';
+}
+function fab() { return '<button class="fab" data-act="sheet" data-k="create" aria-label="Tạo mới">' + ic('plus', 28, '#fff', 2.6) + '</button>'; }
+
+/* ================= web: extra data ================= */
+U.phuc = { n: 'Lê Hoàng Phúc', s: 'Hoàng Phúc', i: 'HP', c: '#0F766E', t: 'Quản trị hệ thống', d: 'Phòng IT' };
+ME.admin = 'phuc';
+var TCODE = { check: 'PCCC_CHECK', shift: 'DAILY_CHECKLIST', posm: 'POSM_DISPLAY', stock: 'STOCKTAKE', fix: 'MAINTENANCE', gen: 'GENERAL_TASK' };
+var TDUR = { check: '15 ngày', shift: '90 phút', posm: '7 ngày', stock: '4 giờ', fix: '12 giờ', gen: '8 giờ' };
+var TINP = { check: [['scope', 'Phạm vi kiểm tra', 'TEXT', 1]], shift: [['shift_name', 'Ca làm việc', 'SELECT', 1]], posm: [['campaign_code', 'Mã chiến dịch', 'TEXT', 1], ['display_zone', 'Vị trí treo', 'SELECT', 1]], stock: [['material_group', 'Nhóm vật tư', 'TEXT', 1]], fix: [['equipment_name', 'Thiết bị cần xử lý', 'TEXT', 1]], gen: [] };
+var SCHED = [
+  { id: 's1', n: 'Checklist mở ca sáng toàn chuỗi', tpl: 'Mẫu checklist mở ca', tg: 'Tất cả 12 chi nhánh', f: 'day', time: '06:00', cron: '0 6 * * *', dur: '90 phút', next: 'T3 08/12 · 06:00', on: true, rv: null, days: [], runs: ['T3 08/12 06:00', 'T4 09/12 06:00', 'T5 10/12 06:00', 'T6 11/12 06:00', 'T7 12/12 06:00'] },
+  { id: 's2', n: 'Checklist đóng ca tối', tpl: 'Mẫu checklist đóng ca', tg: 'Tất cả 12 chi nhánh', f: 'day', time: '17:00', cron: '0 17 * * *', dur: '3 giờ 30', next: 'Hôm nay · 17:00', on: true, rv: null, days: [], runs: ['T2 07/12 17:00', 'T3 08/12 17:00', 'T4 09/12 17:00', 'T5 10/12 17:00', 'T6 11/12 17:00'] },
+  { id: 's3', n: 'Kiểm kê vật tư thứ Hai (TP.HCM)', tpl: 'Mẫu kiểm kê vật tư', tg: '7 chi nhánh TP.HCM', f: 'week', time: '14:00', cron: '0 14 * * 1', dur: '4 giờ', next: 'Hôm nay · 14:00', on: true, rv: 'linh', days: [1], runs: ['T2 07/12 14:00', 'T2 14/12 14:00', 'T2 21/12 14:00', 'T2 28/12 14:00', 'T2 04/01 14:00'] },
+  { id: 's4', n: 'Vệ sinh máy ly tâm định kỳ', tpl: 'Mẫu bảo trì định kỳ', tg: 'Tất cả 12 chi nhánh', f: 'week', time: '13:00', cron: '0 13 * * 6', dur: '1 ngày', next: 'T7 12/12 · 13:00', on: true, rv: 'manh', days: [6], runs: ['T7 12/12 13:00', 'T7 19/12 13:00', 'T7 26/12 13:00', 'T7 02/01 13:00', 'T7 09/01 13:00'] },
+  { id: 's5', n: 'Kiểm tra PCCC đầu tháng', tpl: 'Mẫu kiểm tra PCCC', tg: 'Tất cả 12 chi nhánh', f: 'month', time: '08:00', cron: '0 8 1 * *', dur: '15 ngày', next: '01/01/2027 · 08:00', on: false, rv: 'huong', days: [], runs: ['01/01/2027 08:00', '01/02/2027 08:00', '01/03/2027 08:00', '01/04/2027 08:00', '01/05/2027 08:00'] }
+];
+var TPLS = [
+  ['Mẫu kiểm tra PCCC', 'check', 'Kiểm tra PCCC và thiết bị an toàn tháng {tháng}', 6, 'HIGH', 1],
+  ['Mẫu checklist mở ca', 'shift', 'Checklist mở ca sáng', 5, 'HIGH', 1],
+  ['Mẫu checklist đóng ca', 'shift', 'Checklist đóng ca tối', 4, 'HIGH', 1],
+  ['Mẫu treo poster chiến dịch', 'posm', 'Treo poster {mã chiến dịch}', 3, 'MEDIUM', 0],
+  ['Mẫu kiểm kê vật tư', 'stock', 'Kiểm kê vật tư lấy mẫu tuần {tuần}', 2, 'MEDIUM', 1],
+  ['Mẫu bảo trì định kỳ', 'fix', 'Vệ sinh máy ly tâm', 3, 'MEDIUM', 1],
+  ['Mẫu nhận hàng và nhập kho', 'gen', 'Nhận hàng và nhập kho {mã PO}', 3, 'HIGH', 0]
+];
+
+/* ================= web: notifications ================= */
+function inbox() {
+  var N = {
+    staff: [['n1', 1, 'chat', D(7, 9, 12), '<b>Đức Mạnh</b> trao đổi trong "Máy in barcode quầy 2 không in được"', 't8'],
+      ['n2', 1, 'start', D(7, 8, 55), '<b>Đức Mạnh</b> đã nhận "Máy in barcode quầy 2 không in được"', 't8'],
+      ['n3', 1, 'over', D(7, 8, 0), '<b>Quá hạn:</b> "Gửi lại 3 mẫu bị lỗi barcode cho Lab trung tâm"', 't4'],
+      ['n4', 1, 'reject', D(6, 16, 45), '<b>Hải Yến</b> yêu cầu làm lại "Treo poster Tết 2027 · CN Phú Nhuận"', 't2'],
+      ['n5', 0, 'branch', D(7, 0, 0), 'Việc mới cho CN Phú Nhuận: "Kiểm kê vật tư lấy mẫu tuần 50", mở lúc 14:00', 't3'],
+      ['n6', 0, 'assign', D(6, 9, 30), '<b>Quốc Huy</b> giao cho bạn "Gửi lại 3 mẫu bị lỗi barcode cho Lab trung tâm"', 't4']],
+    bm: [['m1', 1, 'over', D(7, 8, 0), '"Gửi lại 3 mẫu bị lỗi barcode…" của <b>Ngọc Ánh</b> đã quá hạn', 't4'],
+      ['m2', 1, 'branch', D(7, 0, 0), 'Việc mới chưa có người nhận: "Kiểm kê vật tư lấy mẫu tuần 50"', 't3'],
+      ['m3', 0, 'done', D(7, 7, 12), '<b>Minh Tâm</b> hoàn thành "Checklist mở ca sáng" lúc 07:12', 't5']],
+    hq: [['h1', 1, 'submit', D(7, 8, 40), '<b>Bảo Ngọc</b> (CN Quận 7) nộp kết quả PCCC, chờ bạn duyệt', 'pQ7'],
+      ['h2', 1, 'due', D(7, 8, 0), 'CN Hà Đông chưa nhận task PCCC tháng 12, còn 8 ngày', 'pHD'],
+      ['h3', 1, 'submit', D(6, 17, 5), '<b>Thanh Tùng</b> (CN Thủ Đức) nộp kết quả PCCC, chờ bạn duyệt', 'pTD'],
+      ['h4', 0, 'submit', D(6, 16, 0), '<b>Hải Yến</b> nộp "Treo biển hiệu và standee khai trương"', 'o3']],
+    admin: [['a1', 1, 'due', D(7, 6, 0), 'Lịch "Checklist mở ca sáng toàn chuỗi" đã tạo 12 task lúc 06:00', 't5']]
+  }[S.role];
+  return N.map(function (x) { return { id: x[0], u: x[1], k: x[2], at: x[3], h: x[4], task: x[5] }; });
+}
+var NK = { chat: ['chat', '#0564BB', '#E3F0FD'], start: ['clock', '#0564BB', '#E3F0FD'], over: ['alert', '#B42318', '#FEE4E2'], reject: ['undo', '#B42318', '#FEE4E2'], assign: ['user', '#6941C6', '#F1EDFF'], branch: ['store', '#0E7490', '#E0F7FA'], submit: ['send', '#8A4B00', '#FFF1D6'], due: ['clock', '#8A4B00', '#FFF1D6'], done: ['check', '#0C7640', '#E3FCEF'] };
+
+/* ================= web: shell ================= */
+var PATH = { my: 'viec-cua-toi', branch: 'chi-nhanh', review: 'cho-duyet', jobs: 'job', job: 'job', task: 'task', cj: 'job/tao-moi', dash: 'tong-quan', types: 'cau-hinh/loai-cong-viec', tpls: 'cau-hinh/mau', scheds: 'cau-hinh/lich-dinh-ky', flows: 'cau-hinh/quy-trinh' };
+function counts() {
+  var m = me(), T = all();
+  return {
+    my: T.filter(function (t) { return t.u === m && isOpen(t); }).length,
+    branch: myBranch() ? T.filter(function (t) { return t.tg === 'BRANCH' && t.br === myBranch() && !t.u && isOpen(t); }).length : 0,
+    review: T.filter(function (t) { return t.rv === m && t.st === 'WAITING_REVIEW'; }).length,
+    unread: inbox().filter(function (n) { return n.u && !data.read[n.id]; }).length
+  };
+}
+function navItem(k, icon, label, n, red, gd) {
+  var cur = S.nav === k;
+  return '<button class="nav-i" data-act="nav" data-to="' + k + '"' + (cur ? ' aria-current="page"' : '') + '>' + ic(icon, 18, null, cur ? 2.4 : 2) + label + (gd ? '<span class="gd">' + gd + '</span>' : n ? '<span class="n' + (red ? ' red' : '') + '">' + n + '</span>' : '') + '</button>';
+}
+function sidebar() {
+  var c = counts(), r = S.role, h = '';
+  h += navItem('my', 'list', 'Việc của tôi', c.my);
+  if (myBranch()) h += navItem('branch', 'store', 'Việc chi nhánh', c.branch);
+  if (r === 'hq' || r === 'bm') h += navItem('review', 'send', 'Chờ tôi duyệt', c.review, true);
+  h += navItem('jobs', 'job', 'Job');
+  if (r === 'hq' || r === 'admin') h += navItem('dash', 'chart', 'Tổng quan');
+  if (r !== 'admin') {
+    var pins = r === 'staff' || r === 'bm' ? [['task', 't1', 'Kiểm tra PCCC · Phú Nhuận']] : [['job', 'pccc', 'Kiểm tra PCCC tháng 12'], ['job', 'open', 'Khai trương CN Gò Vấp']];
+    h += '<div class="nav-h">Đã ghim <span class="gd" style="font-size:10px;font-weight:800;color:#8A4B00;background:#FFF1D6;padding:1px 6px;border-radius:8px;margin-left:4px">GĐ2</span></div>' + pins.map(function (p) { return '<button class="pin" data-act="' + p[0] + '" data-id="' + p[1] + '">' + ic('flag', 15, '#E8A317') + '<span class="ell">' + p[2] + '</span></button>'; }).join('');
+  }
+  if (r === 'admin') {
+    h += '<div class="nav-h">Cấu hình</div>' + navItem('types', 'gear', 'Loại công việc') + navItem('tpls', 'file', 'Mẫu công việc') + navItem('scheds', 'repeat', 'Lịch định kỳ') + navItem('flows', 'bolt', 'Quy trình tự động', 0, false, 'GĐ3');
+  }
+  return '<aside class="side" aria-label="Menu Công việc">' + h + '</aside>';
+}
+function appbar() {
+  var c = counts();
+  return '<div class="appbar"><div class="brand"><span class="mk">' + ic('check', 18, '#fff', 3) + '</span><span>Công việc<small>Sapoche</small></span></div>' +
+    '<div class="gsearch">' + ic('search', 16) + 'Tìm task, Job hoặc mã TSK-…<kbd>⌘K</kbd></div>' +
+    '<div style="margin-left:auto;display:flex;align-items:center;gap:6px"><button class="abtn" data-act="dd" data-k="create">' + ic('plus', 16, '#fff', 2.6) + 'Tạo' + ic('down', 14, '#fff', 2.4) + '</button>' +
+    '<button class="icb" data-act="dd" data-k="notif" aria-label="Thông báo">' + ic('bell', 19) + (c.unread ? '<span class="bd">' + c.unread + '</span>' : '') + '</button>' +
+    '<div class="me">' + av(me(), 30) + '<span style="line-height:16px"><b style="font-size:13px">' + esc(U[me()].n) + '</b><br><span class="t12">' + (myBranch() ? 'CN ' + BR[myBranch()].n : esc(U[me()].d)) + '</span></span></div></div></div>';
+}
+function chrome() {
+  return '<div class="chrome"><div class="dots"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div><div class="tab0">' + ic('check', 13, '#0766F7', 3) + 'Công việc · Sapoche</div><div class="url">' + ic('lock', 12) + '…/cong-viec/' + (PATH[S.scr] || '') + (S.scr === 'task' ? '/' + data.T[S.p.id].code : S.scr === 'job' ? '/' + data.J[S.p.id].code : '') + '</div></div>';
+}
+function overlays() {
+  var h = '';
+  if (S.dd === 'notif') {
+    var L = inbox();
+    h += '<div class="dropdown" data-stop="1"><div class="bx-h">Thông báo<button class="more" data-act="readall">Đọc tất cả</button></div>' + L.map(function (n) {
+      var k = NK[n.k], un = n.u && !data.read[n.id];
+      return '<button class="nrow' + (un ? ' unread' : '') + '" data-act="notif" data-id="' + n.id + '" data-task="' + n.task + '"><span class="nic" style="background:' + k[2] + ';color:' + k[1] + '">' + ic(k[0], 16, k[1], 2.3) + '</span><span class="col"><span class="t13" style="color:#0F1C2A;padding-right:14px">' + n.h + '</span><span class="t12">' + ago(n.at) + '</span></span>' + (un ? '<span class="ud"></span>' : '') + '</button>';
+    }).join('') + '<div style="padding:10px 14px;border-top:1px solid #F0F2F5;font-size:13px;font-weight:650;color:#0564BB">Xem tất cả thông báo</div></div>';
+  }
+  if (S.dd === 'create') {
+    h += '<div class="dropdown" data-stop="1" style="right:auto;left:' + (1360 - 470) + 'px;width:320px"><div style="padding:6px">' +
+      '<button class="nrow" style="border:0" data-act="modal" data-k="quick"><span class="nic" style="background:#E3F0FD;color:#0766F7">' + ic('list', 16) + '</span><span class="col"><span class="t14 b">Task</span><span class="t12">Giao một việc cho một người hoặc chi nhánh</span></span></button>' +
+      (S.role === 'hq' || S.role === 'bm' ? '<button class="nrow" data-act="nav" data-to="cj"><span class="nic" style="background:#E0F7FA;color:#0E7490">' + ic('store', 16) + '</span><span class="col"><span class="t14 b">Job giao nhiều nơi</span><span class="t12">Từ mẫu: mỗi chi nhánh hoặc mỗi người một task</span></span></button>' : '') + '</div></div>';
+  }
+  if (S.modal) h += '<div class="scrim" data-act="closemodal"><div class="modal" data-stop="1">' + modalHtml() + '</div></div>';
+  return h;
+}
+function shell(inner) { return '<div class="win">' + chrome() + appbar() + '<div class="body2">' + sidebar() + '<div class="main">' + inner + '</div></div>' + overlays() + '<div class="toast" id="toast" role="status"></div></div>'; }
+
+/* ================= web: small parts ================= */
+function wring(t) { var c = cks(t), pct = c.n ? Math.max(8, Math.round(c.d / c.n * 100)) : 30; return '<span class="ring ' + t.st + (notStarted(t) ? ' lock' : '') + '" style="--p:' + pct + '%">' + (t.st === 'COMPLETED' ? ic('check', 11, '#fff', 3.4) : '') + '</span>'; }
+function whoCell(t) { return t.u ? '<span class="who">' + av(t.u, 22) + esc(P(t.u).s) + '</span>' : '<span class="who warn">' + ic('users', 14) + 'Chưa nhận</span>'; }
+function dueCell(t) { var d = dueTxt(t); return '<span class="nw ' + (d.c === 'od' ? 'od' : d.c === 'warn' ? 'warn' : '') + '">' + d.s + '</span>' + (notStarted(t) ? '<div class="mut">' + ic('lock', 12) + 'mở ' + hm(t.start) + '</div>' : ''); }
+function ckCell(t) { var c = cks(t); return c.n ? '<span class="pbar" style="min-width:90px"><span class="prog"><i style="width:' + (c.d / c.n * 100) + '%;background:' + (c.d === c.n ? '#12A150' : '#0766F7') + '"></i></span><span class="t12 nw">' + c.d + '/' + c.n + '</span></span>' : '<span class="t12">—</span>'; }
+function subLine(t) { return t.job && data.J[t.job] ? '<div class="mut">' + ic('job', 12) + '<span class="ell">' + esc(data.J[t.job].t) + '</span></div>' : '<div class="mut">' + tchip(t.ty) + '</div>'; }
+function cols(list) { return '<colgroup>' + list.map(function (w) { return '<col' + (w ? ' style="width:' + w + 'px"' : '') + '>'; }).join('') + '</colgroup>'; }
+function sec(label, count, more) { return '<div class="sec">' + label + (count != null ? ' <span class="c">' + count + '</span>' : '') + (more ? '<span class="more">' + more + '</span>' : '') + '</div>'; }
+
+/* ================= W: my work ================= */
+function scrMy() {
+  var m = me(), T = all(), tab = S.tab === 'given' ? 'given' : 'mine';
+  var mine = T.filter(function (t) { return t.u === m && (isOpen(t) || (t.done && dayIdx(t.done) === 0)); }).sort(byDue);
+  var given = T.filter(function (t) { return t.by === m && !t.job && isOpen(t); }).sort(byDue);
+  var list = tab === 'mine' ? mine : given, rows = '', cp = !!(S.sel && data.T[S.sel]), span = cp ? 4 : 7;
+  var G = [['over', 'Quá hạn'], ['today', 'Hôm nay'], ['tom', 'Ngày mai'], ['week', 'Tuần này'], ['later', 'Sau']];
+  G.forEach(function (g) {
+    var l = list.filter(function (t) { return isOpen(t) && group(t) === g[0]; });
+    if (l.length) rows += '<tr class="grp' + (g[0] === 'over' ? ' red' : '') + '"><td colspan="' + span + '">' + g[1] + ' · ' + l.length + '</td></tr>' + l.map(function (t) { return taskRow(t, tab, cp); }).join('');
+  });
+  var done = list.filter(function (t) { return !isOpen(t); });
+  if (done.length) rows += '<tr class="grp"><td colspan="' + span + '">Đã xong hôm nay · ' + done.length + '</td></tr>' + done.map(function (t) { return taskRow(t, tab, cp); }).join('');
+  var th = cp ? cols([38, 0, 110, 150]) + '<thead><tr><th></th><th>Công việc</th><th>Trạng thái</th><th>Hạn</th></tr></thead>' : cols([38, 0, 110, 170, 120, 70, 150]) + '<thead><tr><th></th><th>Công việc</th><th>Trạng thái</th><th>Hạn</th><th>Checklist</th><th class="c">Ưu tiên</th><th>' + (tab === 'mine' ? 'Người giao' : 'Người làm') + '</th></tr></thead>';
+  var table = list.length ? '<div class="box" style="overflow:hidden"><table class="tb">' + th + '<tbody>' + rows + '</tbody></table></div>' :
+    '<div class="box bx-b" style="text-align:center;padding:48px;color:#6F777F">' + ic('check', 36, '#12A150') + '<div class="b" style="margin-top:8px">Không có việc nào</div>' + (S.role === 'admin' ? 'Admin dùng mục Cấu hình bên trái.' : 'Việc mới được giao sẽ hiện ở đây.') + '</div>';
+  var head = '<div class="ch"><div><h1>Việc của tôi</h1><div class="sub">' + esc(U[m].n) + ' · ' + WD[NOW.getDay()] + ', ' + dm(NOW) + '/2026</div></div><div class="right"><div class="vsw"><button aria-pressed="true">' + ic('list', 15) + 'Danh sách</button><button data-act="nav" data-to="board">' + ic('job', 15) + 'Bảng<span class="gd">GĐ2</span></button><button data-act="toast" data-msg="Xem theo lịch tháng: giai đoạn 2">' + ic('cal', 15) + 'Lịch<span class="gd">GĐ2</span></button></div></div></div>' +
+    '<div class="tabs"><button data-act="tab" data-v="mine" aria-pressed="' + (tab === 'mine') + '">Được giao cho tôi<span class="n">' + mine.filter(isOpen).length + '</span></button><button data-act="tab" data-v="given" aria-pressed="' + (tab === 'given') + '">Tôi giao<span class="n">' + given.length + '</span></button></div>' +
+    filterBar();
+  return '<div class="content">' + head + table + '</div>' + (S.sel && data.T[S.sel] ? quickView(data.T[S.sel]) : '');
+}
+function filterBar() { return '<div class="fbar"><span class="fb">Trạng thái' + ic('down', 13) + '</span><span class="fb">Loại công việc' + ic('down', 13) + '</span><span class="fb">Ưu tiên' + ic('down', 13) + '</span><span class="fb">Hạn' + ic('down', 13) + '</span><span class="lsearch">' + ic('search', 14) + 'Lọc theo tên hoặc mã</span></div>'; }
+function taskRow(t, tab, cp) {
+  var p = tab === 'given' ? t.u : t.by;
+  return '<tr class="rw' + (S.sel === t.id ? ' rsel' : '') + '" data-act="sel" data-id="' + t.id + '"><td>' + wring(t) + '</td><td><div class="ttl' + (t.st === 'COMPLETED' ? ' done' : '') + '">' + esc(t.t) + '</div>' + subLine(t) + '</td><td>' + chip(t.st) + '</td><td>' + dueCell(t) + '</td>' + (cp ? '' : '<td>' + ckCell(t) + '</td><td class="c">' + prio(t.pr) + '</td><td>' + (p ? '<span class="who">' + av(p, 22) + esc(P(p).s) + '</span>' : whoCell(t)) + '</td>') + '</tr>';
+}
+
+/* ================= W: branch tasks ================= */
+function scrBranch() {
+  var b = myBranch(), T = all().filter(function (t) { return t.tg === 'BRANCH' && t.br === b; }).sort(function (x, y) { return (x.u ? 1 : 0) - (y.u ? 1 : 0) || x.due - y.due; }), bm = S.role === 'bm', cp = !!(S.sel && data.T[S.sel]);
+  var rows = T.map(function (t) {
+    var who = bm && isOpen(t) ? '<button class="fb" data-act="menu" data-id="' + t.id + '" style="position:relative">' + (t.u ? av(t.u, 20) + esc(P(t.u).s) : '<span class="warn">Giao cho…</span>') + ic('down', 13) + (S.menu === t.id ? assignMenu(t) : '') + '</button>' : t.u ? whoCell(t) : (isOpen(t) ? '<button class="btn tint" style="height:30px;padding:0 10px;font-size:13px" data-act="claim" data-id="' + t.id + '">' + ic('user', 14) + 'Nhận việc</button>' : '—');
+    return '<tr class="rw' + (S.sel === t.id ? ' rsel' : '') + '" data-act="sel" data-id="' + t.id + '"><td>' + wring(t) + '</td><td><div class="ttl' + (t.st === 'COMPLETED' ? ' done' : '') + '">' + esc(t.t) + '</div>' + (t.job && data.J[t.job].rec ? '<div class="mut">' + ic('repeat', 12) + esc(data.J[t.job].rec) + '</div>' : subLine(t)) + '</td><td>' + chip(t.st) + '</td><td>' + dueCell(t) + '</td>' + (cp ? '' : '<td>' + ckCell(t) + '</td>') + '<td class="ov" data-stop="1">' + who + '</td></tr>';
+  }).join('');
+  var load = bm && !cp ? '<div class="box" style="width:260px;flex-shrink:0;align-self:flex-start"><div class="bx-h">Tải việc nhân viên</div><div class="bx-b" style="display:flex;flex-direction:column;gap:12px">' + ['anh', 'tam', 'khoa'].map(function (u) { var n = all().filter(function (t) { return t.u === u && isOpen(t); }).length; return '<div><div class="between"><span class="who">' + av(u, 24) + '<span class="t14 b">' + esc(U[u].s) + '</span></span><span class="t12">' + n + ' đang mở</span></div><div class="prog" style="margin-top:6px"><i style="width:' + Math.min(100, n * 20) + '%;background:' + (n > 3 ? '#E8A317' : '#0766F7') + '"></i></div></div>'; }).join('') + '<div class="t12">Tính cả việc chi nhánh và việc giao riêng.</div></div></div>' : '';
+  var head = '<div class="ch"><div><h1>Việc chi nhánh</h1><div class="sub">CN ' + BR[b].n + ' (' + BR[b].code + ') · việc giao cho cả chi nhánh</div></div></div>' +
+    '<div class="note blue">' + ic('store', 17) + '<span>' + (bm ? 'Chọn người làm ngay trong cột Người làm. Nhân viên vẫn tự Nhận việc được nếu bạn chưa giao.' : 'Bấm Nhận việc để làm một việc chưa có người nhận; người khác trong chi nhánh sẽ thấy tên bạn.') + '</span></div>';
+  return '<div class="content">' + head + '<div style="display:flex;gap:14px;align-items:flex-start"><div class="box" style="flex:1;overflow:visible"><table class="tb">' + (cp ? cols([38, 0, 110, 150, 150]) + '<thead><tr><th></th><th>Công việc</th><th>Trạng thái</th><th>Hạn</th><th>Người làm</th></tr></thead>' : cols([38, 0, 110, 160, 120, 170]) + '<thead><tr><th></th><th>Công việc</th><th>Trạng thái</th><th>Hạn</th><th>Checklist</th><th>Người làm</th></tr></thead>') + '<tbody>' + rows + '</tbody></table></div>' + load + '</div></div>' + (S.sel && data.T[S.sel] ? quickView(data.T[S.sel]) : '');
+}
+function assignMenu(t) {
+  return '<span data-stop="1" style="position:absolute;top:36px;left:0;z-index:5;width:250px;background:#fff;border-radius:12px;box-shadow:0 14px 34px rgba(15,28,42,.22),0 0 0 1px rgba(15,28,42,.06);padding:6px;display:flex;flex-direction:column;text-align:left">' + ['anh', 'tam', 'khoa'].map(function (u) { return '<span class="nrow" style="border:0;border-radius:8px;padding:8px" data-act="assignto" data-id="' + t.id + '" data-u="' + u + '">' + av(u, 26) + '<span class="col"><span class="t13 b">' + esc(U[u].n) + '</span><span class="t12">' + esc(U[u].t) + '</span></span>' + (t.u === u ? ic('check', 16, '#0766F7', 2.6) : '') + '</span>'; }).join('') + '</span>';
+}
+
+/* ================= W: task (quick view + full page) ================= */
+function banners(t, r) {
+  var last = t.subs[t.subs.length - 1], b = '';
+  if (notStarted(t)) b += '<div class="note blue">' + ic('lock', 16) + '<span>Bắt đầu lúc <b>' + hm(t.start) + ' ' + (dayIdx(t.start) === 0 ? 'hôm nay' : dm(t.start)) + '</b>. Xem trước được; checklist và nộp kết quả mở khi tới giờ.</span></div>';
+  if (overdue(t)) b += '<div class="note red">' + ic('alert', 16) + '<span><b>Quá hạn</b> từ ' + when(t.due) + '.</span></div>';
+  if (t.st === 'REJECTED' && last) b += '<div class="note red">' + ic('undo', 16) + '<span><b>' + esc(P(last.rvBy).s) + ' yêu cầu làm lại</b> · ' + when(last.rvAt) + '<span class="q">' + esc(last.rvNote) + '</span></span></div>';
+  if (t.st === 'WAITING_REVIEW' && last) b += '<div class="note amber">' + ic('clock', 16) + '<span>' + (r.reviewer ? '<b>' + esc(P(last.by).s) + '</b> nộp ' + when(last.at) + '. Xem kết quả rồi duyệt.' : 'Đã nộp ' + when(last.at) + ', chờ <b>' + esc(P(t.rv).s) + '</b> duyệt.') + '</span></div>';
+  if (t.st === 'COMPLETED') b += '<div class="note green">' + ic('check', 16) + '<span><b>Hoàn thành</b> ' + (t.done ? when(t.done) : '') + (t.doneBy ? ' bởi ' + esc(P(t.doneBy).s) : '') + (t.onTime ? ' · đúng hạn' : '') + '.</span></div>';
+  return b;
+}
+function actions(t, r, full) {
+  var ty = TY[t.ty], c = cks(t);
+  if (r.reviewer && t.st === 'WAITING_REVIEW') return '<button class="btn ghost" data-act="modal" data-k="reject">' + ic('undo', 16) + 'Yêu cầu làm lại</button><button class="btn grn" data-act="approve">' + ic('check', 16, '#fff', 2.6) + 'Duyệt đạt</button>';
+  if (!r.doer || !isOpen(t) || t.st === 'WAITING_REVIEW') return full ? '<button class="btn gray" data-act="toast" data-msg="Đã sao chép link task">' + ic('link', 15) + 'Sao chép link</button>' : '';
+  if (notStarted(t)) return '<button class="btn" aria-disabled="true">' + ic('lock', 15, '#fff') + 'Mở lúc ' + hm(t.start) + '</button>';
+  if (t.st === 'PENDING') return '<button class="btn" data-act="start">' + (r.claim ? ic('user', 15, '#fff') + 'Nhận việc và bắt đầu' : 'Bắt đầu làm') + '</button>';
+  return (ty.ck && c.rl ? '<span class="t13 warn" style="margin-right:auto">' + ic('alert', 14) + ' Còn ' + c.rl + ' mục bắt buộc</span>' : '') + '<button class="btn" data-act="submitopen">' + (t.st === 'REJECTED' ? 'Nộp lại kết quả' : ty.rv ? 'Nộp kết quả' : 'Hoàn thành') + '</button>';
+}
+function checklist(t, r) {
+  var c = cks(t), ty = TY[t.ty], can = r.doer && (t.st === 'IN_PROGRESS' || t.st === 'REJECTED');
+  if (!c.n) return '';
+  return sec('Checklist', c.d + '/' + c.n, ty.ck && c.rl ? 'Còn ' + c.rl + ' mục bắt buộc' : '') + '<div><div class="prog" style="margin:2px 0 6px"><i style="width:' + (c.d / c.n * 100) + '%;background:' + (c.d === c.n ? '#12A150' : '#0766F7') + '"></i></div>' +
+    t.ck.map(function (x, i) { return '<button class="ck2' + (x.done ? ' on' : '') + (S.hl && !x.done && x.rq ? ' hl' : '') + '" data-act="tick" data-i="' + i + '"' + (can ? '' : ' disabled') + '><span class="bx">' + (x.done ? ic('check', 12, '#fff', 3.4) : '') + '</span><span class="col"><span class="tx">' + esc(x.t) + (x.rq && ty.ck ? '<span class="rq">Bắt buộc</span>' : '') + '</span>' + (x.done && x.by ? '<span class="by">' + esc(P(x.by).s) + ' · ' + when(x.at) + '</span>' : '') + '</span></button>'; }).join('') + '</div>';
+}
+function info(t) {
+  var inp = (t.inp || []).map(function (x) { return '<span class="k">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>'; }).join('');
+  if (!inp && !t.desc && !t.files.length) return '';
+  return sec('Thông tin') + (inp ? '<div class="kv2">' + inp + '</div>' : '') + (t.desc ? '<div class="t14">' + esc(t.desc) + '</div>' : '') + t.files.map(fileRow).join('');
+}
+function result(t, big) {
+  var s = t.subs[t.subs.length - 1]; if (!s) return '';
+  var ty = TY[t.ty], rv = s.rv === 'APPROVED' ? '<span class="chip s-COMPLETED">Đạt</span>' : s.rv === 'REJECTED' ? '<span class="chip s-REJECTED">Làm lại</span>' : s.rv === 'PENDING' ? '<span class="chip s-WAITING_REVIEW">Chờ duyệt</span>' : '';
+  return sec('Kết quả đã nộp' + (t.subs.length > 1 ? ' · lần ' + t.subs.length : '')) + '<div class="box bx-b" style="display:flex;flex-direction:column;gap:10px"><div class="row">' + av(s.by, 28) + '<span class="col"><span class="t14 b">' + esc(P(s.by).n) + '</span><span class="t12">Nộp ' + when(s.at) + (s.at <= t.due ? ' · trước hạn' : ' · trễ hạn') + '</span></span>' + rv + '</div>' +
+    (ty.res.length ? '<div class="kv2">' + ty.res.map(function (f) { var v = s.res[f.k]; return '<span class="k">' + esc(f.l) + '</span><span class="v b">' + (v == null ? '—' : esc(String(v).replace('.', ','))) + '</span>'; }).join('') + '</div>' : '') +
+    (s.ph && s.ph.length ? '<div class="phs" style="grid-template-columns:repeat(' + (big ? 5 : 4) + ',minmax(0,1fr))">' + s.ph.map(function (k) { return '<div class="ph">' + photo(k) + '</div>'; }).join('') + '</div>' : '') + (s.note ? '<div class="t14">' + esc(s.note) + '</div>' : '') + '</div>';
+}
+function comments(t, n) {
+  var L = n ? t.cm.slice(-n) : t.cm;
+  return L.map(function (x) { return '<div class="cm2">' + av(x[0], 28) + '<span class="col"><span class="t12"><b class="b">' + esc(P(x[0]).s) + '</b> · ' + when(x[1]) + '</span><span class="bub">' + (x[3] ? '<span class="mention">@' + esc(P(x[3]).s) + '</span> ' : '') + esc(x[2]) + '</span></span></div>'; }).join('') +
+    '<div class="comp">' + ic('chat', 16) + 'Viết trao đổi, @ để nhắc tên<span style="margin-left:auto" class="icb">' + ic('clip', 16) + '</span></div>';
+}
+function people(t) {
+  return '<div class="kv2"><span class="k">Giao cho</span><span class="v">' + (t.tg === 'BRANCH' ? '<span class="br">' + BR[t.br].code + '</span>CN ' + esc(BR[t.br].n) : av(t.u, 20) + esc(P(t.u).n)) + '</span>' +
+    (t.tg === 'BRANCH' ? '<span class="k">Người làm</span><span class="v">' + (t.u ? av(t.u, 20) + esc(P(t.u).n) : '<span class="warn">Chưa có người nhận</span>') + '</span>' : '') +
+    '<span class="k">Người giao</span><span class="v">' + av(t.by, 20) + esc(P(t.by).n) + '</span>' + (t.rv ? '<span class="k">Người duyệt</span><span class="v">' + av(t.rv, 20) + esc(P(t.rv).n) + '</span>' : '') +
+    (t.start ? '<span class="k">Bắt đầu</span><span class="v">' + when(t.start) + '</span>' : '') + '<span class="k">Hạn</span><span class="v ' + (overdue(t) ? 'od' : '') + '">' + when(t.due) + '</span>' +
+    (t.job ? '<span class="k">Job</span><span class="v"><a class="t13" style="color:#0564BB;font-weight:650;cursor:pointer" data-act="job" data-id="' + t.job + '">' + esc(data.J[t.job].t) + '</a></span>' : '') + '</div>';
+}
+function quickView(t, over) {
+  var r = rel(t), act = actions(t, r, false);
+  return '<aside class="dp' + (over ? ' over' : '') + '"><div class="dp-h">' + tchip(t.ty) + '<span class="code">· ' + t.code + '</span><span style="margin-left:auto"></span><button class="icb" data-act="task" data-id="' + t.id + '" title="Mở toàn trang" aria-label="Mở toàn trang">' + ic('link', 16) + '</button><button class="icb" data-act="unsel" aria-label="Đóng">' + ic('x', 18) + '</button></div>' +
+    '<div class="dp-b"><div class="dtitle">' + esc(t.t) + '</div><div class="row" style="gap:8px;flex-wrap:wrap">' + chip(t.st) + '<span class="chip" style="background:#F4F6F9;color:#3B444D">' + prio(t.pr, 14) + PR[t.pr] + '</span></div>' + banners(t, r) + people(t) +
+    (r.reviewer && t.st === 'WAITING_REVIEW' ? result(t) + checklist(t, r) : checklist(t, r) + result(t)) + info(t) + sec('Trao đổi', t.cm.length) + comments(t, 2) + '</div>' + (act ? '<div class="dp-f" style="justify-content:flex-end">' + act + '</div>' : '') + '</aside>';
+}
+function scrTask() {
+  var t = data.T[S.p.id], r = rel(t), j = t.job && data.J[t.job], tab = S.dtab || 'cm';
+  var crumb = '<div class="crumb"><a data-act="back">' + ic('back', 14) + ' Quay lại</a><span>·</span>' + (j ? '<a data-act="job" data-id="' + j.id + '">' + esc(j.t) + '</a><span>›</span>' : '') + '<span>' + t.code + '</span></div>';
+  var left = '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">' + crumb + '<div class="row" style="gap:10px">' + tchip(t.ty) + '<span class="code">' + t.code + '</span></div><div style="font-size:26px;line-height:32px;font-weight:750;letter-spacing:-.3px">' + esc(t.t) + '</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap">' + actions(t, r, true) + '<button class="btn gray" data-act="toast" data-msg="Sửa, đổi hạn, hủy: chỉ người giao">' + ic('more', 16) + '</button></div>' + banners(t, r) +
+    (r.reviewer && t.st === 'WAITING_REVIEW' ? result(t, true) : '') + (t.desc ? sec('Mô tả') + '<div class="t14" style="font-size:14.5px;line-height:22px">' + esc(t.desc) + '</div>' : '') + checklist(t, r) + (r.reviewer && t.st === 'WAITING_REVIEW' ? '' : result(t, true)) +
+    '<div class="tabs"><button data-act="dtab" data-v="cm" aria-pressed="' + (tab === 'cm') + '">Trao đổi<span class="n">' + t.cm.length + '</span></button><button data-act="dtab" data-v="log" aria-pressed="' + (tab === 'log') + '">Lịch sử<span class="n">' + t.log.length + '</span></button></div>' + (tab === 'cm' ? comments(t) : timeline(t)) + '</div>';
+  var right = '<div style="width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:14px"><div class="box"><div class="bx-h">Chi tiết' + chip(t.st) + '</div><div class="bx-b">' + people(t) + '<div class="kv2" style="margin-top:10px"><span class="k">Ưu tiên</span><span class="v">' + prio(t.pr, 14) + PR[t.pr] + '</span><span class="k">Tạo lúc</span><span class="v">' + when(t.log[0][2]) + '</span></div></div></div>' +
+    (t.inp && t.inp.length || t.files.length ? '<div class="box"><div class="bx-h">Thông tin</div><div class="bx-b">' + info(t).replace(/<div class="sec">Thông tin<\/div>/, '') + '</div></div>' : '') +
+    '<div class="box"><div class="bx-h">Khi nộp kết quả</div><div class="bx-b" style="display:flex;flex-direction:column;gap:8px;font-size:13.5px">' + [[TY[t.ty].ck, 'Tick đủ mục checklist bắt buộc'], [TY[t.ty].at, 'Có ít nhất 1 ảnh minh chứng'], [TY[t.ty].rv, 'Người duyệt xác nhận']].map(function (x) { return '<span class="row" style="gap:8px">' + (x[0] ? ic('check', 15, '#12A150', 2.6) : ic('x', 15, '#B8C0C9', 2.4)) + '<span style="color:' + (x[0] ? '#0F1C2A' : '#8A939C') + '">' + x[1] + '</span></span>'; }).join('') + '<span class="t12">Theo loại "' + TY[t.ty].n + '".</span></div></div></div>';
+  return '<div class="content"><div style="display:flex;gap:24px;align-items:flex-start;max-width:1080px">' + left + right + '</div></div>';
+}
+
+/* ================= W: review queue ================= */
+function reviewList() { var m = me(); return all().filter(function (t) { return t.rv === m && t.st === 'WAITING_REVIEW'; }).sort(function (a, b) { return a.subs[a.subs.length - 1].at - b.subs[b.subs.length - 1].at; }); }
+function scrReview() {
+  var L = reviewList();
+  if (S.sel && (!data.T[S.sel] || data.T[S.sel].st !== 'WAITING_REVIEW')) S.sel = L[0] ? L[0].id : null;
+  var cp = !!S.sel;
+  var rows = L.map(function (t) {
+    var s = t.subs[t.subs.length - 1], ty = TY[t.ty];
+    var vals = ty.res.slice(0, 2).map(function (f) { return '<span class="t12">' + esc(f.l.replace('Số bình chữa cháy', 'Bình')) + ': <b class="b">' + (s.res[f.k] == null ? '—' : esc(String(s.res[f.k]))) + '</b></span>'; }).join('<br>');
+    var thumbs = '<div style="display:flex;gap:4px">' + (s.ph || []).slice(0, 3).map(function (k) { return '<span class="ph" style="width:34px;height:34px;border-radius:7px">' + photo(k) + '</span>'; }).join('') + '</div>';
+    if (cp) return '<tr class="rw' + (S.sel === t.id ? ' rsel' : '') + '" data-act="sel" data-id="' + t.id + '"><td><div class="ttl">' + esc(t.t) + '</div><div class="mut">' + av(s.by, 16) + esc(P(s.by).s) + ' · nộp ' + when(s.at) + ' · <span class="grn">trước hạn</span></div></td><td>' + thumbs + '</td></tr>';
+    return '<tr class="rw' + (S.sel === t.id ? ' rsel' : '') + '" data-act="sel" data-id="' + t.id + '"><td><div class="ttl">' + esc(t.t) + '</div><div class="mut">' + ic('job', 12) + '<span class="ell">' + esc(t.job ? data.J[t.job].t : TY[t.ty].n) + '</span></div></td><td><span class="who">' + av(s.by, 22) + esc(P(s.by).s) + '</span></td><td><span class="nw">' + when(s.at) + '</span><div class="mut grn">trước hạn</div></td><td>' + (vals || '—') + '</td><td><div style="display:flex;gap:4px">' + (s.ph || []).slice(0, 3).map(function (k) { return '<span class="ph" style="width:34px;height:34px;border-radius:7px">' + photo(k) + '</span>'; }).join('') + '</div></td></tr>';
+  }).join('');
+  var head = '<div class="ch"><div><h1>Chờ tôi duyệt</h1><div class="sub">' + L.length + ' bài nộp · cũ nhất trước · phím tắt A duyệt, R làm lại, J/K chuyển bài (GĐ2)</div></div></div>';
+  var table = L.length ? '<div class="box" style="overflow:hidden"><table class="tb">' + (cp ? cols([0, 130]) + '<thead><tr><th>Task</th><th>Ảnh</th></tr></thead>' : cols([0, 150, 140, 170, 130]) + '<thead><tr><th>Task</th><th>Người nộp</th><th>Nộp lúc</th><th>Kết quả chính</th><th>Ảnh</th></tr></thead>') + '<tbody>' + rows + '</tbody></table></div>' : '<div class="box bx-b" style="text-align:center;padding:48px;color:#6F777F">' + ic('check', 36, '#12A150') + '<div class="b" style="margin-top:8px">Đã duyệt hết</div>Bài nộp mới sẽ hiện ở đây.</div>';
+  return '<div class="content">' + head + table + '</div>' + (S.sel ? reviewPanel(data.T[S.sel]) : '');
+}
+function reviewPanel(t) {
+  var s = t.subs[t.subs.length - 1], big = (s.ph || [])[S.ph || 0] || (s.ph || [])[0];
+  return '<aside class="dp wide"><div class="dp-h"><span class="t14 b ell">' + esc(t.t) + '</span><span style="margin-left:auto"></span><button class="icb" data-act="task" data-id="' + t.id + '" aria-label="Mở toàn trang">' + ic('link', 16) + '</button><button class="icb" data-act="unsel" aria-label="Đóng">' + ic('x', 18) + '</button></div><div class="dp-b">' +
+    (big ? '<div class="ph" style="aspect-ratio:16/10;border-radius:12px">' + photo(big) + '</div><div style="display:flex;gap:6px">' + s.ph.map(function (k, i) { return '<button class="ph" data-act="ph" data-i="' + i + '" style="width:60px;height:60px;border-radius:8px;outline:' + ((S.ph || 0) === i ? '2px solid #0766F7' : 'none') + ';outline-offset:2px">' + photo(k) + '</button>'; }).join('') + '</div>' : '') +
+    result(t).replace(/<div class="phs"[\s\S]*?<\/div><\/div>/, '') + checklist(t, rel(t)) + '</div><div class="dp-f"><button class="btn ghost" data-act="modal" data-k="reject">' + ic('undo', 16) + 'Yêu cầu làm lại<span class="kbd">R</span></button><button class="btn grn" style="margin-left:auto" data-act="approve">' + ic('check', 16, '#fff', 2.6) + 'Duyệt đạt<span class="kbd" style="background:rgba(255,255,255,.2);color:#fff;border-color:transparent">A</span></button></div></aside>';
+}
+
+/* ================= W: job list ================= */
+function webJobs() {
+  var m = me(), J = Object.keys(data.J).map(function (k) { return data.J[k]; });
+  if (S.role === 'hq' || S.role === 'admin') return J;
+  return J.filter(function (j) { return jobTasks(j.id).some(function (t) { return t.u === m || (t.tg === 'BRANCH' && t.br === myBranch()); }); });
+}
+function scrJobs() {
+  var f = S.jf || 'run', L = webJobs(), run = L.filter(function (j) { return !j.rec; }), rec = L.filter(function (j) { return j.rec; });
+  var list = (f === 'run' ? run : rec).sort(function (a, b) { return a.due - b.due; });
+  var rows = list.map(function (j) {
+    var c = jcount(j);
+    return '<tr class="rw" data-act="job" data-id="' + j.id + '"><td><div class="ttl">' + esc(j.t) + '</div><div class="mut">' + j.code + (j.auto ? ' · ' + ic('bolt', 12, '#4338CA') + '<span style="color:#4338CA;font-weight:650">Tự động</span>' : '') + '</div></td><td>' + tchip(j.ty) + '</td><td><span class="who">' + av(j.owner, 22) + esc(P(j.owner).s) + '</span></td><td><span class="pbar"><span style="flex:1">' + stackbar(c, 8) + '</span><span class="t13 b nw">' + c.COMPLETED + '/' + c.n + '</span></span></td><td class="num">' + (c.WAITING_REVIEW ? '<span class="amb b">' + c.WAITING_REVIEW + '</span>' : '<span class="t12">0</span>') + '</td><td class="num">' + (c.over + c.REJECTED ? '<span class="red b">' + (c.over + c.REJECTED) + '</span>' : '<span class="t12">0</span>') + '</td><td>' + (j.rec ? '<span class="nw">' + ic('repeat', 13) + ' ' + esc(j.rec) + '</span>' : '<span class="nw">' + dm(j.due) + '</span>') + '</td></tr>';
+  }).join('');
+  var head = '<div class="ch"><div><h1>Job</h1><div class="sub">' + (S.role === 'hq' || S.role === 'admin' ? 'Mọi Job đang chạy của Hội sở và các phòng ban' : 'Job có việc của bạn hoặc chi nhánh bạn') + '</div></div><div class="right">' + (S.role === 'hq' ? '<button class="btn" data-act="nav" data-to="cj">' + ic('plus', 16, '#fff', 2.6) + 'Tạo Job</button>' : '') + '</div></div>' +
+    '<div class="tabs"><button data-act="jf" data-v="run" aria-pressed="' + (f === 'run') + '">Đang chạy<span class="n">' + run.length + '</span></button><button data-act="jf" data-v="rec" aria-pressed="' + (f === 'rec') + '">Định kỳ<span class="n">' + rec.length + '</span></button><button data-act="toast" data-msg="Job đã đóng: lọc theo tháng">Đã xong</button></div>' +
+    '<div class="fbar"><span class="fb">Loại công việc' + ic('down', 13) + '</span><span class="fb">Người tạo' + ic('down', 13) + '</span><span class="fb">Phòng ban' + ic('down', 13) + '</span><span class="lsearch">' + ic('search', 14) + 'Tìm Job</span></div>' +
+    (f === 'rec' ? '<div class="note gray">' + ic('repeat', 16) + '<span>Mỗi lần chạy lịch tạo một đợt task mới; bảng gom theo lịch và hiện đợt gần nhất. Sửa lịch ở Cấu hình › Lịch định kỳ.</span></div>' : '');
+  return '<div class="content">' + head + '<div class="box" style="overflow:hidden"><table class="tb">' + cols([0, 170, 150, 220, 90, 110, 180]) + '<thead><tr><th>Job</th><th>Loại</th><th>Người tạo</th><th>Tiến độ</th><th class="num">Chờ duyệt</th><th class="num">Trễ, làm lại</th><th>' + (f === 'rec' ? 'Lịch' : 'Hạn') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+
+/* ================= W: job detail ================= */
+function scrJob() {
+  var j = data.J[S.p.id], c = jcount(j), ts = jobTasks(j.id), batch = j.kind === 'batch', owner = j.owner === me() || S.role === 'hq';
+  var leg = [['COMPLETED', 'Xong'], ['WAITING_REVIEW', 'Chờ duyệt'], ['IN_PROGRESS', 'Đang làm'], ['REJECTED', 'Làm lại'], ['PENDING', batch ? 'Chưa làm' : 'Cần làm']];
+  var head = '<div class="crumb"><a data-act="nav" data-to="jobs">Job</a><span>›</span><span>' + j.code + '</span></div>' +
+    '<div class="ch"><div style="flex:1;min-width:0"><div class="row" style="gap:10px;margin-bottom:6px">' + tchip(j.ty) + (j.rec ? '<span class="chip" style="background:#E0F7FA;color:#0E7490">' + ic('repeat', 12) + esc(j.rec) + '</span>' : '') + (j.auto ? '<span class="chip" style="background:#EEF0FF;color:#4338CA">' + ic('bolt', 12) + 'Tự động</span>' : '') + '</div><h1>' + esc(j.t) + '</h1><div class="sub" style="display:flex;gap:8px;align-items:center">' + av(j.owner, 20) + esc(P(j.owner).n) + ' · tạo ' + dm(j.created) + ' · hạn ' + when(j.due) + ' · ' + prio(j.pr, 13) + PR[j.pr] + '</div></div>' +
+    '<div class="right">' + (batch && owner && ts.length > 1 ? '<button class="btn gray" data-act="toast" data-msg="Đã xuất Kiem-tra-PCCC-thang-12.xlsx (mẫu)">' + ic('file', 15) + 'Xuất Excel</button><button class="btn tint" data-act="toast" data-msg="Đã nhắc: Phú Nhuận, Cầu Giấy, Hà Đông">' + ic('bell', 15) + 'Nhắc chưa nộp</button>' : '') + (owner && !j.auto ? '<button class="btn gray" data-act="toast" data-msg="Sửa Job, gia hạn, hủy, đóng Job">' + ic('more', 16) + '</button>' : '') + '</div></div>';
+  var summary = '<div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px"><div class="box bx-b" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="align-items:baseline;gap:8px"><span style="font-size:34px;font-weight:750;letter-spacing:-.5px;font-variant-numeric:tabular-nums">' + c.COMPLETED + '<span style="color:#AEB6BF">/' + c.n + '</span></span><span class="t14">' + (batch ? 'chi nhánh xong' : 'task xong') + '</span></div>' + stackbar(c, 10) + '<div class="legend">' + leg.filter(function (x) { return c[x[0]]; }).map(function (x) { return '<span><i style="background:' + STC[x[0]] + '"></i>' + x[1] + ' ' + c[x[0]] + '</span>'; }).join('') + '</div></div>' +
+    '<div class="box bx-b" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px">' + (j.auto ? '<div class="row" style="grid-column:1/-1;gap:10px;padding:10px 12px;border-radius:10px;background:#EEF3FF">' + av('auto', 30) + '<span class="col"><span class="t12">Tạo tự động · ' + when(j.created) + '</span><span class="t14 b">' + esc(j.src) + ' · ' + esc(j.srcRef) + '</span></span><span class="t13" style="color:#0564BB;font-weight:650">Mở trên Sapoche ›</span></div>' : '') + '<div>' + sec('Bối cảnh') + '<div class="t14" style="margin-top:6px">' + esc(j.ctx) + '</div></div><div>' + sec('Điều kiện hoàn thành') + '<div style="margin-top:6px;display:flex;flex-direction:column;gap:6px">' + j.cond.map(function (x) { return '<span class="row t14" style="gap:7px;align-items:flex-start">' + ic('check', 15, '#12A150', 2.6) + esc(x) + '</span>'; }).join('') + '</div>' + (j.files ? j.files.map(fileRow).join('') : '') + '</div></div></div>';
+  var body = '';
+  if (batch && ts.length > 1) {
+    var f = S.bf || 'all', F = [['all', 'Tất cả', ts.length], ['WAITING_REVIEW', 'Chờ duyệt', c.WAITING_REVIEW], ['REJECTED', 'Làm lại', c.REJECTED], ['IN_PROGRESS', 'Đang làm', c.IN_PROGRESS], ['PENDING', 'Chưa nhận', c.PENDING], ['COMPLETED', 'Xong', c.COMPLETED]].filter(function (x) { return x[2] || x[0] === 'all'; });
+    var res = TY[j.ty].res, order = { WAITING_REVIEW: 0, REJECTED: 1, PENDING: 2, IN_PROGRESS: 3, COMPLETED: 4 }, sum = {};
+    var list = ts.filter(function (t) { return f === 'all' || t.st === f; }).sort(function (a, b) { return order[a.st] - order[b.st] || a.br.localeCompare(b.br); });
+    var rows = list.map(function (t) {
+      var s = t.subs[t.subs.length - 1];
+      return '<tr class="rw' + (S.sel === t.id ? ' rsel' : '') + '" data-act="sel" data-id="' + t.id + '"><td><span class="row" style="gap:8px"><span class="br">' + BR[t.br].code + '</span><b class="b" style="font-weight:600">' + esc(BR[t.br].n) + '</b></span></td><td>' + whoCell(t) + '</td><td>' + chip(t.st) + '</td><td>' + ckCell(t) + '</td>' + res.map(function (x) { var v = s ? s.res[x.k] : null; if (typeof v === 'number' && s.rv !== 'REJECTED') sum[x.k] = (sum[x.k] || 0) + v; return '<td class="' + (x.dt === 'NUMBER' ? 'num' : '') + '">' + (v == null ? '<span class="t12">—</span>' : esc(String(v))) + '</td>'; }).join('') + '<td class="num">' + (s && s.ph ? s.ph.length : '—') + '</td><td><span class="nw t13">' + (s ? when(s.at) : '—') + '</span></td></tr>';
+    }).join('');
+    var tot = '<tr class="tot"><td colspan="4">Tổng ' + (f === 'all' ? '12 chi nhánh' : 'đang lọc') + ' (không tính bài bị trả)</td>' + res.map(function (x) { return '<td class="' + (x.dt === 'NUMBER' ? 'num' : '') + '">' + (x.dt === 'NUMBER' ? (sum[x.k] || 0) : '') + '</td>'; }).join('') + '<td></td><td></td></tr>';
+    body = '<div class="between"><div class="fbar">' + F.map(function (x) { return '<button class="fb" data-act="bf" data-v="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + (x[0] !== 'all' ? '<span class="d" style="background:' + STC[x[0]] + '"></span>' : '') + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div><span class="t12">Cột kết quả lấy từ trường "kết quả" của loại ' + esc(TY[j.ty].n) + '</span></div>' +
+      '<div class="box" style="overflow:hidden"><table class="tb">' + cols([0, 130, 116, 120].concat(res.map(function (x) { return x.dt === 'NUMBER' ? 104 : 180; }), [60, 136])) + '<thead><tr><th>Chi nhánh</th><th>Người làm</th><th>Trạng thái</th><th>Checklist</th>' + res.map(function (x) { return '<th class="' + (x.dt === 'NUMBER' ? 'num' : '') + '">' + esc(x.l.replace('Số bình chữa cháy còn hạn', 'Bình còn hạn').replace('Số bình cần thay', 'Bình cần thay')) + '</th>'; }).join('') + '<th class="num">Ảnh</th><th>Nộp lúc</th></tr></thead><tbody>' + rows + tot + '</tbody></table></div>';
+  } else if (batch) {
+    body = sec('Task của ' + (myBranch() ? 'CN ' + BR[myBranch()].n : 'bạn')) + '<div class="box" style="overflow:hidden"><table class="tb">' + cols([38, 0, 110, 170, 120, 70, 150]) + '<tbody>' + ts.filter(function (t) { return t.br === myBranch() || t.u === me(); }).map(function (t) { return taskRow(t, 'given'); }).join('') + '</tbody></table></div>';
+  } else {
+    var t0 = D(25, 0, 0, 10), span = 27 * 86400000, pct = function (d) { return Math.max(0, Math.min(100, (d - t0) / span * 100)); };
+    var days = []; for (var i = 0; i < 27; i++) { var d = new Date(t0.getTime() + i * 86400000); days.push(i % 3 === 0 ? dm(d) : ''); }
+    var rows2 = ts.map(function (t) {
+      var a = t.start || t.log[0][2], col = STC[t.st] || '#AEB6BF';
+      return '<tr class="rw' + (S.sel === t.id ? ' rsel' : '') + '" data-act="sel" data-id="' + t.id + '"><td style="width:300px"><div class="ttl">' + esc(t.t) + '</div><div class="mut">' + av(t.u, 16) + esc(P(t.u).s) + ' · ' + esc(P(t.u).d || '') + '</div></td><td>' + chip(t.st) + '</td><td>' + dueCell(t) + '</td><td style="width:42%"><div class="track"><i style="left:' + pct(a) + '%;width:' + Math.max(2, pct(t.due) - pct(a)) + '%;background:' + col + (t.st === 'PENDING' ? ';opacity:.55' : '') + '"></i><span class="today" style="left:' + pct(NOW) + '%"></span></div></td></tr>';
+    }).join('');
+    body = '<div class="between">' + sec('Các task', ts.length) + (owner && !j.auto ? '<button class="btn gray" data-act="modal" data-k="quick">' + ic('plus', 15) + 'Thêm task</button>' : '') + '</div><div class="box" style="overflow:hidden"><table class="tb">' + cols([300, 116, 150, 0]) + '<thead><tr><th>Task, người làm</th><th>Trạng thái</th><th>Hạn</th><th><div class="between"><span>Dòng thời gian <span class="gd" style="font-size:10px;font-weight:800;color:#8A4B00;background:#FFF1D6;padding:1px 6px;border-radius:8px">GĐ2</span></span><span style="color:#D92D20">▎hôm nay</span></div><div class="tlh">' + days.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></th></tr></thead><tbody>' + rows2 + '</tbody></table></div>';
+  }
+  return '<div class="content">' + head + summary + body + '</div>' + (S.sel && data.T[S.sel] ? quickView(data.T[S.sel], true) : '');
+}
+
+/* ================= W: create job (one page) ================= */
+function scrCj() {
+  var f = S.cj, regs = Object.keys(REGION);
+  var tpls = [['pccc', 'Kiểm tra PCCC tháng', 'check'], ['shift', 'Checklist vận hành ca', 'shift'], ['tet', 'Treo poster chiến dịch', 'posm'], ['stock', 'Kiểm kê vật tư', 'stock'], ['blank', 'Trống', 'gen']];
+  var form = '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">' +
+    '<div class="box"><div class="bx-h">1. Bắt đầu từ mẫu</div><div class="bx-b" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">' + tpls.map(function (x) { return '<button class="tplc" data-act="tpl" data-v="' + x[0] + '" aria-pressed="' + (f.tpl === x[0]) + '">' + tchip(x[2]) + '<b style="font-size:13.5px">' + x[1] + '</b></button>'; }).join('') + '</div></div>' +
+    '<div class="box"><div class="bx-h">2. Nội dung</div><div class="bx-b" style="display:flex;flex-direction:column;gap:12px"><div class="grid2"><div><div class="fl">Tiêu đề<span class="rq">*</span></div><input class="inp" id="w-title" data-act="cjf" data-k="title" value="' + esc(f.title) + '"></div><div class="grid2"><div><div class="fl">Loại công việc</div><div class="sel">' + tchip(f.ty) + '<span style="margin-left:auto">' + ic('down', 14) + '</span></div></div><div><div class="fl">Ưu tiên</div><div class="sel">' + prio(f.pr, 14) + PR[f.pr] + '<span style="margin-left:auto">' + ic('down', 14) + '</span></div></div></div></div>' +
+    '<div class="grid2"><div><div class="fl">Bối cảnh</div><textarea class="inp" id="w-ctx" data-act="cjf" data-k="ctx">' + esc(f.ctx) + '</textarea></div><div><div class="fl">Điều kiện hoàn thành</div><div class="inp" style="min-height:70px;display:flex;flex-direction:column;gap:4px">' + f.cond.map(function (x) { return '<span class="row t13" style="gap:6px;color:#0F1C2A">' + ic('check', 13, '#12A150', 2.6) + esc(x) + '</span>'; }).join('') + '<span class="t13" style="color:#0564BB;font-weight:650">+ Thêm điều kiện</span></div></div></div></div></div>' +
+    '<div class="box"><div class="bx-h">3. Checklist và yêu cầu khi nộp</div><div class="bx-b" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px"><div>' + f.ck.map(function (x, i) { return '<div class="row" style="gap:8px;padding:6px 0;border-bottom:1px solid #F0F2F5"><span style="color:#B8C0C9">' + ic('drag', 15) + '</span><span class="t13" style="flex:1;color:#0F1C2A">' + esc(x.t) + '</span><button class="opt" style="height:26px;font-size:11.5px" data-act="cjreq" data-i="' + i + '" aria-pressed="' + x.rq + '">' + (x.rq ? 'Bắt buộc' : 'Không bắt buộc') + '</button></div>'; }).join('') + '<div class="t13" style="color:#0564BB;font-weight:650;padding-top:8px">+ Thêm mục</div></div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px">' + [['req', 'Phải tick đủ mục bắt buộc'], ['at', 'Bắt buộc ảnh minh chứng'], ['rv', 'Cần duyệt kết quả']].map(function (x) { return '<button class="row" style="gap:10px" data-act="cjsw" data-k="' + x[0] + '"><span class="sw" role="switch" aria-checked="' + f[x[0]] + '"></span><span class="t13" style="color:#0F1C2A;font-weight:600">' + x[1] + '</span></button>'; }).join('') + (f.rv ? '<div class="t12">Người duyệt: ' + esc(U[me()].n) + '</div>' : '') + '<div class="t12">Số liệu phải báo: ' + TY[f.ty].res.map(function (x) { return esc(x.l); }).join(', ') + '.</div></div></div></div>' +
+    '<div class="box"><div class="bx-h">4. Giao cho<span style="margin-left:auto" class="vsw"><button aria-pressed="true">' + ic('store', 14) + 'Chi nhánh</button><button data-act="toast" data-msg="Giao cho từng người: chọn trong danh bạ nhân viên">' + ic('user', 14) + 'Nhân viên</button></span></div><div class="bx-b" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">' + regs.map(function (r) {
+      var all2 = REGION[r].every(function (b) { return f.brs.indexOf(b) >= 0; });
+      return '<div><button class="row" style="gap:8px;margin-bottom:6px" data-act="cjreg2" data-v="' + r + '"><span class="cbx' + (all2 ? ' on' : '') + '">' + (all2 ? ic('check', 11, '#fff', 3.4) : '') + '</span><b style="font-size:13px">' + r + '</b></button>' + REGION[r].map(function (b) { var on = f.brs.indexOf(b) >= 0; return '<button class="row" style="gap:8px;padding:4px 0 4px 4px" data-act="cjbr" data-v="' + b + '"><span class="cbx' + (on ? ' on' : '') + '">' + (on ? ic('check', 11, '#fff', 3.4) : '') + '</span><span class="br">' + BR[b].code + '</span><span class="t13" style="color:#0F1C2A">' + BR[b].n + '</span></button>'; }).join('') + '</div>';
+    }).join('') + '</div></div>' +
+    '<div class="box"><div class="bx-h">5. Thời gian</div><div class="bx-b grid3"><div><div class="fl">Bắt đầu</div><div class="sel">Ngay khi giao' + '<span style="margin-left:auto">' + ic('cal', 14) + '</span></div></div><div><div class="fl">Hạn chót<span class="rq">*</span></div><div class="sel b">15/01/2027 · 17:00<span style="margin-left:auto">' + ic('cal', 14) + '</span></div></div><div><div class="fl">Lặp lại</div><div class="row" style="gap:6px;flex-wrap:wrap">' + ['Không', 'Hằng ngày', 'Hằng tuần', 'Hằng tháng'].map(function (x, i) { return '<button class="opt" data-act="cjrep" data-v="' + i + '" aria-pressed="' + ((f.rep || 0) === i) + '">' + x + '</button>'; }).join('') + '</div>' + (f.rep ? '<div class="t12" style="margin-top:6px">Tạo một lịch định kỳ (task_schedules); mỗi lần chạy tạo một đợt task.</div>' : '') + '</div></div></div></div>';
+  var sum = '<div style="width:320px;flex-shrink:0;position:sticky;top:0"><div class="box"><div class="bx-h">Tóm tắt</div><div class="bx-b" style="display:flex;flex-direction:column;gap:10px"><div class="t14 b">' + esc(f.title || 'Chưa có tiêu đề') + '</div>' + tchip(f.ty) +
+    '<div class="kv2" style="grid-template-columns:96px minmax(0,1fr)"><span class="k">Sẽ tạo</span><span class="v b">' + f.brs.length + ' task</span><span class="k">Mỗi task</span><span class="v">' + f.ck.length + ' mục checklist</span><span class="k">Hạn</span><span class="v">15/01/2027 17:00</span><span class="k">Lặp lại</span><span class="v">' + ['Không', 'Hằng ngày', 'Hằng tuần', 'Hằng tháng'][f.rep || 0] + '</span><span class="k">Duyệt</span><span class="v">' + (f.rv ? esc(U[me()].s) : 'Không') + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:4px">' + f.brs.map(function (b) { return '<span class="br">' + BR[b].code + '</span>'; }).join('') + '</div><div class="note gray" style="font-size:12.5px">' + ic('info', 14) + '<span>Quản lý chi nhánh được báo để giao cho nhân viên, hoặc nhân viên tự nhận.</span></div>' +
+    '<button class="btn full"' + (f.brs.length && f.title ? '' : ' aria-disabled="true"') + ' data-act="cjdone">Giao ' + f.brs.length + ' task</button><button class="btn gray full" data-act="toast" data-msg="Nháp được lưu tự động">Lưu nháp</button><div class="t12" style="text-align:center">Nháp tự lưu lúc 09:40</div></div></div></div>';
+  return '<div class="content"><div class="crumb"><a data-act="nav" data-to="jobs">Job</a><span>›</span><span>Tạo Job</span></div><div class="ch"><h1>Tạo Job</h1></div><div style="display:flex;gap:16px;align-items:flex-start">' + form + sum + '</div></div>';
+}
+
+/* ================= W: overview ================= */
+function scrDash() {
+  var rows = [['HD', 9, 4, 1, 3, 67], ['CG', 11, 7, 1, 1, 86], ['TD', 12, 9, 2, 1, 90], ['PN', 14, 9, 1, 1, 89], ['Q7', 12, 10, 1, 0, 100], ['DN', 8, 7, 0, 0, 100], ['BT', 10, 9, 0, 0, 100], ['CT', 7, 7, 0, 0, 100], ['BH', 8, 7, 1, 0, 100]];
+  var days = [[5, 0], [7, 1], [6, 0], [9, 1], [8, 0], [3, 0], [2, 0], [8, 1], [10, 2], [7, 0], [9, 1], [11, 0], [4, 0], [3, 1]];
+  var mx = 12;
+  var chart = '<div class="bars">' + days.map(function (d) { return '<div><i style="height:' + (d[1] / mx * 100) + '%;background:#D92D20"></i><i style="height:' + (d[0] / mx * 100) + '%;background:#12A150"></i></div>'; }).join('') + '</div><div class="blab">' + days.map(function (d, i) { var dd = new Date(2026, 10, 24 + i); return '<span>' + (i % 2 ? '' : dm(dd)) + '</span>'; }).join('') + '</div>';
+  var top = all().filter(function (t) { return overdue(t); }).concat([data.T.pHD]).slice(0, 4);
+  return '<div class="content"><div class="ch"><div><h1>Tổng quan</h1><div class="sub">12 chi nhánh và Hội sở · số liệu theo truy vấn báo cáo trong tài liệu DB (mục 5.2)</div></div><div class="right"><div class="vsw"><button>Tuần này</button><button aria-pressed="true">Tháng 12</button><button>Quý IV</button></div><span class="fb">Phòng ban' + ic('down', 13) + '</span><span class="fb">Loại công việc' + ic('down', 13) + '</span></div></div>' +
+    '<div class="kpis"><div class="kpi"><span>Task đang mở</span><b>64</b><em class="t12">+5 so với tháng 11</em></div><div class="kpi"><span>Quá hạn</span><b class="red">6</b><em class="red">3 ở CN Hà Đông</em></div><div class="kpi"><span>Chờ duyệt</span><b class="amb">7</b><em class="t12">lâu nhất 16 giờ</em></div><div class="kpi"><span>Hoàn thành đúng hạn</span><b class="grn">91%</b><em class="grn">+3 điểm</em></div><div class="kpi"><span>Thời gian duyệt trung bình</span><b>5,2 giờ</b><em class="t12">mục tiêu dưới 8 giờ</em></div></div>' +
+    '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px"><div class="box"><div class="bx-h">Hoàn thành mỗi ngày, 14 ngày qua<span class="legend" style="margin-left:auto;font-weight:500"><span><i style="background:#12A150"></i>Đúng hạn</span><span><i style="background:#D92D20"></i>Trễ hạn</span></span></div><div class="bx-b">' + chart + '</div></div>' +
+    '<div class="box"><div class="bx-h">Cần xử lý ngay</div><div>' + top.map(function (t) { return '<button class="nrow" data-act="sel2" data-id="' + t.id + '"><span class="col"><span class="t13 b">' + esc(t.t) + '</span><span class="t12">' + (t.br ? 'CN ' + esc(BR[t.br].n) + ' · ' : '') + (overdue(t) ? '<span class="od">quá hạn ' + when(t.due) + '</span>' : 'chưa có người nhận, hạn ' + dm(t.due)) + '</span></span>' + chip(t.st) + '</button>'; }).join('') + '</div></div></div>' +
+    '<div class="box" style="overflow:hidden"><div class="bx-h">Theo chi nhánh · nhiều quá hạn trước</div><table class="tb">' + cols([0, 90, 90, 110, 100, 300]) + '<thead><tr><th>Chi nhánh</th><th class="num">Tổng</th><th class="num">Xong</th><th class="num">Chờ duyệt</th><th class="num">Quá hạn</th><th style="width:260px">Đúng hạn</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td><span class="row" style="gap:8px"><span class="br">' + BR[r[0]].code + '</span>' + BR[r[0]].n + '</span></td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + (r[3] ? '<span class="amb b">' + r[3] + '</span>' : 0) + '</td><td class="num">' + (r[4] ? '<span class="red b">' + r[4] + '</span>' : 0) + '</td><td><span class="pbar"><span class="prog" style="flex:1;height:8px"><i style="width:' + r[5] + '%;background:' + (r[5] < 80 ? '#D92D20' : r[5] < 95 ? '#E8A317' : '#12A150') + '"></i></span><span class="t13 b nw">' + r[5] + '%</span></span></td></tr>'; }).join('') + '</tbody></table></div></div>';
+}
+
+/* ================= W: admin · task types ================= */
+var DT = { TEXT: 'Chữ', TEXTAREA: 'Đoạn văn', NUMBER: 'Số', BOOLEAN: 'Có / không', DATE: 'Ngày', DATETIME: 'Ngày giờ', SELECT: 'Chọn 1', MULTI_SELECT: 'Chọn nhiều' };
+function flag(on, icn, tip) { return '<span class="flag' + (on ? ' on' : '') + '" title="' + tip + (on ? '' : ' (tắt)') + '">' + ic(icn, 13) + '</span>'; }
+function scrTypes() {
+  var k = S.ty || 'check', ty = TY[k];
+  var list = Object.keys(TY).map(function (x) { var t = TY[x]; return '<button class="typ" data-act="ty" data-v="' + x + '" aria-current="' + (x === k) + '"><span style="width:10px;height:28px;border-radius:4px;background:' + t.c + ';flex-shrink:0"></span><span class="col"><span class="t14 b">' + t.n + '</span><span class="code">' + TCODE[x] + '</span></span>' + flag(t.rv, 'check', 'Cần duyệt') + flag(t.at, 'cam', 'Bắt buộc ảnh') + flag(t.ck, 'list', 'Bắt buộc checklist') + '</button>'; }).join('');
+  var fields = TINP[k].map(function (f) { return { l: f[1], k: f[0], sc: 'INPUT', dt: f[2], rq: f[3] }; }).concat(ty.res.map(function (f) { return { l: f.l, k: f.k, sc: 'RESULT', dt: f.dt, rq: f.rq }; }));
+  var rows = fields.map(function (f) { return '<tr><td style="color:#B8C0C9">' + ic('drag', 14) + '</td><td><div class="ttl">' + esc(f.l) + '</div><div class="mut"><span class="code">' + f.k + '</span></div></td><td><span class="chip" style="background:' + (f.sc === 'INPUT' ? '#F1EDFF;color:#6941C6' : '#E3F0FD;color:#0564BB') + '">' + (f.sc === 'INPUT' ? 'Người giao nhập' : 'Người làm báo cáo') + '</span></td><td>' + DT[f.dt] + '</td><td class="c">' + (f.rq ? ic('check', 15, '#12A150', 2.6) : '<span class="t12">—</span>') + '</td></tr>'; }).join('');
+  var editor = '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px"><div class="box"><div class="bx-h">Thông tin loại<span class="code" style="margin-left:auto">' + TCODE[k] + '</span></div><div class="bx-b" style="display:flex;flex-direction:column;gap:12px"><div class="grid2"><div><div class="fl">Tên hiển thị<span class="rq">*</span></div><input class="inp" id="ty-name" value="' + esc(ty.n) + '"></div><div class="grid2"><div><div class="fl">Màu</div><div class="row" style="gap:6px;height:38px">' + ['#2563EB', '#0891B2', '#7C3AED', '#D97706', '#DC2626', '#059669'].map(function (c) { return '<span style="width:22px;height:22px;border-radius:7px;background:' + c + ';box-shadow:' + (c === ty.c ? '0 0 0 2px #fff,0 0 0 4px ' + c : 'none') + '"></span>'; }).join('') + '</div></div><div><div class="fl">Thời lượng gợi ý</div><div class="sel">' + TDUR[k] + '</div></div></div></div>' +
+    '<div style="display:flex;gap:22px;flex-wrap:wrap">' + [['rv', 'Cần duyệt kết quả', 'Nộp xong chờ người duyệt'], ['ck', 'Bắt buộc checklist', 'Tick đủ mục bắt buộc mới nộp được'], ['at', 'Bắt buộc ảnh minh chứng', 'Ít nhất 1 ảnh khi nộp']].map(function (x) { return '<button class="row" style="gap:10px;align-items:flex-start" data-act="tysw" data-k="' + x[0] + '"><span class="sw" role="switch" aria-checked="' + !!ty[x[0]] + '"></span><span class="col"><span class="t13 b">' + x[1] + '</span><span class="t12">' + x[2] + '</span></span></button>'; }).join('') + '</div></div></div>' +
+    '<div class="box" style="overflow:hidden"><div class="bx-h">Trường thông tin<span class="t12" style="font-weight:500">· lưu vào input_data / result_data</span><button class="more" data-act="toast" data-msg="Thêm trường: nhãn, khóa, dùng khi, kiểu, bắt buộc, lựa chọn">+ Thêm trường</button></div><table class="tb">' + cols([30, 0, 150, 92, 78]) + '<thead><tr><th></th><th>Nhãn · khóa</th><th>Dùng khi</th><th>Kiểu</th><th class="c">Bắt buộc</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="t13" style="text-align:center">Loại này không có trường riêng</td></tr>') + '</tbody></table></div>' +
+    '<div class="note amber">' + ic('info', 16) + '<span>Đổi loại đang có task đang mở: đề xuất chỉ áp dụng cho task tạo sau, để không làm hỏng bài đã nộp (chờ BO, BE chốt).</span></div></div>';
+  var prev = '<div style="width:236px;flex-shrink:0"><div class="sec" style="margin-bottom:8px">Xem trước form nộp trên app</div><div style="border-radius:28px;background:#10161D;padding:8px"><div style="border-radius:22px;background:#F4F6F9;padding:14px 12px;display:flex;flex-direction:column;gap:9px;min-height:380px"><div class="t13 b" style="text-align:center">Nộp kết quả</div>' +
+    ty.res.map(function (f) { return '<div><div style="font-size:11px;font-weight:700;color:#4A535C;margin-bottom:4px">' + esc(f.l) + (f.rq ? '<span class="red"> *</span>' : '') + '</div>' + (f.dt === 'NUMBER' ? '<div style="height:30px;border-radius:8px;border:1px solid #D5DAE0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#0766F7;font-weight:700">−<span style="color:#0F1C2A">0</span>+</div>' : '<div style="display:flex;flex-wrap:wrap;gap:4px">' + f.o.map(function (o) { return '<span style="font-size:10.5px;padding:4px 7px;border-radius:7px;border:1px solid #D5DAE0;background:#fff">' + esc(o) + '</span>'; }).join('') + '</div>') + '</div>'; }).join('') +
+    (ty.at ? '<div><div style="font-size:11px;font-weight:700;color:#4A535C;margin-bottom:4px">Ảnh minh chứng<span class="red"> *</span></div><div style="width:46px;height:46px;border-radius:8px;border:1.5px dashed #B8C0C9;display:flex;align-items:center;justify-content:center;color:#0766F7">' + ic('cam', 18) + '</div></div>' : '') + '<div style="margin-top:auto;height:34px;border-radius:9px;background:#0766F7;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">' + (ty.rv ? 'Nộp kết quả' : 'Hoàn thành') + '</div></div></div></div>';
+  return '<div class="content"><div class="ch"><div><h1>Loại công việc</h1><div class="sub">Quyết định task cần duyệt, cần ảnh, cần checklist và số liệu phải báo (task_types, task_type_fields)</div></div><div class="right"><button class="btn" data-act="toast" data-msg="Tạo loại mới: tên, mã, màu, yêu cầu, trường">' + ic('plus', 15, '#fff', 2.6) + 'Thêm loại</button></div></div><div style="display:flex;gap:16px;align-items:flex-start"><div class="box" style="width:262px;flex-shrink:0;padding:6px">' + list + '</div>' + editor + prev + '</div></div>';
+}
+
+/* ================= W: admin · templates ================= */
+function scrTpls() {
+  return '<div class="content"><div class="ch"><div><h1>Mẫu công việc</h1><div class="sub">Dùng khi tạo Job, tạo task nhanh và trong lịch định kỳ (task_templates)</div></div><div class="right"><button class="btn" data-act="toast" data-msg="Tạo mẫu: loại, tiêu đề, mô tả, ưu tiên, thời lượng, checklist">' + ic('plus', 15, '#fff', 2.6) + 'Tạo mẫu</button></div></div>' +
+    '<div class="box" style="overflow:hidden"><table class="tb">' + cols([0, 180, 0, 96, 76, 100, 130, 96]) + '<thead><tr><th>Mẫu</th><th>Loại</th><th>Tiêu đề mặc định</th><th class="num">Checklist</th><th class="c">Ưu tiên</th><th>Thời lượng</th><th class="num">Dùng trong lịch</th><th class="c">Đang dùng</th></tr></thead><tbody>' +
+    TPLS.map(function (x, i) { return '<tr class="rw" data-act="toast" data-msg="Sửa mẫu giống form Tạo Job, không có phần Giao cho"><td class="b" style="font-weight:600">' + esc(x[0]) + '</td><td>' + tchip(x[1]) + '</td><td class="t13" style="color:#3B444D">' + esc(x[2]) + '</td><td class="num">' + x[3] + ' mục</td><td class="c">' + prio(x[4]) + '</td><td class="nw">' + TDUR[x[1]] + '</td><td class="num">' + (x[5] ? x[5] + ' lịch' : '<span class="t12">—</span>') + '</td><td class="c"><span class="sw" role="switch" aria-checked="' + (i !== 6) + '" style="display:inline-block"></span></td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="note gray">' + ic('info', 16) + '<span>Chữ trong ngoặc nhọn như {tháng}, {mã PO} được thay khi tạo task: theo ngày chạy lịch, hoặc theo chứng từ khi quy trình Sapoche tạo Job (GĐ3).</span></div></div>';
+}
+
+/* ================= W: admin · schedules ================= */
+function human(s) { return s.f === 'day' ? 'Hằng ngày lúc ' + s.time : s.f === 'week' ? ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][s.days[0]] + ' hằng tuần, ' + s.time : 'Ngày 1 hằng tháng, ' + s.time; }
+function scrScheds() {
+  var cur = SCHED.filter(function (s) { return s.id === (S.sch || 's3'); })[0];
+  var rows = SCHED.map(function (s) { return '<tr class="rw' + (s.id === cur.id ? ' rsel' : '') + '" data-act="sch" data-v="' + s.id + '"><td><div class="ttl">' + esc(s.n) + '</div><div class="mut">' + esc(s.tpl) + '</div></td><td class="t13" style="color:#3B444D">' + esc(s.tg) + '</td><td class="nw">' + human(s) + '</td><td class="nw ' + (s.on ? '' : 't12') + '">' + (s.on ? s.next : 'Đang tắt') + '</td><td class="c" data-stop="1"><button class="sw" role="switch" aria-checked="' + s.on + '" data-act="schon" data-v="' + s.id + '" aria-label="Bật tắt lịch"></button></td></tr>'; }).join('');
+  var dd = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], di = [1, 2, 3, 4, 5, 6, 0];
+  var ed = '<div class="box" style="width:390px;flex-shrink:0"><div class="bx-h">Sửa lịch<span class="code" style="margin-left:auto">' + cur.cron + '</span></div><div class="bx-b" style="display:flex;flex-direction:column;gap:12px">' +
+    '<div><div class="fl">Tên lịch</div><input class="inp" id="sc-name" value="' + esc(cur.n) + '"></div><div class="grid2"><div><div class="fl">Mẫu</div><div class="sel ell">' + esc(cur.tpl) + '</div></div><div><div class="fl">Giao cho</div><div class="sel ell">' + esc(cur.tg) + '</div></div></div>' +
+    '<div><div class="fl">Lặp lại</div><div class="row" style="gap:6px">' + [['day', 'Hằng ngày'], ['week', 'Hằng tuần'], ['month', 'Hằng tháng']].map(function (x) { return '<button class="opt" data-act="schf" data-v="' + x[0] + '" aria-pressed="' + (cur.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    (cur.f === 'week' ? '<div><div class="fl">Vào thứ</div><div class="daychips">' + dd.map(function (d, i) { return '<span class="' + (cur.days.indexOf(di[i]) >= 0 ? 'on' : '') + '">' + d + '</span>'; }).join('') + '</div></div>' : cur.f === 'month' ? '<div><div class="fl">Ngày trong tháng</div><div class="sel">Ngày 1</div></div>' : '') +
+    '<div class="grid2"><div><div class="fl">Giờ tạo task</div><div class="sel">' + cur.time + '</div></div><div><div class="fl">Hạn mỗi lần</div><div class="sel">' + cur.dur + ' sau khi tạo</div></div></div>' +
+    '<div class="grid2"><div><div class="fl">Người duyệt</div><div class="sel">' + (cur.rv ? av(cur.rv, 20) + esc(P(cur.rv).s) : 'Không cần duyệt') + '</div></div><div><div class="fl">Từ ngày – đến ngày</div><div class="sel">01/12/2026 – không giới hạn</div></div></div>' +
+    '<div class="note gray" style="font-size:12.5px">' + ic('repeat', 14) + '<span><b>' + human(cur) + '.</b> Biểu thức cron cho backend: <code style="font-size:12px">' + cur.cron + '</code>. Giờ theo múi giờ hệ thống (UTC+7).</span></div>' +
+    '<div>' + sec('5 lần chạy tới') + '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">' + cur.runs.map(function (r) { return '<span class="t13" style="color:#0F1C2A">' + ic('clock', 13) + ' ' + r + '</span>'; }).join('') + '</div></div>' +
+    '<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn gray" data-act="toast" data-msg="Chạy thử: tạo ngay một đợt task">Chạy thử</button><button class="btn" data-act="toast" data-msg="Đã lưu lịch">Lưu</button></div></div></div>';
+  return '<div class="content"><div class="ch"><div><h1>Lịch định kỳ</h1><div class="sub">Tự tạo task theo lịch cho chi nhánh hoặc nhân viên (task_schedules); mỗi lần chạy là một đợt</div></div><div class="right"><button class="btn" data-act="toast" data-msg="Tạo lịch từ một mẫu">' + ic('plus', 15, '#fff', 2.6) + 'Tạo lịch</button></div></div><div style="display:flex;gap:16px;align-items:flex-start"><div class="box" style="flex:1;overflow:hidden"><table class="tb">' + cols([0, 140, 176, 136, 60]) + '<thead><tr><th>Lịch</th><th>Giao cho</th><th>Lặp lại</th><th>Lần tới</th><th class="c">Bật</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + ed + '</div></div>';
+}
+
+/* ================= W: GĐ3 · Sapoche workflow ================= */
+function scrFlows() {
+  var step = function (cls, icn, bg, col, title, sub, extra) { return '<div class="step' + cls + '"><span class="si" style="background:' + bg + ';color:' + col + '">' + ic(icn, 17) + '</span><span class="col"><span class="t14 b">' + title + '</span><span class="t13">' + sub + '</span>' + (extra || '') + '</span></div>'; };
+  var map = [['Mẫu', 'Mẫu nhận hàng và nhập kho'], ['Tiêu đề', 'Nhận hàng và nhập kho {PO.mã}'], ['Hạn Job', '{PO.ngày giao} + 1 ngày, 17:00'], ['Task 1 giao cho', 'Kho vật tư · Thùy Linh'], ['Task 2 giao cho', 'Kế toán · Ngọc Sơn'], ['Ưu tiên', 'Cao'], ['Liên kết', 'Chứng từ PO (mở trên Sapoche)']];
+  var mtab = '<table class="tb" style="margin-top:8px;font-size:13px"><tbody>' + map.map(function (m) { return '<tr><td style="height:34px;width:150px;color:#6F777F">' + m[0] + '</td><td style="height:34px" class="b">' + esc(m[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
+  return '<div class="content"><div class="ch"><div><h1>Quy trình tự động <span class="gd" style="font-size:12px;font-weight:800;color:#8A4B00;background:#FFF1D6;padding:2px 8px;border-radius:9px;vertical-align:5px">GĐ3</span></h1><div class="sub">Quy trình Sapoche đang gửi email; thêm bước "Tạo Job" để việc được giao và theo dõi được</div></div></div>' +
+    '<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start"><div class="box bx-b"><div class="sec" style="margin-bottom:10px">Quy trình "Duyệt đơn mua hàng"</div><div class="flow">' +
+    step('', 'bolt', '#EEF0FF', '#4338CA', 'Khi đơn mua hàng được duyệt', 'Sapoche · Mua hàng · người duyệt cuối ký') + '<div class="arrow"></div>' +
+    step('', 'send', '#F1F3F6', '#4A535C', 'Gửi email cho nhà cung cấp', 'Đang có') + '<div class="arrow"></div>' +
+    step('', 'send', '#F1F3F6', '#4A535C', 'Gửi email cho Kho vật tư', 'Đang có; có thể bỏ khi đã có bước bên dưới') + '<div class="arrow"></div>' +
+    step(' new', 'job', '#E8F1FE', '#0766F7', 'Tạo Job từ mẫu', 'Bước mới · lấy dữ liệu từ chứng từ', mtab) + '</div></div>' +
+    '<div class="stack" style="display:flex;flex-direction:column;gap:14px"><div class="box"><div class="bx-h">Lần chạy gần nhất</div><div class="bx-b" style="display:flex;flex-direction:column;gap:8px"><span class="t13">Hôm nay 08:15 · PO-2026-1188 được duyệt</span><button class="row" data-act="job" data-id="po" style="gap:10px;padding:10px;border-radius:10px;background:#F4F6F9"><span class="si" style="background:#EEF0FF;color:#4338CA;width:30px;height:30px">' + ic('bolt', 15) + '</span><span class="col"><span class="t13 b">JOB-202612-022 · Nhận hàng và nhập kho PO-2026-1188</span><span class="t12">2 task · đang chạy</span></span>' + ic('chev', 16, '#B8BDC2') + '</button></div></div>' +
+    '<div class="note gray">' + ic('info', 16) + '<span>Người tạo của Job là "Quy trình Sapoche" (<code style="font-size:12px">actor_id</code> NULL). App và web chỉ hiển thị nguồn và link về chứng từ; cấu hình bước làm ở đây.</span></div></div></div></div>';
+}
+
+/* ================= W: GĐ2 · board ================= */
+function scrBoard() {
+  var m = me(), T = all().filter(function (t) { return (t.u === m || (t.tg === 'BRANCH' && t.br === myBranch() && !t.u)) && (isOpen(t) || (t.done && dayIdx(t.done) === 0)); });
+  var cols = ['PENDING', 'IN_PROGRESS', 'WAITING_REVIEW', 'REJECTED', 'COMPLETED'];
+  return '<div class="content"><div class="ch"><div><h1>Việc của tôi</h1><div class="sub">Xem dạng bảng theo trạng thái</div></div><div class="right"><div class="vsw"><button data-act="nav" data-to="my">' + ic('list', 15) + 'Danh sách</button><button aria-pressed="true">' + ic('job', 15) + 'Bảng<span class="gd">GĐ2</span></button></div></div></div>' +
+    '<div class="note amber">' + ic('info', 16) + '<span><b>Giai đoạn 2.</b> Kéo thả đổi trạng thái theo luật: kéo sang Chờ duyệt thì mở form nộp kết quả; không kéo thẳng sang Hoàn thành khi loại việc cần duyệt.</span></div><div class="kb">' +
+    cols.map(function (c) { var L = T.filter(function (t) { return t.st === c; }); return '<div class="kcol"><h3><span class="chip s-' + c + '">' + ST[c] + '</span><span class="t12">' + L.length + '</span></h3>' + L.map(function (t) { return '<button class="kcard" data-act="task" data-id="' + t.id + '"><span class="ttl" style="font-size:13px">' + esc(t.t) + '</span><span class="between">' + tchip(t.ty) + prio(t.pr, 14) + '</span><span class="between"><span class="t12 ' + (overdue(t) ? 'od' : '') + '">' + dueTxt(t).s + '</span>' + (t.u ? av(t.u, 20) : '<span class="t12 warn">Chưa nhận</span>') + '</span></button>'; }).join('') + '</div>'; }).join('') + '</div></div>';
+}
+
+/* ================= W: modals ================= */
+function modalHtml() {
+  var k = S.modal, t = S.p && S.p.id ? data.T[S.p.id] : S.sel ? data.T[S.sel] : null;
+  if (k === 'quick') {
+    var q = S.quick;
+    return '<div class="modal-h">' + (q.job ? 'Thêm task vào Job' : 'Tạo task') + '<button class="icb" style="margin-left:auto" data-act="closemodal" aria-label="Đóng">' + ic('x', 18) + '</button></div><div class="modal-b">' +
+      '<input class="inp" id="q-title" data-act="qtitle" value="' + esc(q.t) + '" style="font-size:17px;font-weight:650;min-height:44px" placeholder="Việc cần làm…">' +
+      '<div class="grid2"><div><div class="fl">Loại công việc</div><div class="sel">' + tchip(q.ty) + '<span style="margin-left:auto">' + ic('down', 14) + '</span></div></div><div><div class="fl">Giao cho<span class="rq">*</span></div><div class="sel" style="gap:6px"><span class="chip" style="background:#E8F1FE;color:#0564BB">' + av(q.u, 16) + esc(P(q.u).s) + ' · ' + esc(P(q.u).d || P(q.u).t) + '</span><span class="t12" style="margin-left:auto">người hoặc chi nhánh</span></div></div></div>' +
+      '<div class="grid2"><div><div class="fl">Hạn<span class="rq">*</span></div><div class="sel">Hôm nay · 17:00<span style="margin-left:auto">' + ic('cal', 14) + '</span></div></div><div><div class="fl">Ưu tiên</div><div class="row" style="gap:6px">' + ['LOW', 'MEDIUM', 'HIGH', 'URGENT'].map(function (p) { return '<button class="opt" data-act="qpr" data-v="' + p + '" aria-pressed="' + (q.pr === p) + '" style="padding:0 9px">' + prio(p, 13) + PR[p] + '</button>'; }).join('') + '</div></div></div>' +
+      (q.ty === 'fix' ? '<div><div class="fl">Thiết bị cần xử lý<span class="rq">*</span></div><input class="inp" id="q-dev" value="Máy lạnh phòng lấy mẫu số 1, CN Phú Nhuận"></div>' : '') +
+      '<div><div class="fl">Mô tả</div><textarea class="inp" id="q-desc">' + esc(q.d) + '</textarea></div>' +
+      '<div><div class="fl">Checklist (không bắt buộc)</div><div class="inp" style="display:flex;flex-direction:column;gap:6px;color:#8A939C"><span class="row" style="gap:8px"><span class="cbx"></span>Thêm mục, Enter để xuống dòng</span></div></div>' +
+      '<div style="border:1.5px dashed #C9D3DF;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;color:#5E666E;font-size:13px">' + ic('clip', 16) + 'Kéo thả ảnh hoặc tệp vào đây, hoặc <b style="color:#0564BB">chọn tệp</b><span class="ph" style="width:40px;height:40px;border-radius:8px;margin-left:auto">' + photo('shot') + '</span></div>' +
+      '<div class="t12">' + (TY[q.ty].rv ? 'Loại này cần duyệt: bạn là người duyệt khi ' + esc(P(q.u).s) + ' báo xong.' : 'Loại này không cần duyệt.') + '</div></div><div class="modal-f"><span class="t12" style="margin-right:auto">⌘ Enter để giao</span><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn" data-act="quickgo">Giao việc</button></div>';
+  }
+  if (k === 'submit') {
+    var ty = TY[t.ty], f = S.form, ok = !missing(t);
+    return '<div class="modal-h">' + (ty.rv ? 'Nộp kết quả' : 'Hoàn thành task') + '<span class="code" style="margin-left:10px">' + t.code + '</span><button class="icb" style="margin-left:auto" data-act="closemodal" aria-label="Đóng">' + ic('x', 18) + '</button></div><div class="modal-b"><div class="t14 b">' + esc(t.t) + '</div>' +
+      '<div class="grid2">' + ty.res.map(function (x) { var v = f.res[x.k]; return '<div style="' + (x.dt === 'SELECT' ? 'grid-column:1/-1' : '') + '"><div class="fl">' + esc(x.l) + (x.rq ? '<span class="rq">*</span>' : '') + '</div>' + (x.dt === 'NUMBER' ? '<input class="inp" id="s-' + x.k + '" inputmode="decimal" data-act="numin" data-k="' + x.k + '" value="' + (v == null ? '' : v) + '">' : '<div class="row" style="gap:6px;flex-wrap:wrap">' + x.o.map(function (o) { return '<button class="opt" data-act="opt" data-k="' + x.k + '" data-v="' + esc(o) + '" aria-pressed="' + (v === o) + '">' + esc(o) + '</button>'; }).join('') + '</div>') + '</div>'; }).join('') + '</div>' +
+      '<div><div class="fl">Ảnh minh chứng' + (ty.at ? '<span class="rq">*</span>' : '') + '</div><div style="display:flex;gap:8px;align-items:center">' + f.ph.map(function (p) { return '<span class="ph" style="width:64px;height:64px">' + photo(p) + '</span>'; }).join('') + '<button style="width:64px;height:64px;border-radius:10px;border:1.5px dashed #B8C0C9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0766F7;font-size:11px;font-weight:700" data-act="addph">' + ic('img', 18) + 'Tải lên</button></div></div>' +
+      '<div><div class="fl">Ghi chú</div><textarea class="inp" id="s-note" data-act="note">' + esc(f.note) + '</textarea></div></div><div class="modal-f"><span class="t12 ' + (ok ? '' : 'warn') + '" id="s-miss" style="margin-right:auto">' + (ok ? (ty.rv ? 'Sau khi nộp, ' + esc(P(t.rv).s) + ' sẽ duyệt.' : '') : esc(missing(t))) + '</span><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn" id="s-go"' + (ok ? '' : ' aria-disabled="true"') + ' data-act="dosubmit">' + (t.st === 'REJECTED' ? 'Nộp lại' : ty.rv ? 'Nộp kết quả' : 'Hoàn thành') + '</button></div>';
+  }
+  if (k === 'reject') {
+    var R = ['Thiếu ảnh minh chứng', 'Ảnh mờ, không rõ', 'Số liệu chưa khớp', 'Chưa đạt điều kiện'], on = !!(S.rnote || '').trim();
+    return '<div class="modal-h">Yêu cầu làm lại<button class="icb" style="margin-left:auto" data-act="closemodal" aria-label="Đóng">' + ic('x', 18) + '</button></div><div class="modal-b"><div class="t14 b">' + esc(t.t) + '</div><div class="row" style="gap:6px;flex-wrap:wrap">' + R.map(function (x) { return '<button class="opt" data-act="rq" data-v="' + esc(x) + '" aria-pressed="' + ((S.rnote || '').indexOf(x) === 0) + '">' + esc(x) + '</button>'; }).join('') + '</div><div><div class="fl">Lý do<span class="rq">*</span></div><textarea class="inp" id="r-note" data-act="rnote" placeholder="Nói rõ cần sửa gì">' + esc(S.rnote || '') + '</textarea></div><div class="t12">' + esc(P(t.u).s || 'Người làm') + ' nhận thông báo kèm lý do; task về Cần làm lại.</div></div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn" id="r-go"' + (on ? ' style="background:#D92D20"' : ' aria-disabled="true"') + ' data-act="doreject">Gửi yêu cầu làm lại</button></div>';
+  }
+  return '';
+}
+
+/* ================= web: rules shared with the app ================= */
+function log(t, a, d) { t.log.push([a, me(), new Date(NOW), d]); }
+function missing(t) {
+  var ty = TY[t.ty], f = S.form, c = cks(t), miss = [];
+  if (ty.ck && c.rl) miss.push(c.rl + ' mục checklist');
+  ty.res.forEach(function (x) { if (x.rq && (f.res[x.k] == null || f.res[x.k] === '')) miss.push(x.l.toLowerCase()); });
+  if (ty.at && !f.ph.length) miss.push('ảnh minh chứng');
+  return miss.length ? 'Còn thiếu: ' + miss.join(', ') : '';
+}
+function prepForm(t) { var last = t.subs[t.subs.length - 1]; S.form = { res: t.st === 'REJECTED' && last ? JSON.parse(JSON.stringify(last.res)) : {}, ph: [], note: '' }; }
+function newCj() { return { tpl: 'pccc', ty: 'check', title: 'Kiểm tra PCCC và thiết bị an toàn tháng 1/2027', ctx: 'Kiểm tra định kỳ hằng tháng theo quy định an toàn. Chi nhánh tự kiểm tra, khắc phục và gửi ảnh minh chứng.', cond: data.J.pccc.cond.slice(), pr: 'HIGH', ck: PCCC_CK.map(function (x) { return typeof x === 'string' ? { t: x, rq: true } : { t: x[0], rq: x[1] }; }), rv: true, at: true, req: true, brs: PCCC_BR.slice(), rep: 0 }; }
+function curT() { return S.scr === 'task' ? data.T[S.p.id] : data.T[S.sel]; }
+
+/* ================= screens list + notes ================= */
+var WS = [
+  { c: 'W1', t: 'Việc của tôi + xem nhanh', role: 'staff', scr: 'my', sel: 't1', g: 'Nhân viên',
+    n: ['Web không có màn chọn tính năng: mở thẳng vào Việc của tôi; thanh bên trái là menu của module, mục hiện theo vai trò.', 'Bảng nhóm theo hạn như app (Quá hạn, Hôm nay, Tuần này, Sau). Bấm một dòng mở xem nhanh bên phải, không rời danh sách.', 'Xem nhanh làm được hết: tick checklist, bắt đầu, nộp kết quả. Biểu tượng link mở toàn trang.', 'Thanh trên: tìm theo tên hoặc mã task (⌘K), nút Tạo, chuông thông báo. Cùng API với app.'] },
+  { c: 'W2', t: 'Chi tiết task, toàn trang', role: 'staff', scr: 'task', p: { id: 't1' }, base: { scr: 'my' },
+    n: ['Bố cục quen với người dùng Jira: nội dung bên trái, thông tin bên phải.', 'Mỗi task có link riêng (…/task/TSK-…) để dán vào chat, email, thay link ticket Jira.', 'Khung "Khi nộp kết quả" cho biết loại việc đòi hỏi gì, để không bị trả bài.', 'Trao đổi và Lịch sử ở hai tab dưới cùng.'] },
+  { c: 'W3', t: 'Tạo task nhanh', role: 'staff', scr: 'my', tab: 'given', modal: 'quick',
+    n: ['Hộp thoại từ nút Tạo; ⌘ Enter để giao. Một ô "Giao cho" tìm được cả người lẫn chi nhánh.', 'Có ô checklist và kéo thả tệp ngay khi tạo (web gõ nhanh hơn app).', 'Người tạo là người giao, và là người duyệt nếu loại việc cần duyệt.'] },
+  { c: 'W4', t: 'Thông báo', role: 'staff', scr: 'my', dd: 'notif',
+    n: ['Bảng thả xuống từ chuông, cùng nội dung với màn Thông báo của app.', 'Đã đọc trên web thì app cũng hết số chưa đọc (cần bảng notifications ở BE).', 'Có thể thêm thông báo trình duyệt (web push) ở GĐ2.'] },
+  { c: 'W5', t: 'Việc chi nhánh: giao nhanh', role: 'bm', scr: 'branch', menu: 't3', g: 'Quản lý chi nhánh',
+    n: ['Quản lý chi nhánh chọn người làm ngay trong cột Người làm, giao nhiều việc liền tay.', 'Khung Tải việc nhân viên giúp chia đều.', 'Nhân viên đăng nhập web (máy quầy) thấy nút Nhận việc ở cùng cột.'] },
+  { c: 'W6', t: 'Chờ tôi duyệt', role: 'hq', scr: 'review', sel: 'pQ7', g: 'Quản lý Hội sở',
+    n: ['Hàng đợi bài nộp từ mọi Job, cũ nhất trước; ảnh xem lớn, đổi ảnh bằng hình nhỏ.', 'Duyệt xong tự chuyển sang bài kế tiếp. Phím tắt A, R, J, K để GĐ2.', 'Mỗi lần duyệt cập nhật review_status của task_submissions; trả bài bắt buộc có lý do.'] },
+  { c: 'W7', t: 'Danh sách Job', role: 'hq', scr: 'jobs',
+    n: ['Bảng Job với tiến độ, số chờ duyệt, số trễ hoặc làm lại; lọc theo loại, người tạo, phòng ban.', 'Tab Định kỳ gom các đợt theo lịch, hiện đợt gần nhất.', 'Job do quy trình Sapoche tạo có nhãn Tự động.'] },
+  { c: 'W8', t: 'Job 12 chi nhánh: bảng kết quả', role: 'hq', scr: 'job', p: { id: 'pccc' },
+    n: ['Mỗi chi nhánh một dòng; mỗi trường kết quả của loại việc là một cột (từ task_type_fields scope RESULT), có dòng tổng.', 'Ví dụ: tổng số bình cần thay cả chuỗi để đặt mua một lần. Xuất Excel từ bảng này.', 'Bấm một dòng mở task bên phải để duyệt ngay. Nhắc chi nhánh chưa nộp bằng một nút.'] },
+  { c: 'W9', t: 'Job nhiều bước: dòng thời gian', role: 'hq', scr: 'job', p: { id: 'open' },
+    n: ['Các task khác nhau cho nhiều phòng ban, cùng mục tiêu khai trương.', 'Dòng thời gian theo ngày tạo hoặc bắt đầu và hạn của từng task, có vạch hôm nay (GĐ2).', 'Thêm task ngay trong Job; bấm một dòng để xem nhanh.'] },
+  { c: 'W10', t: 'Tạo Job trên một trang', role: 'hq', scr: 'cj',
+    n: ['Một trang thay cho 3 bước của app; phần Tóm tắt bên phải luôn hiện số task sẽ tạo.', 'Chọn chi nhánh theo khu vực bằng một dấu tick.', 'Lặp lại: tạo task_schedules luôn, nên Job định kỳ làm được ngay trên web.', 'Nháp tự lưu.'] },
+  { c: 'W11', t: 'Tổng quan', role: 'hq', scr: 'dash',
+    n: ['Số liệu theo truy vấn báo cáo trong tài liệu DB (mục 5.2): tổng, xong, chờ duyệt, quá hạn, đúng hạn theo chi nhánh.', 'Trên web có ngay GĐ1 cho quản lý; trên app để GĐ2.', '"Cần xử lý ngay" liệt kê việc quá hạn và việc chưa ai nhận; bấm để mở.'] },
+  { c: 'W12', t: 'Loại công việc và trường', role: 'admin', scr: 'types', g: 'Admin',
+    n: ['Quản trị task_types và task_type_fields: yêu cầu duyệt, ảnh, checklist; trường người giao nhập và trường người làm báo cáo.', 'Khung bên phải xem trước form nộp kết quả như trên app.', 'Sửa loại đang có task mở: đề xuất chỉ áp dụng cho task tạo sau.'] },
+  { c: 'W13', t: 'Mẫu công việc', role: 'admin', scr: 'tpls',
+    n: ['task_templates: tiêu đề, mô tả, ưu tiên, thời lượng, dữ liệu mặc định, checklist mẫu.', 'Chữ trong ngoặc nhọn ({tháng}, {mã PO}) được thay khi tạo task.'] },
+  { c: 'W14', t: 'Lịch định kỳ', role: 'admin', scr: 'scheds',
+    n: ['task_schedules với bộ chọn dễ hiểu (hằng ngày, thứ trong tuần, ngày trong tháng) thay cho cron; biểu thức cron hiện ra cho backend.', 'Xem trước 5 lần chạy tới; bật tắt lịch ngay trong bảng; Chạy thử tạo một đợt.'] },
+  { c: 'W15', t: 'Bảng Kanban', role: 'staff', scr: 'board', g: 'Giai đoạn sau', gd: 'GĐ2',
+    n: ['Cột theo trạng thái; kéo thả chỉ khi hợp lệ: kéo sang Chờ duyệt mở form nộp, không kéo thẳng sang Hoàn thành nếu cần duyệt.'] },
+  { c: 'W16', t: 'Quy trình Sapoche tạo Job', role: 'admin', scr: 'flows', gd: 'GĐ3',
+    n: ['Thêm bước "Tạo Job từ mẫu" vào quy trình Sapoche đang có bước gửi email, như ghi chú của tech lead.', 'Map dữ liệu chứng từ (PO) sang Job: tiêu đề, hạn, người nhận từng task, liên kết chứng từ.', 'Job tạo ra hiện nhãn Tự động và link về chứng từ trên Sapoche.'] }
+];
+
+/* ================= render ================= */
+var NAVOF = { cj: 'jobs', job: 'jobs', board: 'my', task: null };
+function render(top) {
+  var art = document.getElementById('art'), c0 = art.querySelector('.content'), keep = !top && c0 ? c0.scrollTop : 0, h;
+  switch (S.scr) {
+    case 'my': h = scrMy(); break; case 'branch': h = scrBranch(); break; case 'review': h = scrReview(); break;
+    case 'task': h = scrTask(); break; case 'jobs': h = scrJobs(); break; case 'job': h = scrJob(); break;
+    case 'cj': h = scrCj(); break; case 'dash': h = scrDash(); break; case 'types': h = scrTypes(); break;
+    case 'tpls': h = scrTpls(); break; case 'scheds': h = scrScheds(); break; case 'flows': h = scrFlows(); break;
+    case 'board': h = scrBoard(); break; default: h = scrMy();
+  }
+  art.innerHTML = shell(h);
+  var c1 = art.querySelector('.content'); if (c1 && keep) c1.scrollTop = keep;
+  var e = WS[S.cur], g = '', ph = '';
+  WS.forEach(function (s, i) { if (s.g && s.g !== g) { g = s.g; ph += '<span class="t12" style="align-self:center;font-weight:700;color:var(--pmut);padding:0 4px 0 ' + (i ? '8px' : '2px') + ';white-space:nowrap">' + g + '</span>'; } ph += '<button type="button" data-i="' + i + '" aria-current="' + (i === S.cur) + '"><span class="code">' + s.c + '</span>' + s.t + (s.gd ? '<span class="gd">' + s.gd + '</span>' : '') + '</button>'; });
+  var pk = document.getElementById('picker'); if (pk.getAttribute('data-cur') !== String(S.cur)) { pk.innerHTML = ph; pk.setAttribute('data-cur', String(S.cur)); var cb = pk.querySelector('[aria-current="true"]'); if (cb && cb.scrollIntoView) cb.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  document.getElementById('notesTitle').innerHTML = '<span class="code">' + e.c + '</span>' + e.t;
+  document.getElementById('notes').innerHTML = e.n.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  document.getElementById('pagerLabel').textContent = e.c + ' · ' + (S.cur + 1) + '/' + WS.length;
+  document.getElementById('prevBtn').disabled = S.cur === 0;
+  document.getElementById('nextBtn').disabled = S.cur === WS.length - 1;
+  Array.prototype.forEach.call(document.querySelectorAll('#roles button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-role') === S.role)); });
+}
+var toastT;
+function toast(m) { var t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+function go(scr, p) { S.stack.push({ scr: S.scr, p: S.p, nav: S.nav, sel: S.sel }); S.scr = scr; S.p = p || {}; if (NAVOF[scr] !== undefined) { if (NAVOF[scr]) S.nav = NAVOF[scr]; } else S.nav = scr; S.dd = null; S.modal = null; S.menu = null; S.hl = false; render(true); }
+function back() { var x = S.stack.pop() || { scr: 'my', p: {}, nav: 'my' }; S.scr = x.scr; S.p = x.p || {}; S.nav = x.nav || 'my'; S.sel = x.sel || null; S.dd = null; S.modal = null; render(true); }
+var TYF = {}, SCHF = SCHED.map(function (s) { return [s.on, s.f]; });
+Object.keys(TY).forEach(function (k) { TYF[k] = [TY[k].rv, TY[k].ck, TY[k].at]; });
+function openEntry(i) {
+  var e = WS[i];
+  data = seed(); Object.keys(TYF).forEach(function (k) { TY[k].rv = TYF[k][0]; TY[k].ck = TYF[k][1]; TY[k].at = TYF[k][2]; }); SCHED.forEach(function (s, j) { s.on = SCHF[j][0]; s.f = SCHF[j][1]; });
+  S.cur = i; S.role = e.role; S.scr = e.scr; S.p = JSON.parse(JSON.stringify(e.p || {})); S.nav = NAVOF[e.scr] !== undefined ? (NAVOF[e.scr] || 'my') : e.scr;
+  S.stack = e.base ? [{ scr: e.base.scr, p: {}, nav: e.base.scr }] : []; S.sel = e.sel || null; S.tab = e.tab || 'mine'; S.jf = 'run'; S.bf = 'all'; S.dd = e.dd || null; S.modal = null; S.menu = e.menu || null; S.ty = 'check'; S.sch = 's3'; S.dtab = 'cm'; S.ph = 0; S.rnote = ''; S.hl = false; S.cj = newCj();
+  if (e.modal) openModal(e.modal);
+  try { history.replaceState(null, '', '#' + e.c); } catch (err) { /* sandboxed */ }
+  render(true);
+}
+function openModal(k) {
+  if (k === 'quick') S.quick = S.scr === 'job' && data.J[S.p.id] && data.J[S.p.id].kind === 'multi' ? { job: S.p.id, t: 'Bàn giao hồ sơ thẩm định cho Ban điều hành', ty: 'gen', u: 'bao', pr: 'MEDIUM', d: '' } : { t: 'Máy lạnh phòng lấy mẫu chảy nước', ty: 'fix', u: 'manh', pr: 'HIGH', d: 'Nước nhỏ xuống khay vật tư, đã chuyển khay sang bàn bên.' };
+  S.modal = k; S.dd = null;
+}
+
+/* ================= events ================= */
+var PHN = ['ext', 'map', 'panel', 'ext2', 'shot', 'poster2'];
+function onClick(ev) {
+  var a = ev.target.closest('[data-act]'), act = a && a.getAttribute('data-act');
+  if (S.dd && !ev.target.closest('.dropdown') && act !== 'dd') { S.dd = null; if (!a) { render(); return; } }
+  if (S.menu && act !== 'menu' && act !== 'assignto') { S.menu = null; if (!a) { render(); return; } }
+  if (!a) return;
+  if (act === 'closemodal' && a.classList.contains('scrim') && ev.target.closest('.modal')) return;
+  var id = a.getAttribute('data-id'), t = curT();
+  if (a.getAttribute('aria-disabled') === 'true' || a.disabled) { if (act === 'dosubmit') toast(missing(t)); else if (act === 'doreject') toast('Nhập lý do để người làm biết cần sửa gì'); return; }
+  switch (act) {
+    case 'nav': if (a.getAttribute('data-to') === 'cj') S.cj = newCj(); S.sel = null; go(a.getAttribute('data-to'), {}); break;
+    case 'tab': S.tab = a.getAttribute('data-v'); S.sel = null; render(true); break;
+    case 'jf': S.jf = a.getAttribute('data-v'); render(true); break;
+    case 'bf': S.bf = a.getAttribute('data-v'); render(); break;
+    case 'sel': S.sel = id; S.ph = 0; S.hl = false; render(); break;
+    case 'sel2': go('task', { id: id }); break;
+    case 'unsel': S.sel = null; render(); break;
+    case 'task': go('task', { id: id }); break;
+    case 'job': S.sel = null; go('job', { id: id }); break;
+    case 'back': back(); break;
+    case 'dd': S.dd = S.dd === a.getAttribute('data-k') ? null : a.getAttribute('data-k'); render(); break;
+    case 'notif': data.read[id] = true; S.dd = null; go('task', { id: a.getAttribute('data-task') }); break;
+    case 'readall': inbox().forEach(function (n) { data.read[n.id] = true; }); render(); break;
+    case 'modal': openModal(a.getAttribute('data-k')); render(); break;
+    case 'closemodal': S.modal = null; render(); break;
+    case 'toast': toast(a.getAttribute('data-msg')); break;
+    case 'dtab': S.dtab = a.getAttribute('data-v'); render(); break;
+    case 'ph': S.ph = +a.getAttribute('data-i'); render(); break;
+    case 'tick': var c = t.ck[+a.getAttribute('data-i')]; c.done = !c.done; c.by = c.done ? me() : null; c.at = c.done ? new Date(NOW) : null; render(); break;
+    case 'start': var r = rel(t); if (r.claim) { t.u = me(); log(t, 'ASSIGNED', 'nhận việc'); } t.st = 'IN_PROGRESS'; t.started = new Date(NOW); log(t, 'STARTED', 'bắt đầu làm'); render(); toast(r.claim ? 'Bạn đã nhận việc' : 'Đã bắt đầu'); break;
+    case 'claim': var tc = data.T[id]; tc.u = me(); tc.st = 'IN_PROGRESS'; tc.started = new Date(NOW); log(tc, 'ASSIGNED', 'nhận việc'); log(tc, 'STARTED', 'bắt đầu làm'); render(); toast('Bạn đã nhận việc. Người khác trong chi nhánh thấy tên bạn'); break;
+    case 'menu': S.menu = S.menu === id ? null : id; render(); break;
+    case 'assignto': var ta = data.T[id], u = a.getAttribute('data-u'); ta.u = u; log(ta, 'ASSIGNED', 'giao cho ' + U[u].s); S.menu = null; render(); toast('Đã giao cho ' + U[u].s); break;
+    case 'submitopen': if (TY[t.ty].ck && cks(t).rl) { S.hl = true; render(); toast('Tick đủ ' + cks(t).rl + ' mục bắt buộc đang tô vàng rồi nộp'); break; } prepForm(t); S.modal = 'submit'; render(); break;
+    case 'opt': S.form.res[a.getAttribute('data-k')] = a.getAttribute('data-v'); render(); break;
+    case 'addph': S.form.ph.push(PHN[S.form.ph.length % PHN.length]); render(); break;
+    case 'dosubmit':
+      var ty = TY[t.ty]; t.subs.push({ by: me(), at: new Date(NOW), res: JSON.parse(JSON.stringify(S.form.res)), ph: S.form.ph.slice(), note: S.form.note, rv: ty.rv ? 'PENDING' : null });
+      if (ty.rv) { t.st = 'WAITING_REVIEW'; log(t, 'SUBMITTED', 'nộp kết quả'); } else { t.st = 'COMPLETED'; t.done = new Date(NOW); t.doneBy = me(); t.onTime = NOW <= t.due; log(t, 'COMPLETED', 'hoàn thành'); }
+      S.modal = null; render(); toast(ty.rv ? 'Đã nộp, chờ ' + P(t.rv).s + ' duyệt' : 'Đã hoàn thành'); break;
+    case 'approve':
+      var s = t.subs[t.subs.length - 1]; s.rv = 'APPROVED'; s.rvBy = me(); s.rvAt = new Date(NOW); t.st = 'COMPLETED'; t.done = new Date(NOW); t.doneBy = t.u; t.onTime = s.at <= t.due; log(t, 'APPROVED', 'duyệt đạt');
+      if (S.scr === 'review') { var nx = reviewList()[0]; S.sel = nx ? nx.id : null; S.ph = 0; }
+      render(); toast('Đã duyệt' + (S.scr === 'review' ? ' · còn ' + reviewList().length + ' bài' : '')); break;
+    case 'rq': S.rnote = a.getAttribute('data-v') + '. '; render(); var ta2 = document.getElementById('r-note'); if (ta2) { ta2.focus(); ta2.setSelectionRange(ta2.value.length, ta2.value.length); } break;
+    case 'doreject':
+      var s2 = t.subs[t.subs.length - 1]; s2.rv = 'REJECTED'; s2.rvBy = me(); s2.rvAt = new Date(NOW); s2.rvNote = S.rnote.trim(); t.st = 'REJECTED'; log(t, 'REJECTED', 'yêu cầu làm lại'); S.modal = null; S.rnote = '';
+      if (S.scr === 'review') { var nx2 = reviewList()[0]; S.sel = nx2 ? nx2.id : null; }
+      render(); toast('Đã gửi yêu cầu làm lại'); break;
+    case 'qpr': S.quick.pr = a.getAttribute('data-v'); render(); break;
+    case 'quickgo':
+      var q = S.quick, ti = document.getElementById('q-title'), nid = 'w' + (Object.keys(data.T).length + 1);
+      data.T[nid] = { id: nid, code: 'TSK-202612-0' + (260 + Object.keys(data.T).length % 40), job: q.job || null, ty: q.ty, t: (ti && ti.value.trim()) || q.t, tg: 'USER', br: null, u: q.u, by: me(), rv: TY[q.ty].rv ? me() : null, pr: q.pr, st: 'PENDING', due: D(7, 17), desc: q.d, inp: q.ty === 'fix' ? [['Thiết bị', 'Máy lạnh phòng lấy mẫu số 1, CN Phú Nhuận']] : [], files: [], ck: [], subs: [], cm: [], log: [['CREATED', me(), new Date(NOW), 'giao cho ' + P(q.u).s]] };
+      S.modal = null; if (!q.job) { S.scr = 'my'; S.nav = 'my'; S.tab = 'given'; } S.sel = nid; render(true); toast('Đã giao cho ' + P(q.u).s + '. ' + P(q.u).s + ' nhận thông báo'); break;
+    case 'tpl':
+      var v = a.getAttribute('data-v'); S.cj.tpl = v;
+      if (v === 'blank') { S.cj.ty = 'gen'; S.cj.title = ''; S.cj.ctx = ''; S.cj.ck = []; S.cj.cond = []; }
+      else if (v === 'pccc') { var keep = S.cj.brs; S.cj = newCj(); S.cj.brs = keep; }
+      else { var j2 = data.J[v]; S.cj.ty = j2.ty; S.cj.title = j2.t + ' (bản mới)'; S.cj.ctx = j2.ctx; S.cj.cond = j2.cond.slice(); S.cj.ck = (v === 'shift' ? SHIFT_CK : v === 'tet' ? ['Treo 2 poster A1 đúng chiều', 'Không che mã QR trên poster', 'Gỡ poster chiến dịch cũ'] : []).map(function (x) { return { t: x, rq: true }; }); if (v === 'shift') S.cj.rep = 1; }
+      render(); break;
+    case 'cjreq': var it = S.cj.ck[+a.getAttribute('data-i')]; it.rq = !it.rq; render(); break;
+    case 'cjsw': var kk = a.getAttribute('data-k'); S.cj[kk] = !S.cj[kk]; render(); break;
+    case 'cjrep': S.cj.rep = +a.getAttribute('data-v'); render(); break;
+    case 'cjreg2': var R = REGION[a.getAttribute('data-v')], allOn = R.every(function (b) { return S.cj.brs.indexOf(b) >= 0; }); R.forEach(function (b) { var ix = S.cj.brs.indexOf(b); if (allOn && ix >= 0) S.cj.brs.splice(ix, 1); if (!allOn && ix < 0) S.cj.brs.push(b); }); render(); break;
+    case 'cjbr': var b2 = a.getAttribute('data-v'), ix2 = S.cj.brs.indexOf(b2); if (ix2 >= 0) S.cj.brs.splice(ix2, 1); else S.cj.brs.push(b2); render(); break;
+    case 'cjdone':
+      var f = S.cj, jid = 'new';
+      data.J[jid] = { id: jid, code: 'JOB-202612-023', kind: 'batch', ty: f.ty, t: f.title, owner: me(), rv: f.rv ? me() : null, pr: f.pr, created: new Date(NOW), due: new Date(2027, 0, 15, 17), ctx: f.ctx || '—', cond: f.cond.length ? f.cond : ['Hoàn thành checklist'], rec: f.rep ? ['', '06:00 hằng ngày', 'Thứ Hai hằng tuần', 'Ngày 1 hằng tháng'][f.rep] : null };
+      f.brs.forEach(function (b, i) { var n2 = 'nj' + b; data.T[n2] = { id: n2, code: 'TSK-202612-0' + (300 + i), job: jid, ty: f.ty, t: f.title + ' · CN ' + BR[b].n, tg: 'BRANCH', br: b, u: null, by: me(), rv: f.rv ? me() : null, pr: f.pr, st: 'PENDING', due: new Date(2027, 0, 15, 17), inp: [], files: [], ck: f.ck.map(function (x) { return { t: x.t, rq: x.rq, done: false }; }), subs: [], cm: [], log: [['CREATED', me(), new Date(NOW), 'tạo task trong Job (' + f.brs.length + ' chi nhánh)']] }; });
+      S.stack = [{ scr: 'jobs', p: {}, nav: 'jobs' }]; S.scr = 'job'; S.p = { id: jid }; S.nav = 'jobs'; S.bf = 'all'; S.sel = null; render(true); toast('Đã giao ' + f.brs.length + ' task. Quản lý chi nhánh nhận thông báo'); break;
+    case 'ty': S.ty = a.getAttribute('data-v'); render(); break;
+    case 'tysw': var tk = a.getAttribute('data-k'); TY[S.ty][tk] = TY[S.ty][tk] ? 0 : 1; render(); toast('Đổi yêu cầu: áp dụng cho task tạo sau'); break;
+    case 'sch': S.sch = a.getAttribute('data-v'); render(); break;
+    case 'schon': SCHED.forEach(function (s3) { if (s3.id === a.getAttribute('data-v')) { s3.on = !s3.on; toast(s3.on ? 'Đã bật lịch' : 'Đã tắt lịch: không tạo task mới'); } }); render(); break;
+    case 'schf': SCHED.forEach(function (s4) { if (s4.id === S.sch) { s4.f = a.getAttribute('data-v'); if (s4.f === 'week' && !s4.days.length) s4.days = [1]; } }); render(); break;
+  }
+}
+function onInput(ev) {
+  var a = ev.target, act = a.getAttribute && a.getAttribute('data-act');
+  if (act === 'numin') { var v = a.value.replace(',', '.'); S.form.res[a.getAttribute('data-k')] = v === '' ? null : Number(v); var t = curT(), m = missing(t), el = document.getElementById('s-miss'), go2 = document.getElementById('s-go'); if (el) { el.textContent = m || ''; el.className = 't12 ' + (m ? 'warn' : ''); } if (go2) go2.setAttribute('aria-disabled', String(!!m)); }
+  else if (act === 'note') S.form.note = a.value;
+  else if (act === 'rnote') { S.rnote = a.value; var btn = document.getElementById('r-go'); if (btn) { var on = !!a.value.trim(); btn.setAttribute('aria-disabled', String(!on)); btn.style.background = on ? '#D92D20' : ''; } }
+  else if (act === 'cjf') S.cj[a.getAttribute('data-k')] = a.value;
+  else if (act === 'qtitle') S.quick.t = a.value;
+}
+function fit() {
+  var wrap = document.getElementById('artWrap'), art = document.getElementById('art'), w = wrap.clientWidth, s = Math.min(1, w / 1360);
+  art.style.transform = 'scale(' + s + ')'; wrap.style.height = Math.round(850 * s) + 'px';
+}
+
+/* ================= boot ================= */
+S = { role: 'staff', scr: 'my', p: {}, stack: [], cur: 0, nav: 'my' };
+data = seed();
+document.getElementById('art').addEventListener('click', onClick);
+document.getElementById('art').addEventListener('input', onInput);
+document.getElementById('picker').addEventListener('click', function (ev) { var b = ev.target.closest('[data-i]'); if (b) openEntry(+b.getAttribute('data-i')); });
+document.getElementById('prevBtn').addEventListener('click', function () { if (S.cur > 0) openEntry(S.cur - 1); });
+document.getElementById('nextBtn').addEventListener('click', function () { if (S.cur < WS.length - 1) openEntry(S.cur + 1); });
+document.getElementById('resetBtn').addEventListener('click', function () { openEntry(S.cur); toast('Đã đặt lại dữ liệu mẫu'); });
+document.getElementById('roles').addEventListener('click', function (ev) { var b = ev.target.closest('[data-role]'); if (!b) return; var r = b.getAttribute('data-role'), first = 0; WS.some(function (s, i) { if (s.role === r) { first = i; return true; } return false; }); openEntry(first); });
+document.addEventListener('keydown', function (ev) { var tag = (ev.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea') return; if (ev.key === 'ArrowRight' && S.cur < WS.length - 1) openEntry(S.cur + 1); if (ev.key === 'ArrowLeft' && S.cur > 0) openEntry(S.cur - 1); if (ev.key === 'Escape' && (S.modal || S.dd)) { S.modal = null; S.dd = null; render(); } });
+var ro = new ResizeObserver(fit); ro.observe(document.getElementById('artWrap'));
+window.addEventListener('hashchange', function () { var h = (location.hash || '').replace('#', ''); WS.forEach(function (s, i) { if (s.c === h && i !== S.cur) openEntry(i); }); });
+fit();
+var start = 0, hash = (location.hash || '').replace('#', '');
+WS.forEach(function (s, i) { if (s.c === hash) start = i; });
+openEntry(start);
+})();
+</script>
+</body>
+</html>
