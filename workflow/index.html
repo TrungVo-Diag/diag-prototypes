@@ -491,15 +491,15 @@ textarea.inp{resize:none;min-height:84px;display:block}
       <ul>
         <li><b>Công việc</b>: việc được giao xuống (Hội sở giao chi nhánh, quản lý giao nhân viên), làm xong nộp kết quả, có người duyệt. Một người làm, một lần duyệt.</li>
         <li><b>Workflow</b>: một phiếu đi qua nhiều người, nhiều phòng ban theo thứ tự; ai cũng gửi được. Hợp với yêu cầu gửi Hội sở, đề nghị nhiều cấp duyệt, sự cố, thủ tục liên phòng ban.</li>
-        <li>Hai module riêng, có liên kết: task Công việc có nút gửi yêu cầu (kiểm tra PCCC thấy bình hết hạn thì gửi đề nghị mua), phiếu ghi lại task gốc và ngược lại.</li>
+        <li>Hai module riêng. Liên kết hai chiều (task Công việc gửi đề nghị mua, phiếu ghi lại task gốc) để GĐ2.</li>
       </ul>
     </section>
 
     <section class="panel">
       <h2>Chia giai đoạn</h2>
       <div class="phase">
-        <div><b>GĐ1 · Chạy được quy trình</b><ul><li>Của tôi: cần xử lý, tôi gửi, theo dõi</li><li>Tạo phiếu theo biểu mẫu của quy trình</li><li>Nhận phiếu, chuyển bước, trả lại, duyệt, nghiệm thu, thất bại</li><li>Việc cần làm trong bước</li><li>Trao đổi, ghi chú nội bộ, lịch sử</li><li>Thông báo trong app và push; nút Workflow ở Trang chủ</li></ul></div>
-        <div><b>GĐ2 · Quản lý</b><ul><li>Báo cáo nhanh theo bước, theo người</li><li>Bộ lọc lưu sẵn, tìm theo mã</li><li>Quét mã tài sản trên thiết bị</li><li>Đánh giá sau khi xong</li><li>Chuyển phiếu sang quy trình khác</li></ul></div>
+        <div><b>GĐ1 · Chạy được quy trình</b><ul><li>Của tôi: cần xử lý, tôi gửi, theo dõi</li><li>Tạo phiếu theo biểu mẫu của quy trình, kèm ảnh</li><li>Nhận phiếu, giao, chuyển bước, trả lại, duyệt, từ chối, nghiệm thu, thất bại</li><li>Việc cần làm trong bước</li><li>Trao đổi, ghi chú nội bộ, lịch sử</li><li>Nút Workflow ở Trang chủ</li></ul></div>
+        <div><b>GĐ2 · Quản lý</b><ul><li>Thông báo trong app, push, @nhắc tên</li><li>Bảng theo bước, báo cáo nhanh theo bước, theo người</li><li>Bộ lọc lưu sẵn; quét mã tài sản, cảnh báo phiếu trùng</li><li>Đổi hạn bước; giao từng việc cần làm cho người khác</li><li>Đánh giá sau khi xong</li><li>Chuyển phiếu sang quy trình khác; liên kết với Công việc</li></ul></div>
         <div><b>GĐ3 · Tự động</b><ul><li>Nhánh song song, duyệt nhiều người cùng lúc</li><li>Sapoche tự tạo phiếu (ví dụ nhiệt độ tủ mẫu vượt ngưỡng)</li><li>Nhắc leo thang khi quá hạn</li></ul></div>
       </div>
       <p style="margin:10px 0 0">Thiết kế quy trình, phân quyền, báo cáo đầy đủ, xuất Excel và in phiếu làm trên web ERP.</p>
@@ -514,19 +514,20 @@ textarea.inp{resize:none;min-height:84px;display:block}
         <li><b>Mức duyệt:</b> đề nghị mua dưới 20 triệu Kế toán duyệt, từ 20 triệu Giám đốc vận hành duyệt. Đúng không? Quản lý chi nhánh tự gửi thì bỏ bước duyệt của chính mình?</li>
         <li><b>Ai thấy phiếu nào:</b> nhân viên thấy phiếu sửa chữa, mua sắm của cả chi nhánh (để khỏi báo trùng); sự cố chất lượng và nhân sự chỉ người liên quan thấy. Đồng ý không?</li>
         <li><b>Nghiệm thu:</b> người gửi không xác nhận trong 2 ngày làm việc thì phiếu tự hoàn thành?</li>
-        <li><b>Đánh giá 1–5 sao</b> sau khi xong, và <b>ghi chú nội bộ</b> cho nhóm xử lý: có cần ở GĐ1 không?</li>
+        <li><b>Đánh giá 1–5 sao</b> sau khi xong: đề xuất để GĐ2. <b>Ghi chú nội bộ</b> cho nhóm xử lý có ở GĐ1.</li>
         <li><b>Mã tài sản:</b> thiết bị ở chi nhánh đã có mã, tem QR chưa? Có thì app quét để điền thiết bị và chặn báo trùng.</li>
       </ol>
     </section>
 
     <section class="panel">
-      <h2>Cần làm rõ với backend và web</h2>
+      <h2>API GĐ1 (backend Workflow)</h2>
+      <p style="margin:0 0 8px">Hợp đồng API nháp ngày 14/12/2026: <a href="https://github.com/DiagVN/doc-context/tree/main/workflow">doc-context/workflow</a> (OpenAPI và hướng dẫn tích hợp).</p>
       <ol>
-        <li><b>Dữ liệu:</b> quy trình, bước, chuyển bước (tiến, trả lại về bước nào), trường theo bước (bắt buộc khi rời bước), việc cần làm, quy tắc giao người, lịch giờ làm để tính hạn, người theo dõi.</li>
-        <li><b>Trao đổi và thông báo:</b> dùng chung dịch vụ với Công việc (đề xuất <code>/api/threads</code> như Recollect), có cờ nội bộ; hộp thông báo và push mang mã phiếu để mở đúng phiếu. App Sapoche chưa có FCM.</li>
-        <li><b>Mã phiếu:</b> theo quy trình và tháng (SC-2612-041), tăng dần, không trùng khi gửi lại do mất mạng (Idempotency-Key như Công việc).</li>
-        <li><b>Liên kết với Công việc:</b> phiếu giữ id task gốc; task hiện các phiếu đã gửi từ nó.</li>
-        <li><b>Biểu mẫu động:</b> app vẽ form từ cấu hình trường của quy trình (chọn một, nhiều dòng hàng, số tiền, ảnh, ngày), như trường INPUT/RESULT của Công việc.</li>
+        <li><b>Nút theo quyền:</b> API trả <code>actions</code> cho từng bước đang mở (nhận, giao, chuyển bước, trả lại, duyệt, từ chối). App chỉ hiện nút có trong danh sách, không tự tính quyền.</li>
+        <li><b>Thất bại</b> là trạng thái <code>cancelled</code> kèm lý do; không có trạng thái riêng. Từ chối ở bước duyệt cũng kết thúc phiếu như vậy.</li>
+        <li><b>Biểu mẫu động:</b> chữ, số, ngày, có/không, chọn một, chọn nhiều. Ảnh không phải trường của biểu mẫu mà là tệp của phiếu, tải lên sau khi tạo phiếu.</li>
+        <li><b>Mã phiếu</b> theo quy trình và tháng (SC-2612-041). Mỗi thao tác gửi kèm <code>Idempotency-Key</code> nên bấm lại khi mất mạng không tạo phiếu trùng.</li>
+        <li><b>Chưa có ở GĐ1:</b> thông báo, push, @nhắc tên, đánh giá, liên kết Công việc, đổi hạn bước, báo cáo, bảng theo bước. Các màn đó gắn nhãn GĐ2.</li>
       </ol>
     </section>
 
@@ -555,7 +556,7 @@ textarea.inp{resize:none;min-height:84px;display:block}
     </details>
 
     <button type="button" class="reset" id="resetBtn">Đặt lại dữ liệu mẫu</button>
-    <p class="foot">Diag · App Sapoche · Workflow · bản thiết kế nháp (10/12/2026). Tên người, chi nhánh, số liệu và nội dung phiếu là dữ liệu mẫu.</p>
+    <p class="foot">Diag · App Sapoche · Workflow · bản thiết kế nháp (14/12/2026). Tên người, chi nhánh, số liệu và nội dung phiếu là dữ liệu mẫu.</p>
   </aside>
 </div>
 <script>
@@ -704,7 +705,7 @@ var WF = {
         rq: [{ k: 'result', l: 'Kết quả xử lý', t: 'text', demo: 'Đã thay trục cuốn khay 2, vệ sinh đường giấy. In thử 50 tờ không kẹt.' }, { k: 'after', l: 'Ảnh sau khi sửa', t: 'photo', demo: ['paper2'] }, { k: 'cost', l: 'Chi phí', t: 'opts', o: ['Không tốn', 'Dưới 500.000 đ', '500.000 đ – 2 triệu', 'Trên 2 triệu'], opt: 1 }] },
       { n: 'Nghiệm thu', k: 'check', who: 'Người gửi', min: 600, g: 'Kiểm tra thiết bị chạy tốt rồi xác nhận. Chưa đạt thì trả lại kỹ thuật, ghi rõ còn lỗi gì.', back: [2], ok: 'Đã sửa xong', no: 'Chưa đạt' }
     ],
-    fail: ['Phải thay thiết bị mới', 'Trùng với phiếu khác', 'Không thuộc phạm vi kỹ thuật', 'Chi nhánh đã tự xử lý'], fwd: { why: 'Phải thay thiết bị mới', to: 'ms' },
+    fail: ['Phải thay thiết bị mới', 'Trùng với phiếu khác', 'Không thuộc phạm vi kỹ thuật', 'Chi nhánh đã tự xử lý'],
     backWhy: { 1: ['Cần ảnh hoặc video lỗi', 'Cần mã tài sản dán trên máy', 'Cần người có mặt khi kỹ thuật đến', 'Mô tả chưa đúng thiết bị'], 2: ['Chi nhánh xác nhận lại lỗi', 'Chẩn đoán lại'] },
     redoWhy: ['Vẫn còn lỗi cũ', 'Phát sinh lỗi khác', 'Chưa sửa hết các máy'] },
   ms: { n: 'Đề nghị vật tư – mua sắm', s: 'Xin vật tư từ kho, hoặc mua thiết bị, công cụ', c: '#D97706', ic: 'cart', code: 'MS', dept: 'Kho vật tư · Kế toán · Mua hàng', own: ['trang'], vis: 'branch',
@@ -946,8 +947,7 @@ function turnList() { return all().filter(function (j) { return isOpen(j) && j.w
 function queueList() { var t = myTeam(); return t ? all().filter(function (j) { return isOpen(j) && !j.who && j.team === t; }).sort(byDue) : []; }
 function todoList() {
   var m = me(), out = [];
-  all().forEach(function (j) { if (!isOpen(j) || j.who === m) return; j.todos.forEach(function (td, i) { if (td.u === m && !td.done) out.push({ j: j, td: td, i: i }); }); });
-  return out;
+  return out; /* GĐ1: việc cần làm thuộc người giữ bước, không giao riêng cho người khác */
 }
 function sentList() { return all().filter(function (j) { return j.by === me(); }); }
 function folList() { var m = me(); return all().filter(function (j) { return j.by !== m && j.who !== m && j.fol.indexOf(m) >= 0; }); }
@@ -974,7 +974,7 @@ function stageLine(j) {
 function holderTxt(j) { return j.who ? nm(j.who) : j.team ? 'Hàng chờ ' + TEAM[j.team].n : 'Chưa có người nhận'; }
 function jcard(j, o) {
   o = o || {};
-  var who = !isOpen(j) ? (j.rate ? '<span class="x">' + stars(j.rate, 12) + '</span>' : '') : j.who ? '<span class="x">' + av(j.who, 18) + esc(nm(j.who)) + '</span>' : '<span class="x amb">' + ic('inbox', 13) + 'Chưa có người nhận</span>';
+  var who = !isOpen(j) ? '' : j.who ? '<span class="x">' + av(j.who, 18) + esc(nm(j.who)) + '</span>' : '<span class="x amb">' + ic('inbox', 13) + 'Chưa có người nhận</span>';
   var l3 = (isOpen(j) ? slaChip(j) : '') + who + (j.br && j.br !== myBranch() ? '<span class="x">' + brTag(j.br) + '</span>' : '');
   return '<button class="jc' + (isOpen(j) ? '' : ' done') + '" data-act="job" data-id="' + j.id + '">' + wtile(j.wf) +
     '<span class="col"><span class="jt cl2">' + esc(j.t) + '</span><span class="jm"><span class="x st">' + esc(stageLine(j)) + '</span><span class="x code">' + j.code + '</span></span>' +
@@ -1048,10 +1048,9 @@ function scrMy() {
     var over = turn.filter(function (j) { return j.due < NOW; }), rest = turn.filter(function (j) { return j.due >= NOW; });
     body += section('Quá hạn', over, jcard, 'red') + section('Đến lượt bạn', rest, jcard);
     if (q.length) body += '<div class="lbl">Hàng chờ · ' + esc(TEAM[myTeam()].n) + ' <span class="c">' + q.length + '</span><span class="more" style="color:#6F777F;font-weight:500">chưa có người nhận</span></div><section class="card">' + q.map(qcard).join('') + '</section>';
-    body += section('Việc được giao cho bạn trong phiếu khác', tds, tdcard);
     if (!nT && !q.length) {
       var runN = sent.filter(isOpen).length;
-      body += emptyState('check', '#12A150', 'Không còn phiếu nào cần bạn xử lý', 'Phiếu đến lượt bạn, việc được giao cho bạn và phiếu mới trong hàng chờ của nhóm sẽ hiện ở đây.', runN ? '<button class="btn tint sm" data-act="seg" data-v="sent">Xem ' + runN + ' phiếu bạn đã gửi</button>' : '');
+      body += emptyState('check', '#12A150', 'Không còn phiếu nào cần bạn xử lý', 'Phiếu đến lượt bạn, phiếu chờ bạn duyệt và phiếu mới trong hàng chờ của nhóm sẽ hiện ở đây.', runN ? '<button class="btn tint sm" data-act="seg" data-v="sent">Xem ' + runN + ' phiếu bạn đã gửi</button>' : '');
     }
   } else if (seg === 'sent') {
     var run = sent.filter(isOpen).sort(byDue), fin = sent.filter(function (j) { return !isOpen(j); }).sort(function (a, b) { return (b.doneAt || b.failAt) - (a.doneAt || a.failAt); });
@@ -1137,8 +1136,8 @@ function scrJob() {
   var appr = r.holder && s.k === 'approve';
   var hist = '<div class="lbl">Lịch sử<button class="more" data-act="thread" data-tab="h">Xem tất cả</button></div>' + timeline(j, 3);
   var top = banner && r.holder ? [banner, stageCard(j, r, true)] : [stageCard(j, r), banner];
-  var parts = appr ? [head].concat(top, [infoBlock(j, 'Nội dung cần duyệt'), '<div class="lbl">Các bước · sau khi bạn duyệt</div>' + stageList(j), todoBlock(j, r), linkCard(j), folBlock(j, r), cmtPreview(j), hist])
-    : [head].concat(top, [todoBlock(j, r), linkCard(j), infoBlock(j), folBlock(j, r), '<div class="lbl">Các bước</div>' + stageList(j), cmtPreview(j), hist]);
+  var parts = appr ? [head].concat(top, [infoBlock(j, 'Nội dung cần duyệt'), '<div class="lbl">Các bước · sau khi bạn duyệt</div>' + stageList(j), todoBlock(j, r), folBlock(j, r), cmtPreview(j), hist])
+    : [head].concat(top, [todoBlock(j, r), infoBlock(j), folBlock(j, r), '<div class="lbl">Các bước</div>' + stageList(j), cmtPreview(j), hist]);
   var more = '<button class="act" data-act="sheet" data-k="more" aria-label="Thêm thao tác">' + ic('more', 24) + '</button>';
   return '<div class="app">' + navBar(j.code, w.n, more) + '<div class="body">' + parts.join('') + '</div>' + jobBar(j, r) + '</div>';
 }
@@ -1147,7 +1146,7 @@ function stageCard(j, r, noGuide) {
   if (j.state === 'done') {
     var timed = j.sh.filter(function (h) { return h.out && h.due && h.out.getTime() !== h.in.getTime(); }), on = timed.filter(function (h) { return h.out <= h.due; }).length;
     return box + '<div class="row" style="align-items:flex-start;gap:10px"><span class="wic" style="background:#12A150;width:32px;height:32px;border-radius:16px">' + ic('check', 18, '#fff', 3) + '</span><span class="col"><span class="stage-h">Hoàn thành</span><span class="t13">' + when(j.doneAt) + ' · đúng hạn ' + on + '/' + timed.length + ' bước · tổng ' + dur(j.doneAt - j.at) + '</span>' +
-      (j.rate ? '<span class="t13" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + stars(j.rate) + 'người gửi đánh giá</span>' : '') + '</span></div></section>';
+      '</span></div></section>';
   }
   if (j.state === 'failed') {
     var fw = j.fwdTo && data.J[j.fwdTo];
@@ -1183,8 +1182,8 @@ function todoBlock(j, r) {
   var t = j.todos; if (!t.length) return '';
   var dn = t.filter(function (x) { return x.done; }).length, rl = reqLeft(j);
   return '<div class="lbl">Việc cần làm ở bước này <span class="c">' + dn + '/' + t.length + '</span>' + (rl && isOpen(j) ? '<span class="more" style="color:#B54708">Còn ' + rl + ' việc bắt buộc</span>' : '') + '</div><section class="card">' + t.map(function (x, i) {
-    var can = isOpen(j) && (x.u === me() || r.holder);
-    var by = (x.u ? av(x.u, 16) + esc(nm(x.u)) : 'Người nhận phiếu') + (x.prog ? ' · ' + esc(x.prog) : '') + (x.done && x.at ? ' · xong ' + when(x.at) : x.due ? ' · hạn ' + when(x.due) : '');
+    var can = isOpen(j) && r.holder;
+    var by = x.done ? (x.u ? av(x.u, 16) + esc(nm(x.u)) + ' · ' : '') + 'xong' + (x.at ? ' ' + when(x.at) : '') : 'Người giữ bước tick';
     return '<button class="ck' + (x.done ? ' on' : '') + (S.hl && x.rq && !x.done ? ' hl' : '') + '" data-act="tick" data-i="' + i + '"' + (can ? '' : ' disabled') + '><span class="box">' + (x.done ? ic('check', 14, '#fff', 3.2) : '') + '</span><span class="col"><span class="ct">' + esc(x.t) + (x.rq ? '<span class="req">Bắt buộc</span>' : '') + '</span><span class="by">' + by + '</span></span></button>';
   }).join('') + '</section>';
 }
@@ -1221,7 +1220,7 @@ function stageList(j) {
 function cmtPreview(j) {
   var v = comments(j);
   return '<div class="lbl">Trao đổi <span class="c">' + v.length + '</span></div><button class="card" data-act="thread" data-tab="c" style="width:100%;text-align:left;display:block">' +
-    v.slice(-2).map(function (c) { return '<span class="cm' + (c.int ? ' int' : '') + '" style="padding:10px 14px 0">' + av(c.u, 26) + '<span class="col"><span class="t12"><b class="b">' + esc(nm(c.u)) + '</b> · ' + when(c.at) + (c.int ? ' · <span class="intl">' + ic('lock', 11) + 'Nội bộ</span>' : '') + '</span><span class="t14 cl2">' + (c.men ? '<span class="mention">@' + esc(P(c.men).s) + '</span> ' : '') + esc(c.x) + '</span></span></span>'; }).join('') +
+    v.slice(-2).map(function (c) { return '<span class="cm' + (c.int ? ' int' : '') + '" style="padding:10px 14px 0">' + av(c.u, 26) + '<span class="col"><span class="t12"><b class="b">' + esc(nm(c.u)) + '</b> · ' + when(c.at) + (c.int ? ' · <span class="intl">' + ic('lock', 11) + 'Nội bộ</span>' : '') + '</span><span class="t14 cl2">' + esc(c.x) + '</span></span></span>'; }).join('') +
     '<span class="row pad" style="color:#8A939C;font-size:var(--f14)">' + ic('chat', 18) + 'Viết trao đổi, @ để nhắc tên…</span></button>';
 }
 var LOGI = { CREATED: ['plus', '#4A535C', '#EEF1F4'], CLAIMED: ['user', '#6941C6', '#F1EDFF'], ASSIGNED: ['user', '#6941C6', '#F1EDFF'], MOVED: ['arrow', '#0564BB', '#E3F0FD'], APPROVED: ['check', '#0C7640', '#E3FCEF'], BACK: ['undo', '#B54708', '#FFF1D6'], DONE: ['check', '#0C7640', '#E3FCEF'], FAILED: ['x', '#B42318', '#FEE4E2'], TODO: ['list', '#0564BB', '#E3F0FD'], DUE: ['cal', '#0564BB', '#E3F0FD'], FOLLOW: ['eye', '#4A535C', '#EEF1F4'], FORWARD: ['fwd', '#6941C6', '#F1EDFF'] };
@@ -1246,7 +1245,7 @@ function jobBar(j, r) {
 var SYSK = { CREATED: 1, CLAIMED: 1, ASSIGNED: 1, MOVED: 1, APPROVED: 1, BACK: 1, DONE: 1, FAILED: 1, FORWARD: 1 };
 function cmHtml(c) {
   var mine = c.u === me(), ph = c.ph && c.ph.length ? '<span class="phs" style="grid-template-columns:repeat(' + Math.min(2, c.ph.length) + ',minmax(0,1fr));width:' + (c.ph.length > 1 ? 150 : 76) + 'px;margin-top:8px">' + c.ph.map(function (k) { return '<span class="ph">' + photo(k) + '</span>'; }).join('') + '</span>' : '';
-  return '<div class="cm' + (mine ? ' me' : '') + (c.int ? ' int' : '') + '">' + av(c.u, 30) + '<span class="col" style="align-items:' + (mine ? 'flex-end' : 'flex-start') + '"><span class="t12">' + (mine ? '' : '<b class="b">' + esc(P(c.u).s) + '</b> · ') + when(c.at) + (c.int ? ' · <span class="intl">' + ic('lock', 11) + 'Nội bộ ' + esc(TEAM[c.team] ? TEAM[c.team].n : '') + '</span>' : '') + '</span><span class="bub">' + (c.men ? '<span class="mention">@' + esc(P(c.men).s) + '</span> ' : '') + esc(c.x) + ph + '</span></span></div>';
+  return '<div class="cm' + (mine ? ' me' : '') + (c.int ? ' int' : '') + '">' + av(c.u, 30) + '<span class="col" style="align-items:' + (mine ? 'flex-end' : 'flex-start') + '"><span class="t12">' + (mine ? '' : '<b class="b">' + esc(P(c.u).s) + '</b> · ') + when(c.at) + (c.int ? ' · <span class="intl">' + ic('lock', 11) + 'Nội bộ ' + esc(TEAM[c.team] ? TEAM[c.team].n : '') + '</span>' : '') + '</span><span class="bub">' + esc(c.x) + ph + '</span></span></div>';
 }
 function scrThread() {
   var j = data.J[S.p.id], tab = S.tab || 'c', v = comments(j), ci = canInternal(j), mode = ci && S.cmode === 'int' ? 'int' : 'all';
@@ -1261,7 +1260,7 @@ function scrThread() {
   var QR = ci ? (mode === 'int' ? ['Cần duyệt chi phí', 'Đề xuất thay mới', 'Báo trưởng nhóm'] : ['Đã nhận, đang kiểm tra', 'Kỹ thuật đến trong hôm nay', 'Gửi giúp ảnh lỗi']) : ['Cảm ơn', 'Đã gửi ảnh', 'Máy vẫn còn lỗi'];
   var comp = '<div class="composer' + (mode === 'int' ? ' int' : '') + '">' + (ci ? '<div class="cmode" role="group" aria-label="Kiểu tin"><button data-act="cmode" data-v="all" aria-pressed="' + (mode === 'all') + '">' + ic('users', 14) + 'Trả lời mọi người</button><button class="i" data-act="cmode" data-v="int" aria-pressed="' + (mode === 'int') + '">' + ic('lock', 14) + 'Ghi chú nội bộ</button></div>' : '') +
     '<div class="qr">' + QR.map(function (q) { return '<button data-act="qr" data-v="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
-    '<div class="crow"><button class="ibtn" data-act="toast" data-msg="Đính kèm ảnh, tệp" aria-label="Đính kèm">' + ic('clip', 20) + '</button><input class="inp" id="cm-in" placeholder="' + (mode === 'int' ? 'Ghi chú cho ' + esc(TEAM[myTeam()].n) : 'Viết trao đổi, @ để nhắc tên') + '" value="' + esc(S.draft || '') + '" data-act="draft" aria-label="Nội dung trao đổi"><button class="ibtn" style="background:' + (mode === 'int' ? '#8A4B00' : '#0766F7') + ';color:#fff" data-act="send" aria-label="Gửi">' + ic('send', 18, '#fff') + '</button></div></div>';
+    '<div class="crow"><button class="ibtn" data-act="toast" data-msg="Đính kèm ảnh, tệp" aria-label="Đính kèm">' + ic('clip', 20) + '</button><input class="inp" id="cm-in" placeholder="' + (mode === 'int' ? 'Ghi chú cho ' + esc(TEAM[myTeam()].n) : 'Viết trao đổi') + '" value="' + esc(S.draft || '') + '" data-act="draft" aria-label="Nội dung trao đổi"><button class="ibtn" style="background:' + (mode === 'int' ? '#8A4B00' : '#0766F7') + ';color:#fff" data-act="send" aria-label="Gửi">' + ic('send', 18, '#fff') + '</button></div></div>';
   return '<div class="app">' + nav + segH + '<div class="body" style="padding:8px 0 16px;gap:2px;background:#fff">' + info + items.map(function (x) { return x.h; }).join('') + '</div>' + comp + '</div>';
 }
 
@@ -1418,7 +1417,7 @@ function sheetHtml() {
     if (x.to == null) x.to = opts[0];
     var tgt = backTo(j, x.to), rs = (w.backWhy || {})[j.st] || ['Thiếu thông tin', 'Thông tin chưa đúng'];
     title = 'Trả lại';
-    h = '<h2>Trả lại</h2><p class="sub">Phiếu về bước bạn chọn; người ở bước đó nhận thông báo kèm lý do. Hạn của bước này dừng lại.</p><div class="ropts">' + opts.map(function (i) {
+    h = '<h2>Trả lại</h2><p class="sub">Phiếu về bước bạn chọn; người ở bước đó thấy lý do ở đầu phiếu. Khi phiếu quay lại bước này, hạn được tính lại từ đầu.</p><div class="ropts">' + opts.map(function (i) {
       var u = backTo(j, i); return '<button class="ropt" data-act="bto" data-v="' + i + '" aria-pressed="' + (x.to === i) + '"><span class="rd"></span><span class="col"><span class="t15 b">' + esc(w.st[i].n) + '</span><span class="t13">' + (u ? esc(P(u).n) + (u === j.by ? ' · người gửi' : '') : '') + '</span></span></button>';
     }).join('') + '</div><div class="fl">Lý do<span class="rq">*</span></div>' + whyChips(rs, x.why) +
       '<textarea class="inp" id="sx-why" data-act="whytxt" placeholder="Nói rõ cần bổ sung gì" aria-label="Lý do trả lại">' + esc(x.why || '') + '</textarea>' +
@@ -1427,7 +1426,7 @@ function sheetHtml() {
   } else if (s.k === 'fail') {
     var canFwd = w.fwd && x.why === w.fwd.why;
     title = 'Kết thúc: thất bại';
-    h = '<h2>' + title + '</h2><p class="sub">Phiếu dừng ở bước ' + esc(stg(j).n) + '. Người gửi và người theo dõi nhận thông báo kèm lý do.</p><div class="ropts">' + w.fail.map(function (r) { return '<button class="ropt" data-act="fwhy" data-v="' + esc(r) + '" aria-pressed="' + (x.why === r) + '"><span class="rd"></span><span class="t15 b">' + esc(r) + '</span></button>'; }).join('') + '</div>' +
+    h = '<h2>' + title + '</h2><p class="sub">Phiếu dừng ở bước ' + esc(stg(j).n) + '. Người gửi và người theo dõi thấy lý do trong phiếu.</p><div class="ropts">' + w.fail.map(function (r) { return '<button class="ropt" data-act="fwhy" data-v="' + esc(r) + '" aria-pressed="' + (x.why === r) + '"><span class="rd"></span><span class="t15 b">' + esc(r) + '</span></button>'; }).join('') + '</div>' +
       '<div class="fl">Ghi chú <span class="opt">(không bắt buộc)</span></div><textarea class="inp" data-act="fnote" placeholder="Thông tin thêm cho người gửi" aria-label="Ghi chú">' + esc(x.note || '') + '</textarea>' +
       (canFwd ? '<section class="boxed"><button class="srow" data-act="ffwd" role="switch" aria-checked="' + !!x.fwd + '"><span class="col"><span class="t15 b">Tạo phiếu ' + esc(WF[w.fwd.to].n) + '</span><span class="t13">Mang theo thiết bị, mã tài sản, chẩn đoán; gửi quản lý CN ' + esc(BR[j.br].n) + ' duyệt.</span></span><span class="sw" aria-checked="' + !!x.fwd + '"></span></button></section>' : '') +
       '<div class="sfoot"><button class="btn danger"' + (x.why ? '' : ' aria-disabled="true"') + ' data-act="dofail">Kết thúc phiếu</button></div>';
@@ -1444,10 +1443,6 @@ function sheetHtml() {
     var cs5 = stg(j), last = lastHolder(j, j.st - 1), tags = j.wf === 'sc' ? ['Nhanh', 'Đúng hẹn', 'Giải thích rõ', 'Gọn gàng'] : ['Đủ hàng', 'Giao đúng hẹn', 'Đóng gói tốt'];
     title = cs5.ok;
     h = '<h2>' + esc(cs5.ok) + '?</h2><p class="sub">Phiếu sẽ hoàn thành. ' + (last ? esc(P(last).s) + ' và người theo dõi nhận thông báo.' : '') + '</p>' +
-      '<div class="fl" style="justify-content:center;margin-top:4px">Đánh giá <span class="opt">(không bắt buộc)</span></div><div class="stars" role="group" aria-label="Đánh giá">' + [1, 2, 3, 4, 5].map(function (i) {
-        var on = (x.rate || 0) >= i; return '<button class="star" data-act="rate" data-v="' + i + '" aria-label="' + i + ' sao" aria-pressed="' + on + '"><svg width="34" height="34" viewBox="0 0 24 24" fill="' + (on ? '#F5A524' : 'none') + '" stroke="' + (on ? '#F5A524' : '#C3CAD2') + '" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">' + I.star + '</svg></button>';
-      }).join('') + '</div>' +
-      (x.rate ? '<div class="qchips" style="justify-content:center">' + tags.map(function (t) { return '<button class="qchip" data-act="rtag" data-v="' + t + '" aria-pressed="' + ((x.tags || []).indexOf(t) >= 0) + '">' + t + '</button>'; }).join('') + '</div>' : '') +
       '<textarea class="inp" data-act="rnote" placeholder="Nhắn thêm (không bắt buộc)" style="min-height:64px" aria-label="Nhắn thêm">' + esc(x.note || '') + '</textarea>' +
       '<div class="sfoot"><button class="btn grn" data-act="docheck">' + ic('check', 20, '#fff', 2.6) + 'Hoàn thành phiếu</button></div>';
   } else if (s.k === 'redo') {
@@ -1467,9 +1462,7 @@ function sheetHtml() {
     var r = rel(j), items = [['copy', '', 'link', 'Sao chép mã ' + j.code]];
     if (!r.creator) items.push(['follow', '', 'eye', r.fol ? 'Bỏ theo dõi' : 'Theo dõi phiếu']);
     if (isOpen(j) && (r.holder || r.owner || r.queue) && j.team && TEAM[j.team] && TEAM[j.team].m.length > 1) items.push(['sheet', 'assign', 'user', j.who ? 'Chuyển người xử lý' : 'Giao cho người trong nhóm']);
-    if (isOpen(j) && (r.holder || r.owner) && stg(j).adj) items.push(['due', '', 'cal', 'Đổi hạn bước: chờ linh kiện']);
     if (isOpen(j) && (r.holder || r.owner) && stg(j).k === 'work') items.push(['sheet', 'fail', 'x', 'Kết thúc: thất bại']);
-    if (r.owner && isOpen(j)) items.push(['toast', 'Chuyển phiếu sang quy trình khác làm trên web; lịch sử giữ nguyên', 'fwd', 'Chuyển sang quy trình khác']);
     title = 'Thao tác';
     h = items.map(function (it) {
       var red = it[2] === 'x';
@@ -1488,57 +1481,57 @@ function sheetHtml() {
 /* ---------- screen list ---------- */
 var SCREENS = [
   { c: 'A', t: 'Trang chủ Sapoche: nút Workflow', role: 'staff', scr: 'home', g: 'Nhân viên chi nhánh · Ngọc Ánh',
-    n: ['Nút <b>Workflow</b> ngay dưới Công việc, cùng kiểu nút của trang chủ hiện tại; người dùng sắp lại bằng Tuỳ chỉnh menu. Từ khóa tìm: workflow, quy trình, yêu cầu, sửa chữa, đề nghị, mua sắm, sự cố.', 'Số đỏ: phiếu đang đến lượt người dùng cộng việc được giao cho họ trong phiếu khác; 0 thì ẩn.', 'Mọi nhân viên đều có nút vì ai cũng gửi được phiếu. Thiết kế quy trình làm trên web ERP.', 'Bấm nút Workflow để vào module.'] },
+    n: ['Nút <b>Workflow</b> ngay dưới Công việc, cùng kiểu nút của trang chủ hiện tại; người dùng sắp lại bằng Tuỳ chỉnh menu. Từ khóa tìm: workflow, quy trình, yêu cầu, sửa chữa, đề nghị, mua sắm, sự cố.', 'Số đỏ: phiếu đang đến lượt người dùng cộng phiếu chờ họ duyệt; 0 thì ẩn.', 'Mọi nhân viên đều có nút vì ai cũng gửi được phiếu. Thiết kế quy trình làm trên web ERP.', 'Bấm nút Workflow để vào module.'] },
   { c: 'B', t: 'Cần tôi xử lý', role: 'staff', scr: 'my', seg: 'todo',
-    n: ['Màn mở đầu trả lời "tôi cần làm gì": phiếu đến lượt mình (quá hạn lên đầu, màu đỏ) và việc được giao trong phiếu khác. Nhóm xử lý thấy thêm hàng chờ của nhóm.', 'Thẻ phiếu: màu và biểu tượng quy trình, tiêu đề, bước hiện tại, hạn bước còn bao lâu, người giữ phiếu, mã, chi nhánh.', 'Ba thẻ lọc như Base: Cần xử lý, Tôi gửi, Theo dõi. Phiếu của người dưới quyền xem trên web.', 'Nút Tạo phiếu luôn ở góc dưới, trong tầm ngón cái.'] },
+    n: ['Màn mở đầu trả lời "tôi cần làm gì": phiếu đến lượt mình (quá hạn lên đầu, màu đỏ) và phiếu chờ mình duyệt. Nhóm xử lý thấy thêm hàng chờ của nhóm.', 'Thẻ phiếu: màu và biểu tượng quy trình, tiêu đề, bước hiện tại, hạn bước còn bao lâu, người giữ phiếu, mã, chi nhánh.', 'Ba thẻ lọc như Base: Cần xử lý, Tôi gửi, Theo dõi. Phiếu của người dưới quyền xem trên web.', 'Nút Tạo phiếu luôn ở góc dưới, trong tầm ngón cái.'] },
   { c: 'B2', t: 'Phiếu tôi gửi', role: 'staff', scr: 'my', seg: 'sent',
-    n: ['Người gửi cần biết phiếu đang ở đâu: mỗi thẻ có thanh tiến độ theo bước, bước hiện tại và ai đang giữ.', 'Đang chạy xếp theo hạn; đã xong (hoàn thành hoặc thất bại) xếp mới nhất trước, kèm số sao đã đánh giá.'] },
+    n: ['Người gửi cần biết phiếu đang ở đâu: mỗi thẻ có thanh tiến độ theo bước, bước hiện tại và ai đang giữ.', 'Đang chạy xếp theo hạn; đã xong (hoàn thành hoặc thất bại) xếp mới nhất trước.'] },
   { c: 'C', t: 'Tạo phiếu: chọn quy trình', role: 'staff', scr: 'pick', base: { scr: 'my' },
     n: ['Danh mục kiểu "bạn cần gì" của help desk: hay dùng lên đầu; mỗi quy trình ghi rõ ai xử lý và bao lâu có phản hồi.', 'Quy trình chỉ một phòng được tạo (Tiếp nhận nhân viên mới) vẫn hiện, có khóa và ghi rõ ai tạo, thay vì ẩn đi.', 'Danh sách, biểu mẫu và quyền tạo phiếu do phòng ban cấu hình trên web ERP. Đề nghị mua, sự cố, góp ý khách dùng biểu mẫu chung do web định nghĩa (điền sẵn để thử nhanh).'] },
   { c: 'C2', t: 'Tạo phiếu Sửa chữa thiết bị', role: 'staff', scr: 'new', p: { wf: 'sc' }, base: { scr: 'pick' }, demo: true,
-    n: ['Gần như không phải gõ: quét mã tài sản hoặc chọn thiết bị của chi nhánh, chọn vấn đề, chọn mức ảnh hưởng; ảnh và mô tả không bắt buộc.', 'Thiết bị quyết định nhóm xử lý (máy tính, máy in, mạng: Nhóm IT; tủ trữ mẫu, ly tâm, điều hòa: Nhóm Bảo trì), như giao người theo điều kiện của Base. Mức ảnh hưởng quyết định hạn phản hồi.', 'Chọn "Máy in barcode quầy 2" để thấy cảnh báo trùng: thiết bị đang có phiếu mở thì gợi ý mở phiếu đó.', 'Người gửi, chi nhánh và người theo dõi (quản lý chi nhánh) điền sẵn. Nút Gửi chỉ sáng khi đủ thông tin bắt buộc; dòng trên nút nói còn thiếu gì.'] },
+    n: ['Gần như không phải gõ: chọn thiết bị của chi nhánh, chọn vấn đề, chọn mức ảnh hưởng; ảnh và mô tả không bắt buộc. Quét mã tài sản để sau (GĐ2). Ảnh tải lên sau khi phiếu được tạo, gắn vào bước đầu.', 'Thiết bị quyết định nhóm xử lý (máy tính, máy in, mạng: Nhóm IT; tủ trữ mẫu, ly tâm, điều hòa: Nhóm Bảo trì), như giao người theo điều kiện của Base. Mức ảnh hưởng quyết định hạn phản hồi.', 'Chọn "Máy in barcode quầy 2" để thấy cảnh báo trùng: thiết bị đang có phiếu mở thì gợi ý mở phiếu đó (GĐ2, API GĐ1 chưa có).', 'Người gửi, chi nhánh và người theo dõi (quản lý chi nhánh) điền sẵn. Nút Gửi chỉ sáng khi đủ thông tin bắt buộc; dòng trên nút nói còn thiếu gì.'] },
   { c: 'C3', t: 'Vừa gửi: ai xử lý, hạn khi nào', role: 'staff', scr: 'job', p: { id: 'new1' }, base: { scr: 'my', seg: 'sent' }, setup: 'createFridge',
     n: ['Ngay sau khi gửi: phiếu ở bước Tiếp nhận, trong hàng chờ Nhóm Bảo trì, hạn phản hồi 30 phút vì tủ trữ mẫu ảnh hưởng mẫu.', 'Hạn tính theo giờ làm việc; prototype giả định 7:30–17:30, thứ Hai đến thứ Bảy (câu hỏi BO 3).', 'Phần Các bước cho người gửi thấy trước cả quy trình: bước nào ai làm.'] },
   { c: 'D', t: 'Phiếu đang chạy: tiến độ các bước', role: 'staff', scr: 'job', p: { id: 'ms18' }, base: { scr: 'my', seg: 'sent' },
-    n: ['Đề nghị mua gửi từ task Công việc "Kiểm tra PCCC tháng 12": thẻ liên kết mở lại task gốc.', 'Các bước: ai làm, mất bao lâu, đúng hạn hay trễ (Kho kiểm tra trễ 1 ngày). Bước sau ghi sẵn người.', 'Người gửi không có nút ở thanh dưới vì chưa đến lượt; họ trao đổi hoặc chờ thông báo.'] },
+    n: ['Các bước: ai làm, mất bao lâu, đúng hạn hay trễ (Kho kiểm tra trễ 1 ngày). Bước sau ghi sẵn người.', 'Người gửi không có nút ở thanh dưới vì chưa đến lượt; họ trao đổi hoặc chờ thông báo.'] },
   { c: 'D2', t: 'Đến lượt tôi: nghiệm thu', role: 'staff', scr: 'job', p: { id: 'sc41' }, base: { scr: 'my' },
     n: ['Bước cuối do người gửi xác nhận, như người gửi đóng ticket ở help desk. Hai nút ở thanh dưới: Chưa đạt, Đã sửa xong.', 'Ô "Việc của bạn" là hướng dẫn của bước, chủ quy trình viết trên web.', 'Thông tin xếp theo bước: lúc gửi, Tiếp nhận (chẩn đoán), Đang sửa (kết quả, chi phí, ảnh sau khi sửa).'] },
-  { c: 'D3', t: 'Xác nhận đã sửa xong, đánh giá', role: 'staff', scr: 'job', p: { id: 'sc41' }, base: { scr: 'my' }, sheet: 'check',
-    n: ['Đánh giá 1–5 sao và nhận xét chọn nhanh, không bắt buộc (câu hỏi BO 7). Phiếu thành Hoàn thành.', 'Chưa đạt: phiếu về bước Đang sửa cho Hữu Phước, bắt buộc ghi lý do.'] },
+  { c: 'D3', t: 'Xác nhận đã sửa xong', role: 'staff', scr: 'job', p: { id: 'sc41' }, base: { scr: 'my' }, sheet: 'check',
+    n: ['Nhắn thêm không bắt buộc. Phiếu thành Hoàn thành. Đánh giá sao để GĐ2.', 'Chưa đạt: phiếu về bước Đang sửa cho Hữu Phước, bắt buộc ghi lý do.'] },
   { c: 'D4', t: 'Bị trả lại: bổ sung rồi gửi lại', role: 'staff', scr: 'job', p: { id: 'sc44' }, base: { scr: 'my' },
     n: ['Như Base: trả lại là chuyển phiếu về một bước trước được phép, ở đây là bước Gửi yêu cầu của người gửi, hạn 1 ngày làm việc.', 'Lời nhắn của người trả lại ở ngay đầu; một nút Bổ sung và gửi lại. Phiếu về đúng người đã hỏi (Đức Mạnh), không vào lại hàng chờ.'] },
   { c: 'T', t: 'Trao đổi và lịch sử', role: 'staff', scr: 'thread', p: { id: 'sc41' }, base: { scr: 'job', p: { id: 'sc41' } },
-    n: ['Trao đổi xen các mốc chuyển bước để đọc đúng ngữ cảnh. @nhắc tên gửi thông báo và thêm người đó vào người theo dõi.', 'Câu trả lời nhanh có sẵn. Lịch sử chỉ đọc, ghi mọi thao tác.', 'Cần API trao đổi dùng chung với Công việc (đề xuất <code>/api/threads</code> như Recollect).'] },
-  { c: 'E', t: 'Thông báo', role: 'staff', scr: 'inbox',
+    n: ['Trao đổi xen các mốc chuyển bước để đọc đúng ngữ cảnh. Ảnh gửi kèm là tệp của phiếu, gắn vào bước. @nhắc tên để GĐ2 cùng thông báo.', 'Câu trả lời nhanh có sẵn. Lịch sử chỉ đọc, ghi mọi thao tác.', 'API: <code>/cases/{id}/comments</code> và <code>/timeline</code> của Workflow.'] },
+  { c: 'E', t: 'Thông báo', role: 'staff', scr: 'inbox', gd: 'GĐ2',
     n: ['Đến lượt bạn, bị trả lại, chuyển bước, @nhắc tên, việc được giao, quá hạn, phiếu mới vào hàng chờ.', 'Chạm vào mở đúng phiếu. Lọc Chưa đọc và Nhắc tôi.'] },
-  { c: 'E2', t: 'Thông báo đẩy', role: 'staff', scr: 'push',
+  { c: 'E2', t: 'Thông báo đẩy', role: 'staff', scr: 'push', gd: 'GĐ2',
     n: ['Push mang biểu tượng app Sapoche như iOS hiển thị; tiêu đề nói việc cần làm, dòng dưới nói ai và hạn.', 'Nhắc đề xuất: khi đến lượt, 8:00 sáng ngày hết hạn, khi quá hạn, khi bị trả lại; người gửi nhận khi phiếu chuyển bước và khi xong.', 'App Sapoche chưa có FCM; cần thêm một lần cho cả Công việc và Workflow.'] },
   { c: 'B3', t: 'Không còn phiếu cần xử lý', role: 'staff', scr: 'my', seg: 'todo', setup: 'clearAnh',
     n: ['Trạng thái rỗng có ích: nói điều gì sẽ hiện ở đây và đưa lối đi tiếp (xem phiếu đã gửi).', 'Dữ liệu: Ngọc Ánh đã nghiệm thu máy in, đã gửi bổ sung Wi-Fi và kèm đủ 5 ca cho Đăng Khoa.'] },
-  { c: 'C4', t: 'Quy trình chưa có phiếu', role: 'staff', scr: 'board', p: { wf: 'kh' }, base: { scr: 'wfs' },
+  { c: 'C4', t: 'Quy trình chưa có phiếu', role: 'staff', scr: 'board', p: { wf: 'kh' }, base: { scr: 'wfs' }, gd: 'GĐ2',
     n: ['Quy trình mới mở: nói ai xử lý, hẹn thời gian phản hồi, nút tạo phiếu đầu tiên, và các bước để người dùng biết phiếu sẽ đi đâu.'] },
   { c: 'M', t: 'Cần tôi xử lý: duyệt, đào tạo, giải trình', role: 'bm', scr: 'my', seg: 'todo', g: 'Quản lý chi nhánh · Quốc Huy',
-    n: ['Quản lý chi nhánh giữ bước của mình trong nhiều quy trình, gom một chỗ: duyệt đề nghị mua, bước đào tạo người mới, và việc giải trình QA giao trong phiếu sự cố.', 'Tab Theo dõi: quản lý tự động theo dõi phiếu nhân viên chi nhánh gửi.'] },
+    n: ['Quản lý chi nhánh giữ bước của mình trong nhiều quy trình, gom một chỗ: duyệt đề nghị mua, bước đào tạo người mới, bước giải trình trong phiếu sự cố.', 'Tab Theo dõi: phiếu quản lý đã bấm Theo dõi, hoặc được người gửi thêm vào khi tạo phiếu.'] },
   { c: 'M2', t: 'Duyệt đề nghị mua sắm', role: 'bm', scr: 'job', p: { id: 'ms21' }, base: { scr: 'my' },
     n: ['Người duyệt thấy nội dung cần duyệt lên đầu: hàng, số lượng, đơn giá, tổng tiền, lý do, ảnh.', 'Các bước ngay dưới nội dung, cho thấy sau khi duyệt phiếu đi đâu và ai làm: Kế toán duyệt chi vì dưới 20 triệu; từ 20 triệu là Giám đốc vận hành (giao người theo điều kiện, câu hỏi BO 4).', 'Duyệt một chạm vì bước này không có trường bắt buộc.'] },
   { c: 'M3', t: 'Không duyệt: trả lại hoặc từ chối', role: 'bm', scr: 'job', p: { id: 'ms21' }, base: { scr: 'my' }, sheet: 'reject',
     n: ['Hai lựa chọn rõ ràng: trả lại cho người gửi sửa (về bước Gửi đề nghị), hoặc từ chối (Thất bại có lý do, báo cáo đếm theo lý do).', 'Lý do bắt buộc; chọn nhanh rồi viết thêm.'] },
   { c: 'M4', t: 'Bước có việc cần làm: đào tạo người mới', role: 'bm', scr: 'job', p: { id: 'ns03' }, base: { scr: 'my' },
-    n: ['Quy trình liên phòng ban do Hội sở mở: Nhân sự, IT, chi nhánh, rồi Nhân sự xác nhận.', 'Việc cần làm trong bước giao được cho người khác người giữ phiếu (Ngọc Ánh kèm 5 ca). Còn việc bắt buộc thì chưa chuyển bước được: bấm Chuyển sang để thấy việc còn thiếu tô vàng.', 'Khác Công việc: đây là một hồ sơ đi qua nhiều phòng, không phải một việc giao xuống.'] },
+    n: ['Quy trình liên phòng ban do Hội sở mở: Nhân sự, IT, chi nhánh, rồi Nhân sự xác nhận.', 'Người giữ bước tick việc cần làm. Còn việc bắt buộc thì chưa chuyển bước được: bấm Chuyển sang để thấy việc còn thiếu tô vàng. Giao từng việc cho người khác để GĐ2.', 'Khác Công việc: đây là một hồ sơ đi qua nhiều phòng, không phải một việc giao xuống.'] },
   { c: 'K', t: 'Cần tôi xử lý: quá hạn, hàng chờ nhóm', role: 'it', scr: 'my', seg: 'todo', g: 'Kỹ thuật IT · Đức Mạnh',
     n: ['Nhóm xử lý: quá hạn lên đầu, rồi phiếu đến lượt mình, rồi hàng chờ của nhóm (chưa ai nhận) xếp theo hạn, như hàng chờ của Jira Service Management.', 'Nút Nhận ngay trên thẻ, nhận nhanh không cần mở phiếu.', 'Hàng chờ gom phiếu từ nhiều quy trình: sửa chữa, cấp tài khoản cho người mới.'] },
   { c: 'K2', t: 'Danh sách quy trình', role: 'it', scr: 'wfs',
     n: ['Quy trình mình phụ trách lên đầu, kèm số phiếu đang mở và quá hạn; dấu + tạo phiếu nhanh.', 'Bấm một quy trình để xem phiếu theo từng bước.'] },
-  { c: 'K3', t: 'Sửa chữa thiết bị theo bước', role: 'it', scr: 'board', p: { wf: 'sc' }, base: { scr: 'wfs' },
+  { c: 'K3', t: 'Sửa chữa thiết bị theo bước', role: 'it', scr: 'board', p: { wf: 'sc' }, base: { scr: 'wfs' }, gd: 'GĐ2',
     n: ['Bảng theo bước của Base trên mobile: mỗi bước là một thẻ có số phiếu và số quá hạn, vuốt ngang; bên dưới là phiếu của bước đang chọn, gấp nhất trước.', 'Lọc Của tôi, Chưa có người nhận, Quá hạn. Chủ quy trình thấy số đang mở, quá hạn, tỉ lệ đúng hạn và lối vào Báo cáo nhanh.', 'Nhóm IT và Nhóm Bảo trì dùng chung một quy trình, phiếu chia theo loại thiết bị.'] },
   { c: 'K4', t: 'Phiếu trong hàng chờ: nhận xử lý', role: 'it', scr: 'job', p: { id: 'sc45' }, base: { scr: 'my' },
-    n: ['Phiếu chưa ai nhận: một nút Nhận xử lý. Nhận xong chi nhánh thấy tên người xử lý; hai người cùng bấm thì người sau được báo đã có người nhận.', 'Trưởng nhóm giao cho người khác qua menu ⋯.'] },
+    n: ['Phiếu chưa ai nhận: một nút Nhận xử lý. Nhận xong chi nhánh thấy tên người xử lý; hai người cùng bấm thì người sau được báo đã có người nhận.', 'Trưởng nhóm giao cho người khác qua menu ⋯. App chỉ hiện nút có trong <code>actions</code> của API.'] },
   { c: 'K5', t: 'Chuyển bước: thông tin bắt buộc', role: 'it', scr: 'job', p: { id: 'sc45' }, base: { scr: 'my' }, setup: 'claim45', sheet: 'next',
     n: ['Như Base: rời một bước phải điền thông tin bắt buộc của bước đó; ở đây là chọn nhanh, ít gõ. Nút sáng khi đủ.', 'Bảng cho thấy trước bước sau: ai xử lý, hạn khi nào, việc cần làm tự thêm vào.', 'Nút ở thanh dưới ghi tên bước đích ("Chuyển sang Đang sửa"), không chỉ "Tiếp".'] },
   { c: 'K6', t: 'Trả lại người gửi', role: 'it', scr: 'job', p: { id: 'sc47' }, base: { scr: 'my' }, setup: 'claim47', sheet: 'back',
     n: ['Chỉ trả lại về các bước quy trình cho phép (đặt trên web). Lý do bắt buộc, có câu chọn nhanh.', 'Phiếu về người gửi với hạn 1 ngày làm việc; hạn của nhóm IT dừng vì phiếu không còn ở bước của nhóm, như trạng thái chờ khách ở help desk.'] },
-  { c: 'K7', t: 'Thất bại: phải thay mới, tạo đề nghị mua', role: 'it', scr: 'job', p: { id: 'sc38' }, base: { scr: 'my' }, setup: 'failPre', sheet: 'fail',
-    n: ['Kết thúc thất bại phải chọn một lý do trong danh sách của quy trình; báo cáo đếm theo lý do.', '"Phải thay thiết bị mới" bật sẵn tạo phiếu Đề nghị vật tư – mua sắm, mang theo thiết bị, mã tài sản, chẩn đoán: chuyển phiếu sang quy trình khác như Base, hai phiếu liên kết nhau.'] },
+  { c: 'K7', t: 'Thất bại: phải thay thiết bị mới', role: 'it', scr: 'job', p: { id: 'sc38' }, base: { scr: 'my' }, setup: 'failPre', sheet: 'fail',
+    n: ['Kết thúc thất bại phải chọn một lý do trong danh sách của quy trình; báo cáo đếm theo lý do.', 'Lý do và ghi chú hiện ở đầu phiếu và trong lịch sử. Phiếu có trạng thái Thất bại (API: cancelled kèm lý do). Chuyển sang phiếu Đề nghị mua tự động để GĐ2.'] },
   { c: 'K8', t: 'Ghi chú nội bộ của nhóm', role: 'it', scr: 'thread', p: { id: 'sc39' }, base: { scr: 'job', p: { id: 'sc39' } }, setup: 'intMode',
     n: ['Ý của Jira Service Management: nhóm xử lý ghi chú nội bộ (nền vàng, có khóa) mà người gửi và chi nhánh không thấy, tách khỏi trả lời mọi người.', 'Câu trả lời nhanh đổi theo chế độ đang chọn.'] },
   { c: 'P', t: 'Báo cáo nhanh của quy trình', role: 'it', scr: 'report', p: { wf: 'sc' }, base: { scr: 'board', p: { wf: 'sc' } }, gd: 'GĐ2',
