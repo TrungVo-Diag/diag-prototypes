@@ -1431,14 +1431,12 @@ function sheetHtml() {
       (canFwd ? '<section class="boxed"><button class="srow" data-act="ffwd" role="switch" aria-checked="' + !!x.fwd + '"><span class="col"><span class="t15 b">Tạo phiếu ' + esc(WF[w.fwd.to].n) + '</span><span class="t13">Mang theo thiết bị, mã tài sản, chẩn đoán; gửi quản lý CN ' + esc(BR[j.br].n) + ' duyệt.</span></span><span class="sw" aria-checked="' + !!x.fwd + '"></span></button></section>' : '') +
       '<div class="sfoot"><button class="btn danger"' + (x.why ? '' : ' aria-disabled="true"') + ' data-act="dofail">Kết thúc phiếu</button></div>';
   } else if (s.k === 'reject') {
-    if (!x.mode) x.mode = 'back';
-    var rs4 = x.mode === 'back' ? ((w.backWhy || {})[j.st] || ['Thiếu thông tin']) : w.fail;
+    var rto = (stg(j).back || [0])[0], ru = backTo(j, rto) || j.by, rs4 = (w.backWhy || {})[j.st] || ['Thiếu thông tin', 'Vượt ngân sách', 'Chưa cần thiết'];
     title = stg(j).no;
-    h = '<h2>' + esc(title) + '</h2><p class="sub">' + esc(j.code) + ' · ' + esc(j.t) + '</p><div class="ropts">' +
-      '<button class="ropt" data-act="rmode" data-v="back" aria-pressed="' + (x.mode === 'back') + '"><span class="rd"></span><span class="col"><span class="t15 b">Trả lại để sửa</span><span class="t13">Về bước ' + esc(stg(j, 0).n) + ' cho ' + esc(P(j.by).s) + '; sửa xong gửi lại bạn duyệt</span></span></button>' +
-      '<button class="ropt" data-act="rmode" data-v="fail" aria-pressed="' + (x.mode === 'fail') + '"><span class="rd"></span><span class="col"><span class="t15 b">Từ chối</span><span class="t13">Phiếu kết thúc, ghi là Thất bại kèm lý do</span></span></button></div>' +
-      '<div class="fl">Lý do<span class="rq">*</span></div>' + whyChips(rs4, x.why) + '<textarea class="inp" id="sx-why" data-act="whytxt" placeholder="' + (x.mode === 'back' ? 'Cần sửa gì' : 'Vì sao không duyệt') + '" aria-label="Lý do">' + esc(x.why || '') + '</textarea>' +
-      '<div class="sfoot"><button class="btn' + (x.mode === 'back' ? '' : ' danger') + '"' + ((x.why || '').trim() ? '' : ' aria-disabled="true"') + ' data-act="doreject">' + (x.mode === 'back' ? ic('undo', 18, '#fff') + 'Trả lại cho ' + esc(P(j.by).s) : 'Từ chối đề nghị') + '</button></div>';
+    h = '<h2>' + esc(title) + '</h2><p class="sub">' + esc(j.code) + ' · ' + esc(j.t) + '</p>' +
+      '<div class="note amber">' + ic('undo', 18) + '<span>Phiếu về bước <b>' + esc(stg(j, rto).n) + '</b> cho ' + esc(P(ru).s) + ', kèm lý do của bạn. ' + esc(P(ru).s) + ' sửa rồi gửi lại, hoặc kết thúc phiếu nếu không làm tiếp.</span></div>' +
+      '<div class="fl">Lý do<span class="rq">*</span></div>' + whyChips(rs4, x.why) + '<textarea class="inp" id="sx-why" data-act="whytxt" placeholder="Vì sao chưa duyệt, cần sửa gì" aria-label="Lý do">' + esc(x.why || '') + '</textarea>' +
+      '<div class="sfoot"><button class="btn"' + ((x.why || '').trim() ? '' : ' aria-disabled="true"') + ' data-act="doreject">' + ic('undo', 18, '#fff') + 'Trả lại cho ' + esc(P(ru).s) + '</button></div>';
   } else if (s.k === 'check') {
     var cs5 = stg(j), last = lastHolder(j, j.st - 1), tags = j.wf === 'sc' ? ['Nhanh', 'Đúng hẹn', 'Giải thích rõ', 'Gọn gàng'] : ['Đủ hàng', 'Giao đúng hẹn', 'Đóng gói tốt'];
     title = cs5.ok;
@@ -1514,8 +1512,8 @@ var SCREENS = [
     n: ['Quản lý chi nhánh giữ bước của mình trong nhiều quy trình, gom một chỗ: duyệt đề nghị mua, bước đào tạo người mới, bước giải trình trong phiếu sự cố.', 'Tab Theo dõi: phiếu quản lý đã bấm Theo dõi, hoặc được người gửi thêm vào khi tạo phiếu.'] },
   { c: 'M2', t: 'Duyệt đề nghị mua sắm', role: 'bm', scr: 'job', p: { id: 'ms21' }, base: { scr: 'my' },
     n: ['Người duyệt thấy nội dung cần duyệt lên đầu: hàng, số lượng, đơn giá, tổng tiền, lý do, ảnh.', 'Các bước ngay dưới nội dung, cho thấy sau khi duyệt phiếu đi đâu và ai làm: Kế toán duyệt chi vì dưới 20 triệu; từ 20 triệu là Giám đốc vận hành (giao người theo điều kiện, câu hỏi BO 4).', 'Duyệt một chạm vì bước này không có trường bắt buộc.'] },
-  { c: 'M3', t: 'Không duyệt: trả lại hoặc từ chối', role: 'bm', scr: 'job', p: { id: 'ms21' }, base: { scr: 'my' }, sheet: 'reject',
-    n: ['Hai lựa chọn rõ ràng: trả lại cho người gửi sửa (về bước Gửi đề nghị), hoặc từ chối (Thất bại có lý do, báo cáo đếm theo lý do).', 'Lý do bắt buộc; chọn nhanh rồi viết thêm.'] },
+  { c: 'M3', t: 'Không duyệt: trả lại người gửi', role: 'bm', scr: 'job', p: { id: 'ms21' }, base: { scr: 'my' }, sheet: 'reject',
+    n: ['Một lựa chọn: không duyệt thì phiếu đi theo đường "không duyệt" của quy trình, thường là về người gửi, kèm lý do bắt buộc (chọn nhanh rồi viết thêm).', 'Người gửi sửa rồi gửi lại, hoặc kết thúc phiếu (Thất bại) nếu không làm tiếp. Quy trình phải có đường "không duyệt" cho mỗi bước duyệt thì mới xuất bản được.'] },
   { c: 'M4', t: 'Bước có việc cần làm: đào tạo người mới', role: 'bm', scr: 'job', p: { id: 'ns03' }, base: { scr: 'my' },
     n: ['Quy trình liên phòng ban do Hội sở mở: Nhân sự, IT, chi nhánh, rồi Nhân sự xác nhận.', 'Người giữ bước tick việc cần làm. Còn việc bắt buộc thì chưa chuyển bước được: bấm Chuyển sang để thấy việc còn thiếu tô vàng. Giao từng việc cho người khác để GĐ2.', 'Khác Công việc: đây là một hồ sơ đi qua nhiều phòng, không phải một việc giao xuống.'] },
   { c: 'K', t: 'Cần tôi xử lý: quá hạn, hàng chờ nhóm', role: 'it', scr: 'my', seg: 'todo', g: 'Kỹ thuật IT · Đức Mạnh',
@@ -1772,8 +1770,8 @@ function onClick(ev) {
     case 'rmode': x.mode = v; x.why = ''; render(); break;
     case 'doreject':
       var why = x.why.trim();
-      if (x.mode === 'back') { goBack(j, 0, why, 'trả lại để sửa, về bước '); S.sheet = null; render(); toast('Đã trả lại cho ' + P(j.by).s); }
-      else { var fr = WF[j.wf].fail.filter(function (f) { return why.indexOf(f) === 0; })[0]; failJob(j, fr || 'Không duyệt', fr ? why.slice(fr.length).replace(/^[.\s]+/, '') : why); S.sheet = null; render(); toast('Đã từ chối. ' + P(j.by).s + ' nhận thông báo kèm lý do'); }
+      var rto2 = (stg(j).back || [0])[0], ru2 = backTo(j, rto2) || j.by;
+      goBack(j, rto2, why, 'không duyệt, trả về bước '); S.sheet = null; render(); toast('Đã trả lại cho ' + P(ru2).s);
       break;
     case 'rate': x.rate = Number(v); render(); break;
     case 'rtag': x.tags = x.tags || []; var ti = x.tags.indexOf(v); if (ti >= 0) x.tags.splice(ti, 1); else x.tags.push(v); render(); break;
