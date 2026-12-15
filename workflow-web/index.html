@@ -392,7 +392,7 @@ select.inp{height:38px;padding:0 8px}
         <h2>Hai tầng quyền</h2>
         <table class="dbt">
           <tr><th>Tầng</th><th>Quyền</th><th>Web dùng để</th></tr>
-          <tr><td><b>ERP</b> (module <code>erp_workflow</code>, trả trong <code>GET /me</code>)</td><td><code>view</code>, <code>create_workflow</code>, <code>manage_teams</code></td><td>Mở module; hiện nút Tạo quy trình; hiện mục Nhóm.</td></tr>
+          <tr><td><b>ERP</b> (module <code>erp_workflow</code>, trả trong <code>GET /me</code>)</td><td><code>read</code>, <code>create_workflow</code>, <code>manage_teams</code></td><td>Mở module; hiện nút Tạo quy trình; hiện mục Nhóm.</td></tr>
           <tr><td><b>Từng quy trình</b> (<code>Workflow.capabilities</code>, đặt ở Quyền)</td><td><code>view</code>, <code>create_case</code>, <code>operate</code>, <code>design</code></td><td>Thấy phiếu; tạo phiếu; giao lại, kết thúc phiếu bất kỳ; sửa quy trình và quyền.</td></tr>
           <tr><td><b>Từng bước</b> (<code>Visit.actions</code>)</td><td>claim, assign, save_answers, set_checklist, complete, send_back, approve, reject</td><td>Nút trên phiếu. Xử lý bước không cần quyền quy trình: là người giữ bước hoặc ở trong nhóm là đủ.</td></tr>
         </table>
@@ -535,7 +535,7 @@ var M = {
   211: { n: 'Lê Minh Khang', s: 'Minh Khang', c: '#0369A1', t: 'Kỹ thuật viên IT', u: 1 }
 };
 var BM = { 11: 103, 12: 104, 13: 105, 14: 106, 15: 107, 16: 108, 17: 109, 18: 110 };
-var ERP = { 201: ['view', 'create_workflow'], 103: ['view'], 209: ['view', 'create_workflow', 'manage_teams'] };
+var ERP = { 201: ['read', 'create_workflow'], 103: ['read'], 209: ['read', 'create_workflow', 'manage_teams'] };
 var ROLE = { manh: 201, huy: 103, son: 209 };
 function seedTeams() {
   return {
