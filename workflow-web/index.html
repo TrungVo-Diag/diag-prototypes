@@ -392,7 +392,7 @@ select.inp{height:38px;padding:0 8px}
         <h2>Hai tầng quyền</h2>
         <table class="dbt">
           <tr><th>Tầng</th><th>Quyền</th><th>Web dùng để</th></tr>
-          <tr><td><b>ERP</b> (module <code>erp_workflow</code>, trả trong <code>GET /me</code>)</td><td><code>read</code>, <code>create_workflow</code>, <code>manage_teams</code></td><td>Mở module; hiện nút Tạo quy trình; hiện mục Nhóm.</td></tr>
+          <tr><td><b>ERP</b> (module <code>erp_workflow</code>, đọc từ <code>GET /api/v1/me</code> của user-mgt)</td><td><code>read</code>, <code>create_workflow</code>, <code>manage_teams</code></td><td>Mở module; hiện nút Tạo quy trình; hiện mục Nhóm.</td></tr>
           <tr><td><b>Từng quy trình</b> (<code>Workflow.capabilities</code>, đặt ở Quyền)</td><td><code>view</code>, <code>create_case</code>, <code>operate</code>, <code>design</code></td><td>Thấy phiếu; tạo phiếu; giao lại, kết thúc phiếu bất kỳ; sửa quy trình và quyền.</td></tr>
           <tr><td><b>Từng bước</b> (<code>Visit.actions</code>)</td><td>claim, assign, save_answers, set_checklist, complete, send_back, approve, reject</td><td>Nút trên phiếu. Xử lý bước không cần quyền quy trình: là người giữ bước hoặc ở trong nhóm là đủ.</td></tr>
         </table>
@@ -954,7 +954,7 @@ function openDraft(wid) {
 var WS = [
   { c: 'W1', t: 'Cần xử lý', role: 'manh', go: function () { S.scr = 'list'; S.view = 'assigned'; },
     n: ['Màn mở đầu của web, cùng ý với tab Cần xử lý của app: ba phần <b>Việc của tôi</b> (quá hạn lên đầu), <b>Chờ tôi duyệt</b>, <b>Hàng chờ nhóm</b>. Phần trống thì ẩn.', 'Hàng chờ nhóm có nút <b>Nhận</b> ngay trên dòng (<code>actions</code> có <code>claim</code>); bấm là phiếu chuyển sang Việc của tôi, không phải mở phiếu.', 'Cột Hạn bước dùng <code>due_at</code>, <code>overdue</code> của bước đang mở (<code>open_steps</code>); đỏ khi quá hạn, cam khi còn dưới 2 giờ.', 'Số trên menu là <code>GET /cases/counts</code>; đỏ khi có việc quá hạn.'],
-    api: ['GET /me', 'GET /cases/counts', 'GET /cases?view=assigned · approvals · team_queue', 'POST /cases/{id}/visits/{visit_id}/claim'] },
+    api: ['user-mgt GET /api/v1/me (quyền)', 'GET /teams?mine=true', 'GET /cases/counts', 'GET /cases?view=assigned · approvals · team_queue', 'POST /cases/{id}/visits/{visit_id}/claim'] },
   { c: 'W2', t: 'Tất cả phiếu, bộ lọc', role: 'manh', go: function () { S.scr = 'list'; S.view = 'all'; S.f.wf = 1; S.f.status = ''; },
     n: ['Chỉ web có <b>Tất cả phiếu</b>: mọi phiếu người dùng được xem (quyền <code>view</code> của quy trình, hoặc có liên quan).', 'Bộ lọc khớp tham số API: quy trình, trạng thái (Đang chạy, Hoàn thành, Thất bại = <code>cancelled</code>), ưu tiên, chỉ quá hạn, tìm theo tiêu đề và mã.', 'Mã phiếu là mã quy trình và giờ tạo (<code>SC-261210075200</code>), giống app. Bộ lọc lưu sẵn và xuất Excel để GĐ2.'],
     api: ['GET /cases?view=all&workflow_id=&status=&priority=&overdue=&q=', 'GET /workflows'] },
