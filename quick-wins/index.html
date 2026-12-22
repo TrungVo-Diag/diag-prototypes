@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Two quick wins for DIAG</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --card: #f7f8fa;
+  --ink: #16181d;
+  --ink-2: #5b616b;
+  --line: #e6e8ec;
+  --accent: #1f6fd6;
+  --accent-wash: #eaf2fd;
+  --red: #b3261e;
+  --red-wash: #fdeceb;
+  --green: #137a3a;
+  --green-wash: #e7f5ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121316;
+    --card: #1b1d21;
+    --ink: #eceef1;
+    --ink-2: #a3a9b2;
+    --line: #2c2f35;
+    --accent: #5aa0f2;
+    --accent-wash: #16283d;
+    --red: #f08a83;
+    --red-wash: #3a1c1b;
+    --green: #5fcf8b;
+    --green-wash: #14301f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--accent); }
+
+header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+.tag { display: inline-block; font-size: 12.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; color: var(--accent); background: var(--accent-wash); }
+.tag.t1 { color: var(--red); background: var(--red-wash); }
+h1 { font-size: 40px; line-height: 1.15; letter-spacing: -.015em; margin: 16px 0 10px; }
+.sub { font-size: 19px; color: var(--ink-2); margin: 0; max-width: 720px; }
+
+section { padding: 40px 0 8px; }
+.idea-head { padding-top: 56px; margin-top: 24px; border-top: 1px solid var(--line); }
+h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+h3 { font-size: 22px; line-height: 1.3; margin: 0 0 12px; letter-spacing: -.01em; }
+.idea-head h3 { font-size: 32px; line-height: 1.2; margin: 14px 0 8px; letter-spacing: -.015em; }
+h4 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 32px 0 10px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 18px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+.moves { display: inline-flex; gap: 8px; align-items: baseline; font-size: 15px; margin: 0 0 16px; color: var(--ink-2); }
+.moves b { color: var(--ink); font-weight: 650; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 22px 0 8px; }
+.stat { background: var(--card); border-radius: 12px; padding: 16px; }
+.stat .n { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.stat .t { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.45; }
+
+.packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 12px; }
+.pack { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.pack.pick { border-color: var(--red); box-shadow: inset 0 3px 0 var(--red); }
+.pack .name { font-size: 18px; font-weight: 700; }
+.pack .for { font-size: 13px; color: var(--ink-2); margin: 2px 0 8px; }
+.pack .what { font-size: 14px; margin-bottom: 12px; min-height: 44px; }
+.pack .price { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+.pack .price b { font-variant-numeric: tabular-nums; font-weight: 650; }
+.incl { list-style: none; padding: 0; margin: 12px 0 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+.incl li { position: relative; padding-left: 22px; font-size: 15px; }
+.incl li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 9px; height: 5px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+.i1 .incl li::before { border-color: var(--red); }
+
+.flow { list-style: none; padding: 0; margin: 14px 0 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+.flow li { background: var(--card); border-radius: 12px; padding: 14px 14px 12px; font-size: 14px; line-height: 1.45; }
+.flow li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; background: var(--red); }
+.flow li b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 8px; }
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.card .h { font-size: 16.5px; font-weight: 700; margin-bottom: 4px; }
+.card p { font-size: 14.5px; color: var(--ink-2); margin: 0; }
+
+.when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 8px; }
+.when > div { border-radius: 12px; padding: 16px 18px; }
+.when .yes { background: var(--green-wash); }
+.when .no { background: var(--card); }
+.when .h { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.when .yes .h { color: var(--green); }
+.when ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+.when li { margin-bottom: 4px; }
+
+/* ---------- demo ---------- */
+.demo { margin: 16px 0 8px; border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: var(--card); }
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.picker button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--page); color: var(--ink); cursor: pointer; }
+.picker button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.picker button .yn { font-weight: 500; opacity: .75; margin-left: 4px; }
+.demo-row { display: flex; gap: 28px; align-items: flex-start; }
+.phone-col { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.hint { font-size: 13.5px; color: var(--ink-2); text-align: center; max-width: 330px; min-height: 40px; }
+.panel-col { flex: 1; min-width: 0; }
+.checks-title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 4px 0 10px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; background: var(--page); border-radius: 10px; padding: 10px 12px; }
+.checks .ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--line); color: var(--ink-2); }
+.checks li.ok .ic { background: var(--green); color: #fff; }
+.checks li.bad .ic { background: var(--red); color: #fff; }
+.checks .l { font-size: 14.5px; font-weight: 650; line-height: 1.35; }
+.checks .d { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.verdict { margin-top: 12px; border-radius: 12px; padding: 14px 16px; background: var(--page); border: 1px dashed var(--line); }
+.verdict.ask { background: var(--green-wash); border: 0; }
+.verdict.no { background: var(--red-wash); border: 0; }
+.verdict .v { font-size: 16px; font-weight: 700; }
+.verdict.ask .v { color: var(--green); }
+.verdict.no .v { color: var(--red); }
+.verdict .w { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
+.outcome { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); min-height: 20px; }
+.outcome b { color: var(--ink); }
+.restart { margin-top: 14px; font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--page); color: var(--ink); cursor: pointer; }
+
+/* phone */
+.device-wrap { position: relative; }
+.device { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 414px; height: 868px; padding: 12px; border-radius: 68px; background: #10161D; box-shadow: 0 24px 48px rgba(15,28,42,.25), inset 0 0 0 2px #2B3743; }
+.screen { position: relative; width: 390px; height: 844px; border-radius: 56px; overflow: hidden; background: #F3F8FC; isolation: isolate; color-scheme: light; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; border-radius: 18px; background: #000; z-index: 51; pointer-events: none; }
+.sb { position: absolute; left: 0; right: 0; top: 0; height: 50px; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 4px 30px 0 46px; pointer-events: none; color: #0F1C2A; font-family: -apple-system, system-ui, sans-serif; }
+.sb .t { font-size: 16px; font-weight: 600; }
+.sb .ic { display: flex; gap: 6px; align-items: center; }
+
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; background: #F3F8FC; color: #0F1C2A; font: 15px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+:where(.app) button { border: 0; background: none; padding: 0; margin: 0; text-align: inherit; cursor: pointer; font: inherit; color: inherit; }
+.hdr { flex-shrink: 0; position: relative; z-index: 2; background: #fff; box-shadow: 0 5px 10px rgba(15,28,42,.08); padding: 54px 14px 14px; display: flex; align-items: center; gap: 12px; }
+.hdr .bk { width: 38px; height: 38px; border-radius: 12px; background: #E6F0FE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hdr .bk.pulse { animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(7,102,247,.45); } 70% { box-shadow: 0 0 0 12px rgba(7,102,247,0); } 100% { box-shadow: 0 0 0 0 rgba(7,102,247,0); } }
+.hdr h1 { margin: 0; flex: 1; min-width: 0; font-size: 17px; font-weight: 800; letter-spacing: 0; line-height: 1.3; }
+.hdr.root h1 { font-size: 22px; }
+.bodyv { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.bodyv::-webkit-scrollbar { display: none; }
+.rcard { display: block; width: 100%; background: #fff; border: 1px solid #E7E8EA; border-radius: 16px; padding: 14px 14px 12px; }
+.rcard.tap { box-shadow: 0 6px 14px rgba(2,26,77,.08); }
+.rcard .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rcard .code { font-size: 13px; color: #5E666E; font-weight: 600; }
+.pill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.ready { background: #E7F7EE; color: #0E7A3E; }
+.pill.blue { background: #E6F0FE; color: #0B4DB8; }
+.rcard .pk { font-size: 16px; font-weight: 700; margin: 6px 0 2px; }
+.rcard .dt { font-size: 13px; color: #5E666E; }
+.rcard .go { display: flex; justify-content: flex-end; margin-top: 8px; font-size: 13.5px; font-weight: 700; color: #0766F7; }
+.secl { font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #5E666E; margin: 4px 2px -4px; }
+
+.sum { border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+.sum.good { background: #E7F7EE; color: #0E5E33; }
+.sum.warn { background: #FFF1D6; color: #7A4A00; }
+.sum .big { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; color: #fff; font-weight: 800; font-size: 18px; }
+.sum.good .big { background: #12A150; }
+.sum.warn .big { background: #E08600; }
+.sum .tt { font-size: 15.5px; font-weight: 800; }
+.sum .ss { font-size: 13px; opacity: .85; margin-top: 2px; }
+.vals { background: #fff; border: 1px solid #E7E8EA; border-radius: 16px; padding: 4px 14px; }
+.vrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid #EEF1F4; }
+.vrow:first-child { border-top: 0; }
+.vrow .n { font-size: 14.5px; font-weight: 600; }
+.vrow .v { font-size: 15px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.vrow .r { font-size: 12.5px; color: #5E666E; }
+.vrow .f { font-size: 12px; font-weight: 700; text-align: right; color: #0E7A3E; }
+.vrow.hi .v, .vrow.hi .f { color: #C2410C; }
+.meta { font-size: 13px; color: #5E666E; }
+
+.qcard { background: #fff; border: 1px solid #E7E8EA; border-radius: 16px; padding: 14px; }
+.qcard .q { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.qcard .when2 { font-size: 12.5px; color: #5E666E; margin-top: 6px; }
+.acard { background: #fff; border: 1px solid #CFE0FB; border-radius: 16px; padding: 14px; }
+.acard .who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.acard .av { width: 36px; height: 36px; border-radius: 50%; background: #0766F7; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.acard .nm { font-size: 14.5px; font-weight: 800; }
+.acard .tm { font-size: 12.5px; color: #5E666E; }
+.acard .a { font-size: 14.5px; line-height: 1.5; }
+
+.tabbar { flex-shrink: 0; height: 84px; background: #fff; border-top: 1px solid #E7E8EA; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 8px 0; }
+.tabbar div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #8A939C; }
+.tabbar div.on { color: #0766F7; }
+
+.ov { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.22); animation: fadein .2s ease-out; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.alert { width: 286px; border-radius: 26px; background: rgba(246,246,248,.97); box-shadow: 0 20px 50px rgba(0,0,0,.25); text-align: center; overflow: hidden; color: #000; font-family: -apple-system, system-ui, sans-serif; animation: pop .22s ease-out; }
+@keyframes pop { from { transform: scale(1.12); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.alert .bd { padding: 20px 18px 14px; }
+.alert img { width: 60px; height: 60px; border-radius: 14px; display: block; margin: 0 auto 10px; }
+.alert .at { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.alert .am { font-size: 13px; line-height: 1.35; margin-top: 3px; }
+.stars { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.stars button { width: 36px; height: 36px; display: grid; place-items: center; }
+.alert .btns { display: flex; border-top: 1px solid rgba(60,60,67,.29); }
+.alert .btns button { flex: 1; height: 46px; font-size: 17px; color: #007AFF; }
+.alert .btns button + button { border-left: 1px solid rgba(60,60,67,.29); }
+.alert .btns button.strong { font-weight: 600; }
+.toast { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); background: rgba(15,28,42,.94); color: #fff; font-size: 14px; font-weight: 500; padding: 10px 16px; border-radius: 14px; width: max-content; max-width: 320px; text-align: center; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+
+footer { padding: 36px 0 48px; margin-top: 48px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+footer p { margin: 0 0 8px; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 32px; }
+  .idea-head h3 { font-size: 27px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .packs, .cards, .when { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .incl { grid-template-columns: 1fr; }
+  .pack .what { min-height: 0; }
+  .demo { padding: 14px; }
+  .demo-row { flex-direction: column; align-items: stretch; }
+  .phone-col { align-self: center; }
+}
+@media print {
+  header { padding-top: 24px; }
+  section { padding-top: 24px; }
+  .idea-head { break-before: page; padding-top: 24px; border-top: 0; }
+  .stat, .pack, .card, .flow li, .when > div, .demo { break-inside: avoid; }
+  .tag, .flow li::before, .when .yes, .checks .ic, .verdict, .picker button { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">DIAG · quick wins</span>
+    <h1>Two quick wins for DIAG</h1>
+    <p class="sub">Where the DIAG app stands today, a rating prompt that helps new patients find the app, and a Tết gift that brings parents to DIAG.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>Where we are</h2>
+    <h3>Plenty of downloads, few ratings, and new users drop off fast</h3>
+    <div class="stats">
+      <div class="stat"><div class="n">47K</div><div class="t">monthly app users, about 3% of DIAG's 1.5 million patients</div></div>
+      <div class="stat"><div class="n">31K</div><div class="t">new iOS downloads in 90 days; 72% of the last 30 days' came from App Store search</div></div>
+      <div class="stat"><div class="n">25</div><div class="t">ratings on the Vietnam App Store (4.2★); the app never asks for one</div></div>
+      <div class="stat"><div class="n">30%</div><div class="t">of new users still active one week later</div></div>
+    </div>
+  </section>
+
+  <!-- ============ 1. RATING ============ -->
+  <div class="i2" id="rating">
+    <section class="idea-head">
+      <span class="tag">Quick win 1 · App Store</span>
+      <h3>Ask for a rating at the happy moment</h3>
+      <p class="moves">Where it takes us: <b>from 25 ratings to many more, and a better place in App Store search</b></p>
+      <p class="lead">Every iPhone and Android phone has a built-in rating prompt: the patient taps a star without leaving the app. DIAG has never shown it. The idea is to show it right after the moments when patients are glad they have the app, and never at the wrong time.</p>
+
+      <h4>What we know</h4>
+      <div class="cards">
+        <div class="card"><div class="h">Ratings help people find DIAG</div><p>Apple lists ratings and reviews among the signals behind App Store search, and shows the rating next to the app in results. Most new iOS users find DIAG through search.</p></div>
+        <div class="card"><div class="h">The prompt belongs to iOS</div><p>Apple allows only its own prompt; custom rating pop-ups are not allowed. iOS shows it at most 3 times a year per person, people can turn it off, and the app is never told what they chose.</p></div>
+        <div class="card"><div class="h">Timing matters most</div><p>Apple advises asking only after people have used the app, never on first launch or in the middle of a task, and with at least a week or two between requests.</p></div>
+        <div class="card"><div class="h">No reward, no filter</div><p>Apple forbids paid, incentivized or filtered reviews, and Google forbids asking "Do you like the app?" first. So no DIAG Points for a rating. Unhappy patients still have CSKH and the hotline.</p></div>
+        <div class="card"><div class="h">Reply to every review</div><p>App Store Connect lets DIAG reply to any review. The reviewer is notified and can update it, and replies show on the App Store page.</p></div>
+        <div class="card"><div class="h">The same on Android</div><p>Google Play's in-app review card works the same way, with its own limit on how often it can appear.</p></div>
+      </div>
+
+      <h4>When DIAG asks</h4>
+      <div class="when">
+        <div class="yes">
+          <div class="h">Ask, when the patient leaves the screen</div>
+          <ul>
+            <li>A result where every value is in the normal range</li>
+            <li>A doctor's answer in "Câu hỏi cho bác sĩ"</li>
+          </ul>
+        </div>
+        <div class="no">
+          <div class="h">Never ask</div>
+          <ul>
+            <li>When any value is outside the normal range</li>
+            <li>In the first 7 days of using the app</li>
+            <li>During booking, payment or a form</li>
+            <li>Within 120 days of the last ask</li>
+            <li>After an error or a screen that failed to load</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small">Asking at most once every 120 days spreads the three prompts iOS allows each year across the year.</p>
+
+      <h4>Try it</h4>
+      <p class="muted">Pick a case, tap the result or the doctor's answer, then tap ‹ to go back. The prompt's words are iOS's own Vietnamese text.</p>
+      <div class="demo">
+        <div class="picker" role="group" aria-label="Case">
+          <button type="button" data-sc="normal">Normal result<span class="yn">· asks</span></button>
+          <button type="button" data-sc="doctor">Doctor's answer<span class="yn">· asks</span></button>
+          <button type="button" data-sc="abnormal">Result out of range<span class="yn">· no ask</span></button>
+          <button type="button" data-sc="newuser">New user, day 2<span class="yn">· no ask</span></button>
+        </div>
+        <div class="demo-row">
+          <div class="phone-col">
+            <div class="device-wrap" id="deviceWrap">
+              <div class="device" id="device">
+                <div class="screen">
+                  <div class="island"></div>
+                  <div class="sb"><span class="t">9:41</span><span class="ic">
+                    <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+                    <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9.1a3.4 3.4 0 0 1 4.8 0L8 11.5Zm-4.2-4.2-1.5-1.5a8 8 0 0 1 11.4 0l-1.5 1.5a5.9 5.9 0 0 0-8.4 0ZM.4 3.9-.9 2.6a11.2 11.2 0 0 1 17.8 0L15.6 3.9a9.3 9.3 0 0 0-15.2 0Z" fill="currentColor"/></svg>
+                    <svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><rect x="24.5" y="4.5" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".45"/></svg>
+                  </span></div>
+                  <div class="app" id="app"></div>
+                  <div class="toast" id="toast"></div>
+                </div>
+              </div>
+            </div>
+            <div class="hint" id="hint"></div>
+          </div>
+          <div class="panel-col">
+            <div class="checks-title">What the app checks when the patient leaves the screen</div>
+            <ol class="checks" id="checks"></ol>
+            <div class="verdict" id="verdict"></div>
+            <div class="outcome" id="outcome" aria-live="polite"></div>
+            <button type="button" class="restart" id="restart">Start this case again</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted small">The phone screens are illustrations, not the app's final design. The prompt is drawn by iOS, and its look changes with the iOS version.</p>
+    </section>
+  </div>
+
+  <!-- ============ 2. TẾT ============ -->
+  <div class="i1" id="tet">
+    <section class="idea-head">
+      <span class="tag t1">Quick win 2 · Tết 2027</span>
+      <h3>Quà Tết sức khỏe cho ba mẹ</h3>
+      <p class="moves">Where it takes us: <b>new patients, and families who open the app to follow Ba Mẹ's results</b></p>
+      <p class="lead">Children buy a health check as a Tết gift for their parents. They pay online, in the app or at a branch, then send a digital Tết card with a gift code on Zalo. DIAG takes the sample at the parent's home, the results arrive in the DIAG app, and a DIAG doctor reviews them. With the parent's consent, the child follows the results too.</p>
+      <p class="muted">HCMC's free check-up for people over 60 covers the basics. This gift adds what it lacks: a home visit at a time that suits the family, deeper tests, results the family can follow in the app, and a doctor's review.</p>
+      <div class="stats">
+        <div class="stat"><div class="n">14.2M</div><div class="t">people aged 60+ in Vietnam; 1.57 million in HCMC</div></div>
+        <div class="stat"><div class="n">70%+</div><div class="t">of older people live with 3 or more chronic diseases</div></div>
+        <div class="stat"><div class="n">1 in 7</div><div class="t">older people screened in HCMC learned they had high blood pressure</div></div>
+        <div class="stat"><div class="n">2 in 3</div><div class="t">older people have no pension or allowance; many rely on their children</div></div>
+      </div>
+
+      <h4>The offer</h4>
+      <div class="packs">
+        <div class="pack">
+          <div class="name">An Khang</div>
+          <div class="for">A first check for healthy parents</div>
+          <div class="what">Early screening for 4 chronic diseases</div>
+          <div class="price">One parent <b>625,000đ</b></div>
+          <div class="price">Ba + Mẹ <b>1,180,000đ</b></div>
+        </div>
+        <div class="pack pick">
+          <div class="name">Trường Thọ</div>
+          <div class="for">Recommended for most parents over 50</div>
+          <div class="what">General check-up + early chronic-disease screening</div>
+          <div class="price">One parent <b>1,390,000đ</b></div>
+          <div class="price">Ba + Mẹ <b>2,620,000đ</b></div>
+        </div>
+        <div class="pack">
+          <div class="name">Phúc Lộc</div>
+          <div class="for">For parents over 60 or with a family history</div>
+          <div class="what">General check-up + cancer screening</div>
+          <div class="price">One parent <b>2,250,000đ</b></div>
+          <div class="price">Ba + Mẹ <b>4,250,000đ</b></div>
+        </div>
+      </div>
+      <ul class="incl">
+        <li>Digital Tết card with the gift code, ready for Zalo</li>
+        <li>Free sample collection at the parent's home</li>
+        <li>Results in the DIAG app for parent and child</li>
+        <li>A DIAG doctor's written review of the results</li>
+      </ul>
+      <p class="muted small">Prices: 10% off list price for one parent, 15% off for both. Valid until 31 March 2027, for parents in DIAG's service area (HCMC, Bình Dương, Đồng Nai, Vũng Tàu, Long An, Tiền Giang).</p>
+
+      <h4>How it works</h4>
+      <ol class="flow">
+        <li><b>Buy</b>Online, in the app, on Zalo, by hotline or at a branch</li>
+        <li><b>Send</b>Forward the Tết card and code to Ba Mẹ on Zalo</li>
+        <li><b>Book</b>The parent picks a home visit or a branch</li>
+        <li><b>Test</b>DIAG takes the sample; staff redeem the code</li>
+        <li><b>Follow up</b>Results in the app, plus a DIAG doctor's review</li>
+      </ol>
+
+      <h4>Ways to sell it</h4>
+      <div class="cards">
+        <div class="card"><div class="h">In the DIAG app</div><p>A Tết banner, a push message and a "Tặng ba mẹ" entry. Family sharing lets the child add Ba Mẹ in one tap.</p></div>
+        <div class="card"><div class="h">Zalo to existing patients</div><p>A Tết message to patients who agreed to receive offers, with a direct link to buy the gift.</p></div>
+        <div class="card"><div class="h">TikTok "Quà Tết cho ba mẹ"</div><p>Creators film themselves giving their parents a health check. Each creator has a tracked discount code.</p></div>
+        <div class="card"><div class="h">Company Tết gifts</div><p>HR teams buy gift codes in bulk as a Tết gift for employees' parents.</p></div>
+        <div class="card"><div class="h">Children living abroad</div><p>Pay online from overseas and send the card on Zalo. Remittances to HCMC passed 10.3 billion USD in 2025.</p></div>
+        <div class="card"><div class="h">At branches and home visits</div><p>Staff offer the gift at reception and after each home visit. Receipts carry a gift code.</p></div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Sources.</b> Where we are: Firebase Analytics (24 Nov–21 Dec 2026), App Store Connect (22 Sep–20 Dec 2026), the DIAG app's App Store page (read 22 Dec 2026) and the DIAG team (patient count). The iOS app's code has no rating prompt today.</p>
+    <p>Rating prompt: <a href="https://developer.apple.com/design/human-interface-guidelines/ratings-and-reviews">Apple Human Interface Guidelines, Ratings and reviews</a> ·
+      <a href="https://developer.apple.com/app-store/search/">Apple, App Store search</a> ·
+      <a href="https://developer.apple.com/app-store/ratings-and-reviews/">Apple, Ratings, reviews and responses</a> ·
+      <a href="https://developer.apple.com/app-store/review/guidelines/">App Review Guidelines, section 3 and 5.6.1</a> ·
+      <a href="https://developer.android.com/guide/playcore/in-app-review">Google Play In-App Review API</a> ·
+      <a href="https://android-developers.googleblog.com/2017/06/google-plays-policy-on-incentivized.html">Google Play policy on incentivized ratings</a>.
+      The prompt's Vietnamese words come from iOS 27.1's own text.
+    </p>
+    <p>Tết gift: <a href="https://vietnamnet.vn/nam-gioi-viet-ket-hon-muon-hon-nu-4-nam-song-tho-it-hon-5-tuoi-2361359.html">GSO mid-term census 2024 (VietNamNet)</a> ·
+      <a href="https://tienphong.vn/hon-15-trieu-nguoi-cao-tuoi-tphcm-xoay-xo-ra-sao-post1882222.tpo">HCMC older population (Tiền Phong, Oct 2026)</a> ·
+      <a href="https://vneconomy.vn/hon-70-nguoi-cao-tuoi-viet-nam-ganh-tu-3-benh-man-tinh-tro-len.htm">Chronic disease in older people (VnEconomy, Sep 2025)</a> ·
+      <a href="https://www.sggp.org.vn/tphcm-hon-139000-nguoi-cao-tuoi-duoc-kham-tam-soat-benh-mien-phi-post747881.html">HCMC screening of older people (SGGP, Jul 2024)</a> ·
+      <a href="https://vneconomy.vn/ca-nuoc-van-con-hon-10-trieu-nguoi-cao-tuoi-khong-co-luong-huu-tro-cap.htm">Pensions (VnEconomy, Jul 2024)</a> ·
+      <a href="https://tienphong.vn/kham-suc-khoe-mien-phi-cho-nguoi-tren-60-tuoi-o-tphcm-khong-phan-biet-thuong-tru-hay-tam-tru-post1778642.html">HCMC free check-up for over-60s (Tiền Phong, Sep 2025)</a> ·
+      <a href="https://tuoitre.vn/nam-2025-luong-kieu-hoi-chuyen-ve-tp-hcm-hon-10-3-ti-usd-la-dong-von-cua-niem-tin-20260206214139741.htm">Remittances to HCMC (Tuổi Trẻ, Feb 2026)</a> ·
+      <a href="https://diag.vn/danh-muc-goi-xet-nghiem/">DIAG list prices (diag.vn, Dec 2026)</a>.
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var ICON = "data:image/png;base64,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";
+  var SC = {
+    normal:   { kind: "result", abnormal: false, days: 45 },
+    doctor:   { kind: "doctor", abnormal: false, days: 45 },
+    abnormal: { kind: "result", abnormal: true,  days: 45 },
+    newuser:  { kind: "result", abnormal: false, days: 2 }
+  };
+  var st;
+  function fresh(sc) { return { sc: sc, screen: "list", prompt: null, stars: 0, evaluated: false, asked: false, outcome: "" }; }
+  st = fresh("normal");
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $("app");
+
+  var chevron = '<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2 2 9l7 7" fill="none" stroke="#0766F7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var starPath = "M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5-4.8-4.5 6.5-.8z";
+  function star(filled) {
+    return '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="' + starPath + '" fill="' + (filled ? "#007AFF" : "none") + '" stroke="#007AFF" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  }
+  function tabbar() {
+    var items = [
+      ["Trang chủ", '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'],
+      ["Lịch hẹn", '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+      ["Kết quả", '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'],
+      ["Hồ sơ", '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']
+    ];
+    return '<div class="tabbar">' + items.map(function (it, i) {
+      return '<div' + (i === 2 ? ' class="on"' : '') + '><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + it[1] + '</svg>' + it[0] + '</div>';
+    }).join("") + '</div>';
+  }
+
+  function screenResultList() {
+    return '<div class="hdr root"><h1>Kết quả xét nghiệm</h1></div>' +
+      '<div class="bodyv">' +
+        '<button class="rcard tap" data-act="open">' +
+          '<div class="top"><span class="code">Chỉ định 26120458</span><span class="pill ready">Đã có kết quả</span></div>' +
+          '<div class="pk">Gói xét nghiệm Tổng quát · Silver</div>' +
+          '<div class="dt">Lấy mẫu 22/12/2026 · Trả kết quả 23/12/2026</div>' +
+          '<div class="go">Xem kết quả ›</div>' +
+        '</button>' +
+        '<div class="rcard"><div class="top"><span class="code">Chỉ định 26090117</span><span class="pill ready">Đã có kết quả</span></div>' +
+          '<div class="pk">Gói xét nghiệm Tiểu đường · Cơ bản</div><div class="dt">Lấy mẫu 12/09/2026 · Trả kết quả 12/09/2026</div></div>' +
+        '<div class="rcard"><div class="top"><span class="code">Chỉ định 26030562</span><span class="pill ready">Đã có kết quả</span></div>' +
+          '<div class="pk">Gói xét nghiệm Mỡ máu</div><div class="dt">Lấy mẫu 04/03/2026 · Trả kết quả 04/03/2026</div></div>' +
+      '</div>' + tabbar();
+  }
+  function screenResultDetail(abn) {
+    var rows = [
+      ["Glucose lúc đói", "5,1", "mmol/L", "3,9 – 5,6", false],
+      ["HbA1c", abn ? "6,1" : "5,3", "%", "< 5,7", abn],
+      ["Cholesterol toàn phần", "4,6", "mmol/L", "< 5,2", false],
+      ["Triglycerides", abn ? "2,4" : "1,2", "mmol/L", "< 1,7", abn],
+      ["ALT (GPT)", "22", "U/L", "< 40", false],
+      ["Creatinine", "78", "µmol/L", "62 – 106", false]
+    ];
+    var sum = abn
+      ? '<div class="sum warn"><div class="big">!</div><div><div class="tt">2 chỉ số ngoài giới hạn</div><div class="ss">Xem chi tiết bên dưới và hỏi bác sĩ nếu cần</div></div></div>'
+      : '<div class="sum good"><div class="big">✓</div><div><div class="tt">Các chỉ số trong giới hạn bình thường</div><div class="ss">23/23 chỉ số · Gói Tổng quát Silver</div></div></div>';
+    return '<div class="hdr"><button class="bk pulse" data-act="back" aria-label="Quay lại">' + chevron + '</button><h1>Chi tiết kết quả</h1></div>' +
+      '<div class="bodyv">' + sum +
+        '<div class="meta">Chỉ định 26120458 · Trả kết quả 23/12/2026</div>' +
+        '<div class="vals">' + rows.map(function (r) {
+          return '<div class="vrow' + (r[4] ? ' hi' : '') + '"><div class="n">' + r[0] + '</div><div class="v">' + r[1] + ' <span style="font-weight:600;font-size:12.5px">' + r[2] + '</span></div>' +
+            '<div class="r">Tham chiếu ' + r[3] + '</div><div class="f">' + (r[4] ? 'Cao' : 'Bình thường') + '</div></div>';
+        }).join("") + '</div>' +
+      '</div>';
+  }
+  function screenDoctorList() {
+    return '<div class="hdr root"><h1>Câu hỏi cho bác sĩ</h1></div>' +
+      '<div class="bodyv">' +
+        '<button class="rcard tap" data-act="open">' +
+          '<div class="top"><span class="code">Đã gửi 22/12/2026</span><span class="pill ready">Đã trả lời</span></div>' +
+          '<div class="pk" style="font-size:15px;font-weight:600">Chỉ số Cholesterol 5,3 của tôi có đáng lo không?</div>' +
+          '<div class="go">Xem câu trả lời ›</div>' +
+        '</button>' +
+        '<div class="rcard"><div class="top"><span class="code">Đã gửi 02/10/2026</span><span class="pill ready">Đã trả lời</span></div>' +
+          '<div class="pk" style="font-size:15px;font-weight:600">Tôi có cần nhịn ăn trước khi xét nghiệm mỡ máu không?</div></div>' +
+      '</div>';
+  }
+  function screenDoctorDetail() {
+    return '<div class="hdr"><button class="bk pulse" data-act="back" aria-label="Quay lại">' + chevron + '</button><h1>Câu hỏi cho bác sĩ</h1><span class="pill ready">Đã trả lời</span></div>' +
+      '<div class="bodyv">' +
+        '<div class="qcard"><div class="q">Chỉ số Cholesterol 5,3 của tôi có đáng lo không?</div><div class="when2">Đã gửi: 20:15, 22/12/2026 · Chỉ định 26120458</div></div>' +
+        '<div class="acard"><div class="who"><div class="av">DIAG</div><div><div class="nm">Trung Tâm Y Khoa Diag</div><div class="tm">Trả lời lúc 09:12, 23/12/2026</div></div></div>' +
+          '<div class="a">Chào bạn, Cholesterol toàn phần 5,3 mmol/L chỉ cao hơn ngưỡng tham chiếu một chút (dưới 5,2). Bạn chưa cần dùng thuốc. Nên hạn chế đồ chiên rán, ăn thêm rau xanh, vận động 30 phút mỗi ngày và kiểm tra lại sau 6 tháng.</div></div>' +
+      '</div>';
+  }
+  function promptHtml() {
+    if (!st.prompt) return "";
+    var stars = '<div class="stars">' + [1, 2, 3, 4, 5].map(function (i) {
+      return '<button data-star="' + i + '" aria-label="' + i + ' sao"' + (st.prompt === "thanks" ? ' disabled' : '') + '>' + star(i <= st.stars) + '</button>';
+    }).join("") + '</div>';
+    var title, msg, btns;
+    if (st.prompt === "thanks") {
+      title = "Cảm ơn bạn đã phản hồi.";
+      msg = "Bạn cũng có thể viết nhận xét.";
+      btns = '<button data-act="write">Viết nhận xét</button><button class="strong" data-act="ok">OK</button>';
+    } else {
+      title = "Bạn có thích DIAG không?";
+      msg = "Chạm vào một ngôi sao để xếp hạng trên App&nbsp;Store.";
+      btns = st.prompt === "ask"
+        ? '<button data-act="later">Để sau</button>'
+        : '<button data-act="cancel">Hủy</button><button class="strong" data-act="send">Gửi</button>';
+    }
+    return '<div class="ov"><div class="alert" role="alertdialog" aria-label="' + title + '"><div class="bd"><img src="' + ICON + '" alt=""><div class="at">' + title + '</div><div class="am">' + msg + '</div>' + stars + '</div><div class="btns">' + btns + '</div></div></div>';
+  }
+
+  function checks() {
+    var c = SC[st.sc];
+    return [
+      { l: "A happy moment",
+        ok: c.kind === "doctor" ? true : !c.abnormal,
+        d: c.kind === "doctor" ? "A doctor answered the patient's question" : (c.abnormal ? "2 values are outside the normal range" : "Every value is in the normal range") },
+      { l: "Using DIAG for 7 days or more",
+        ok: c.days >= 7,
+        d: "First opened the app " + c.days + " days ago" },
+      { l: "No ask in the last 120 days",
+        ok: !st.asked,
+        d: st.asked ? "The app asked a moment ago" : "Never asked before" },
+      { l: "A natural break, not mid-task",
+        ok: true,
+        d: "Left the " + (c.kind === "doctor" ? "answer" : "result") + " screen; no booking, payment or form open" }
+    ];
+  }
+
+  function renderPanel() {
+    var list = st.evaluated && st.snap ? st.snap : checks();
+    $("checks").innerHTML = list.map(function (k) {
+      var cls = st.evaluated ? (k.ok ? "ok" : "bad") : "";
+      var ic = st.evaluated ? (k.ok ? "✓" : "✕") : "–";
+      return '<li class="' + cls + '"><span class="ic" aria-hidden="true">' + ic + '</span><div><div class="l">' + k.l + '</div><div class="d">' + (st.evaluated ? k.d : "Checked when the patient goes back") + '</div></div></li>';
+    }).join("");
+    var v = $("verdict");
+    if (!st.evaluated) {
+      v.className = "verdict";
+      v.innerHTML = '<div class="v">Waiting for a natural break</div><div class="w">The app never interrupts reading. It decides only when the patient leaves the screen.</div>';
+    } else if (st.decision === "ask") {
+      v.className = "verdict ask";
+      v.innerHTML = '<div class="v">Ask iOS to show the rating prompt</div><div class="w">iOS still decides: at most 3 times a year, and never if the patient turned rating prompts off.</div>';
+    } else {
+      var first = list.filter(function (k) { return !k.ok; })[0];
+      v.className = "verdict no";
+      v.innerHTML = '<div class="v">Don\'t ask</div><div class="w">' + first.d + '. The patient goes back with no prompt.</div>';
+    }
+    $("outcome").innerHTML = st.outcome;
+  }
+
+  function renderHint() {
+    var c = SC[st.sc], h;
+    if (st.prompt === "ask") h = "Tap a star, then Gửi. Or tap Để sau.";
+    else if (st.prompt === "rated") h = "Tap Gửi to send the rating, or Hủy.";
+    else if (st.prompt === "thanks") h = "Tap OK, or Viết nhận xét.";
+    else if (st.evaluated && st.decision === "ask" && !st.asked) h = "";
+    else if (st.screen === "detail") h = "Tap ‹ to go back when you have read it.";
+    else if (st.evaluated) h = "Open it again and go back: the app won't ask twice.";
+    else h = c.kind === "doctor" ? "Tap the answered question." : "Tap the new result.";
+    if (st.evaluated && st.decision === "no" && !st.prompt) h = "No prompt this time. Try another case above.";
+    $("hint").textContent = h;
+  }
+
+  function render() {
+    var c = SC[st.sc];
+    var html;
+    if (c.kind === "doctor") html = st.screen === "detail" ? screenDoctorDetail() : screenDoctorList();
+    else html = st.screen === "detail" ? screenResultDetail(c.abnormal) : screenResultList();
+    app.innerHTML = html + promptHtml();
+    var bv = app.querySelector(".bodyv");
+    if (bv && st.scrollTop) bv.scrollTop = st.scrollTop;
+    document.querySelectorAll(".picker button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sc === st.sc)); });
+    renderPanel();
+    renderHint();
+  }
+
+  var promptTimer = null;
+  function toast(t) {
+    var el = $("toast"); el.textContent = t; el.classList.add("on");
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("on"); }, 2200);
+  }
+
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.star) {
+      if (st.prompt === "thanks") return;
+      st.stars = +b.dataset.star; st.prompt = "rated"; render(); return;
+    }
+    var act = b.dataset.act;
+    if (act === "open") { st.screen = "detail"; st.evaluated = false; st.outcome = ""; render(); return; }
+    if (act === "back") {
+      st.screen = "list";
+      st.evaluated = true;
+      st.snap = checks();
+      st.decision = st.snap.every(function (k) { return k.ok; }) ? "ask" : "no";
+      st.outcome = "";
+      render();
+      if (st.decision === "ask") {
+        clearTimeout(promptTimer);
+        promptTimer = setTimeout(function () { st.prompt = "ask"; st.stars = 0; render(); }, 600);
+      }
+      return;
+    }
+    if (act === "later") { st.prompt = null; st.asked = true; st.outcome = "The patient tapped <b>Để sau</b>. Nothing else happens; the app can ask again after 120 days."; render(); return; }
+    if (act === "cancel") { st.prompt = null; st.asked = true; st.outcome = "The patient tapped <b>Hủy</b>. No rating was sent."; render(); return; }
+    if (act === "send") { st.prompt = "thanks"; st.asked = true; render(); return; }
+    if (act === "ok" || act === "write") {
+      st.prompt = null;
+      st.outcome = "<b>" + st.stars + "★ sent to the App Store.</b> The app is never told the stars; they show in App Store Connect.";
+      render();
+      if (act === "write") toast("iOS mở trang viết nhận xét của App Store");
+      return;
+    }
+  });
+
+  document.querySelectorAll(".picker button").forEach(function (b) {
+    b.addEventListener("click", function () { clearTimeout(promptTimer); st = fresh(b.dataset.sc); render(); });
+  });
+  $("restart").addEventListener("click", function () { clearTimeout(promptTimer); st = fresh(st.sc); render(); });
+
+  function fit() {
+    var wrap = $("deviceWrap"), dev = $("device");
+    var avail = wrap.parentElement.parentElement.clientWidth;
+    var narrow = window.matchMedia("(max-width: 760px)").matches;
+    var s = narrow ? Math.min(0.86, (avail - 4) / 414) : 0.82;
+    dev.style.transform = "scale(" + s + ")";
+    wrap.style.width = Math.round(414 * s) + "px";
+    wrap.style.height = Math.round(868 * s) + "px";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+  render();
+  window.__demo = { get state() { return st; }, render: render };
+})();
+</script>
+</body>
+</html>
