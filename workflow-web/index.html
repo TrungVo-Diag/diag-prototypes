@@ -164,7 +164,6 @@ table.tb{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed
 .br{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:6px;background:#EEF1F4;color:#3B444D;font-size:11.5px;font-weight:700;flex-shrink:0}
 .who{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%}
 .prio{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;white-space:nowrap}
-.claim{height:30px;padding:0 12px;border-radius:15px;background:#0766F7;color:#fff;font-size:13px;font-weight:650;display:inline-flex;align-items:center;gap:4px}
 /* case detail */
 .cd{flex:1;min-width:0;display:flex}
 .cmain{flex:1;min-width:0;overflow-y:auto;padding:18px 24px 28px;display:flex;flex-direction:column;gap:14px}
@@ -325,6 +324,14 @@ select.inp{height:38px;padding:0 8px}
 .tgl{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#4A535C;font-weight:600;white-space:nowrap}
 .xbtn{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#8A939C;flex-shrink:0}
 .xbtn:hover{background:#FEF0EF;color:#B42318}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 4px 0 8px;border-radius:14px;background:#EEF1F4;font-size:12.5px;font-weight:650;color:#3B444D;white-space:nowrap}
+.pchip .av{box-shadow:none}
+.pchip .px{width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#6F777F}
+.pchip .px:hover{background:#DDE2E8;color:#B42318}
+.fitem+.fitem{border-top:1px solid #F0F2F5}
+.fitem .frow{border:0}
+.fvw{padding:0 0 8px}
 .prob{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#FEF0EF;color:#912018;font-size:13px;line-height:18px;width:100%;text-align:left}
 .prob code{font-size:11.5px;font-weight:700;background:#FDE0DD;padding:0 5px;border-radius:5px;color:#7A1D14}
 .dirty{font-size:12px;font-weight:650;color:#B54708;display:inline-flex;align-items:center;gap:5px}
@@ -385,16 +392,17 @@ select.inp{height:38px;padding:0 8px}
           <li><b>Chi tiết phiếu một trang:</b> bước đang mở và nút của nó bên trái, Trao đổi và Lịch sử luôn mở bên phải.</li>
           <li><b>Thiết kế quy trình chỉ có trên web:</b> sơ đồ bước và đường đi, điều kiện rẽ nhánh, biểu mẫu, việc cần làm, hạn bước; lưu nháp và xuất bản thành bản mới.</li>
           <li><b>Quyền theo quy trình</b> (xem, tạo phiếu, điều hành, thiết kế) cho người hoặc nhóm, do người có quyền Thiết kế đặt.</li>
-          <li><b>Nhóm và thành viên</b> cho hàng chờ nhóm, chỉ người có quyền ERP <code>manage_teams</code>.</li>
+          <li><b>Nhóm và thành viên</b> để liệt kê người xử lý bước, người xem trường và cấp quyền; tạo, sửa, xóa nhóm theo quyền ERP của module <code>erp_workflow_team</code> (<code>create</code>, <code>update</code>, <code>delete</code>).</li>
         </ul>
       </section>
       <section class="panel">
         <h2>Hai tầng quyền</h2>
         <table class="dbt">
           <tr><th>Tầng</th><th>Quyền</th><th>Web dùng để</th></tr>
-          <tr><td><b>ERP</b> (module <code>erp_workflow</code>, đọc từ <code>GET /api/v1/me</code> của user-mgt)</td><td><code>read</code>, <code>create_workflow</code>, <code>manage_teams</code></td><td>Mở module; hiện nút Tạo quy trình; hiện mục Nhóm.</td></tr>
-          <tr><td><b>Từng quy trình</b> (<code>Workflow.capabilities</code>, đặt ở Quyền)</td><td><code>view</code>, <code>create_case</code>, <code>operate</code>, <code>design</code></td><td>Thấy phiếu; tạo phiếu; giao lại, kết thúc phiếu bất kỳ; sửa quy trình và quyền.</td></tr>
-          <tr><td><b>Từng bước</b> (<code>Visit.actions</code>)</td><td>claim, assign, save_answers, set_checklist, complete, send_back, approve, reject</td><td>Nút trên phiếu. Xử lý bước không cần quyền quy trình: là người giữ bước hoặc ở trong nhóm là đủ.</td></tr>
+          <tr><td><b>ERP</b> (module <code>erp_workflow</code>, đọc từ <code>GET /api/v1/me</code> của user-mgt)</td><td><code>read</code>, <code>create</code></td><td>Mở module; hiện nút Tạo quy trình.</td></tr>
+          <tr><td><b>ERP</b> (module <code>erp_workflow_team</code>, cùng <code>GET /api/v1/me</code>)</td><td><code>create</code>, <code>update</code>, <code>delete</code></td><td>Có một trong ba thì hiện mục Nhóm. <code>create</code>: nút Tạo nhóm; <code>update</code>: đổi tên, đơn vị, thêm, bớt thành viên; <code>delete</code>: nút Xóa nhóm. Tên cũ <code>create_workflow</code>, <code>manage_teams</code> không còn cấp gì.</td></tr>
+          <tr><td><b>Từng quy trình</b> (<code>Workflow.capabilities</code>, đặt ở Quyền)</td><td><code>view</code>, <code>create_case</code>, <code>operate</code>, <code>design</code></td><td>Thấy phiếu; tạo phiếu; xử lý bước có tên mình; sửa quy trình, quyền và kết thúc phiếu (người gửi cũng kết thúc được phiếu của mình).</td></tr>
+          <tr><td><b>Từng bước</b> (<code>Visit.actions</code>)</td><td>save_answers, set_checklist, complete, send_back, approve, reject</td><td>Nút trên phiếu. Xử lý bước cần cả hai: có tên ở bước (trực tiếp hoặc qua nhóm, <code>assignees</code>) và quyền <code>operate</code> của quy trình. Riêng hai ô <b>Người gửi phiếu</b> (<code>opener</code>) và <b>Người làm bước trước</b> (<code>previous_actor</code>) không cần quyền.</td></tr>
         </table>
       </section>
     </div>
@@ -409,9 +417,12 @@ select.inp{height:38px;padding:0 8px}
       </section>
       <section class="panel">
         <h2>Câu hỏi cho backend (từ bản web)</h2>
+        <p><b>Đã trả lời (Khoa, 18/12):</b> Người gửi phiếu, Người làm bước trước là hai ô tick của Người xử lý; bước bắt đầu tự qua, không có trường, biểu mẫu Tạo phiếu là bước mở phiếu; phiếu bầu cố định lúc mở bước, người rời nhóm thì phiếu bầu bị hủy; kết thúc phiếu chỉ người gửi và người có Thiết kế.</p>
         <ol>
-          <li><b>"Người gửi phiếu" làm người xử lý:</b> <code>assignment_mode</code> chỉ có manual, fixed, claim, previous. Bước Nghiệm thu, Chi nhánh nhận hàng giao cho người gửi phiếu thì cấu hình thế nào? Đề xuất thêm <code>opener</code>. Sơ đồ đang gắn nhãn đỏ "chưa có trong API".</li>
-          <li><b>Danh sách mã lỗi khi xuất bản:</b> hợp đồng mới nêu <code>STAGE_UNREACHABLE</code> và <code>APPROVAL_WITHOUT_REJECT_EDGE</code>. Web cần đủ mã để viết câu báo lỗi; prototype tạm dùng NO_START, NO_END, STAGE_NO_EXIT, DECISION_WITHOUT_FALLBACK, ASSIGNEE_MISSING.</li>
+          <li><b>PUT grants có kiểm người xử lý không?</b> Xuất bản kiểm mỗi bước có người xử lý được (<code>STAGE_WITHOUT_HANDLER</code>), nhưng bỏ quyền Điều hành sau khi xuất bản thì bước mất người làm mà không ai biết. Web đang cảnh báo ở tab Quyền; server nên chặn hoặc trả cảnh báo.</li>
+          <li><b>Bớt người khỏi nhóm khi họ còn phiếu bầu đang chờ:</b> phiếu bầu bị hủy (<code>cancelled</code>) và bước duyệt "tất cả" có thể tự chuyển. Web có nên báo trước ở màn Nhóm không? Cần API đếm phiếu bầu đang chờ của người đó.</li>
+          <li><b>Người làm bước trước ở bước cùng chi nhánh:</b> ô này có bỏ qua <code>case_branch</code> không? Prototype: bỏ qua.</li>
+          <li><b>Danh sách mã lỗi khi xuất bản:</b> hợp đồng nêu <code>STAGE_UNREACHABLE</code>, <code>APPROVAL_WITHOUT_REJECT_EDGE</code>, <code>STAGE_WITHOUT_HANDLER</code>, <code>FIELDS_ON_AUTOMATIC_STAGE</code>. Web cần đủ mã để viết câu báo lỗi; prototype tạm dùng NO_START, NO_END, STAGE_NO_EXIT, DECISION_WITHOUT_FALLBACK, và START_EDGE_INVALID cho "bắt đầu dẫn tới đúng một bước, không điều kiện".</li>
           <li><b>Kiểm tra trước khi xuất bản:</b> có endpoint chỉ kiểm tra (không xuất bản) để web hiện lỗi ngay khi sửa không? Hiện chỉ biết lỗi lúc bấm Xuất bản.</li>
           <li><b>Chi tiết phiếu cần bước còn lại:</b> giống câu 2 của mobile. Web vẽ được bước còn lại từ bản đang dùng, nhưng phiếu cũ chạy bản trước; chưa có <code>GET /workflows/{id}/versions/{no}</code>.</li>
           <li><b>Giai đoạn (<code>phases</code>):</b> có trong định nghĩa nhưng chưa màn nào cần. GĐ1 web có cần nhóm bước theo giai đoạn không? Prototype chưa vẽ.</li>
@@ -420,7 +431,7 @@ select.inp{height:38px;padding:0 8px}
         </ol>
       </section>
       <button type="button" class="reset" id="resetBtn">Đặt lại dữ liệu mẫu</button>
-      <p class="foot">Diag · ERP · Workflow · bản web nháp, bản 1 (15/12/2026). Tên người, chi nhánh, số liệu và nội dung phiếu là dữ liệu mẫu, giống bản app. Hợp đồng API: doc-context/workflow/BE (openapi.yml, api-guide.md), nháp 14/12/2026.</p>
+      <p class="foot">Diag · ERP · Workflow · bản web nháp, bản 1 (15/12/2026; 17/12: người xử lý bước là danh sách người và nhóm, bỏ Nhận, Giao, hàng chờ nhóm; 18/12: ô Người gửi phiếu, Người làm bước trước, bước mở phiếu, quy tắc kết thúc phiếu; 21/12: quyền ERP đổi sang <code>erp_workflow</code> read, create và <code>erp_workflow_team</code> create, update, delete). Tên người, chi nhánh, số liệu và nội dung phiếu là dữ liệu mẫu, giống bản app. Hợp đồng API: doc-context/workflow/BE (openapi.yml, api-guide.md), nháp 14/12/2026.</p>
     </div>
   </div>
 </div>
@@ -535,14 +546,15 @@ var M = {
   211: { n: 'Lê Minh Khang', s: 'Minh Khang', c: '#0369A1', t: 'Kỹ thuật viên IT', u: 1 }
 };
 var BM = { 11: 103, 12: 104, 13: 105, 14: 106, 15: 107, 16: 108, 17: 109, 18: 110 };
-var ERP = { 201: ['read', 'create_workflow'], 103: ['read'], 209: ['read', 'create_workflow', 'manage_teams'] };
+var ERP = { 201: ['erp_workflow:read', 'erp_workflow:create'], 103: ['erp_workflow:read'], 209: ['erp_workflow:read', 'erp_workflow:create', 'erp_workflow_team:create', 'erp_workflow_team:update', 'erp_workflow_team:delete'] };
 var ROLE = { manh: 201, huy: 103, son: 209 };
 function seedTeams() {
   return {
     1: { n: 'Nhóm IT', u: 1, m: [201, 202] }, 2: { n: 'Nhóm Bảo trì', u: 1, m: [203] }, 3: { n: 'Kho vật tư', u: 2, m: [204] },
     4: { n: 'Phòng Kế toán', u: 3, m: [205] }, 5: { n: 'Phòng Mua hàng', u: 4, m: [206] }, 6: { n: 'Phòng QA/QC', u: 5, m: [208] },
     7: { n: 'Phòng Nhân sự', u: 6, m: [209] }, 8: { n: 'Phòng CSKH', u: 7, m: [] },
-    9: { n: 'Nhân viên chi nhánh', u: null, m: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110] }
+    9: { n: 'Nhân viên chi nhánh', u: null, m: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110] },
+    10: { n: 'Quản lý chi nhánh', u: null, m: [103, 104, 105, 106, 107, 108, 109, 110] }
   };
 }
 function initials(n) { var w = n.trim().split(/\s+/); return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); }
@@ -552,19 +564,31 @@ function me() { return ROLE[S.role]; }
 function nm(id) { return id === me() ? 'Bạn' : P(id).s; }
 function myTeams() { var r = []; Object.keys(data.T).forEach(function (k) { if (!data.T[k].del && data.T[k].m.indexOf(me()) >= 0) r.push(+k); }); return r; }
 function erp(p) { return (ERP[me()] || []).indexOf(p) >= 0; }
+function erpTeam() { return erp('erp_workflow_team:create') || erp('erp_workflow_team:update') || erp('erp_workflow_team:delete'); }
 function unitTag(u) { return UNITS[u] && UNITS[u].code ? '<span class="br" title="' + esc(UNITS[u].n) + '">' + UNITS[u].code + '</span>' : ''; }
 function unitShort(u) { return UNITS[u] ? UNITS[u].n.replace('Chi nhánh ', 'CN ') : '—'; }
 
 /* ================= workflow definitions (GET /workflows/{id}/current-version) ================= */
 function F(id, key, label, type, choices) { return { id: id, key: key, label: label, field_type: type, choices: choices || null }; }
-function SF(key, req, ed) { return { field_key: key, required: !!req, editable: ed !== false }; }
+function SF(key, req, ed, vw) { return { field_key: key, required: !!req, editable: ed !== false, viewers: vw || null }; }
 function ST(id, key, name, kind, o) {
   o = o || {};
-  return { id: id, key: key, name: name, kind: kind, assignment_mode: o.mode || (kind === 'start' ? 'opener' : kind === 'end' ? 'manual' : 'fixed'), assignment_scope: o.scope || 'shared',
-    default_assignee: o.da || null, approval_policy: kind === 'approval' ? (o.policy || 'first') : null, sla_work_minutes: o.sla || null, fields: o.fields || [], checklist: o.ck || [] };
+  return { id: id, key: key, name: name, kind: kind, assignment_scope: o.scope || 'shared', assignees: o.as || null,
+    approval_policy: kind === 'approval' ? (o.policy || 'first') : null, sla_work_minutes: o.sla || null, fields: o.fields || [], checklist: o.ck || [] };
 }
-function TA(id) { return { type: 'team', id: id }; }
-function MA(id) { return { type: 'member', id: id }; }
+/* People: members and teams (Stage.assignees, StageField.viewers) */
+function PE(m, t, opener, prevActor) { return { members: m || [], teams: t || [], opener: !!opener, previous_actor: !!prevActor }; }
+function startOf(def) { return def.stages.filter(function (s) { return s.kind === 'start'; })[0] || null; }
+/* WorkflowDefinition.opening_stage_id: the task step start leads to, when it lists the opener */
+function openingStage(def) {
+  var s0 = startOf(def); if (!s0) return null;
+  var out = def.edges.filter(function (e) { return e.from_stage_key === s0.key; });
+  if (out.length !== 1) return null;
+  var t = stOf(def, out[0].to_stage_key);
+  return t && t.kind === 'task' && t.assignees && t.assignees.opener ? t : null;
+}
+function isOpening(def, st) { var o = openingStage(def); return !!o && o.key === st.key; }
+function isAuto(st) { return st.kind === 'start' || st.kind === 'end' || st.kind === 'decision'; }
 function CI(id, label, req) { return { id: id, key: 'item-' + id, label: label, required: req !== false }; }
 function E(id, from, to, o) { o = o || {}; return { id: id, key: 'e' + id, from_stage_key: from, to_stage_key: to, priority: o.p || 2, condition: o.cond || null, is_fallback: !!o.fb, label: o.label || '' }; }
 function REJ(id, from, to) { return E(id, from, to, { p: 1, cond: { field_id: 'decision', op: 'eq', value: 'rejected' }, label: 'Không duyệt' }); }
@@ -580,53 +604,56 @@ function seedWorkflows() {
       F(16, 'cach-xu-ly', 'Cách xử lý', 'choice', ['Hướng dẫn từ xa', 'Đến chi nhánh', 'Mang về Hội sở', 'Gọi hãng bảo hành']),
       F(17, 'ket-qua', 'Kết quả xử lý', 'text'), F(18, 'chi-phi', 'Chi phí (đ)', 'number'), F(19, 'ngay-hen', 'Hẹn đến', 'timestamp')],
     stages: [ST(101, 'gui', 'Gửi yêu cầu', 'start', { sla: 600, fields: [SF('thiet-bi', 1), SF('ma-tai-san'), SF('van-de', 1), SF('anh-huong', 1)] }),
-      ST(102, 'tiep-nhan', 'Tiếp nhận', 'task', { mode: 'claim', da: TA(1), sla: 120, fields: [SF('chan-doan', 1), SF('cach-xu-ly', 1), SF('ngay-hen')] }),
-      ST(106, 'tiep-nhan-bt', 'Tiếp nhận (Bảo trì)', 'task', { mode: 'claim', da: TA(2), sla: 120, fields: [SF('chan-doan', 1), SF('cach-xu-ly', 1), SF('ngay-hen')] }),
-      ST(103, 'dang-sua', 'Đang sửa', 'task', { mode: 'previous', sla: 240, fields: [SF('ket-qua', 1), SF('chi-phi')], ck: [CI(1031, 'Chạy thử sau khi sửa'), CI(1032, 'Ghi sổ bảo trì thiết bị', false)] }),
-      ST(104, 'nghiem-thu', 'Nghiệm thu', 'task', { mode: 'opener', sla: 600, fields: [SF('ket-qua', 0, false), SF('chi-phi', 0, false)] }),
+      ST(102, 'tiep-nhan', 'Tiếp nhận', 'task', { as: PE([], [1]), sla: 120, fields: [SF('chan-doan', 1), SF('cach-xu-ly', 1), SF('ngay-hen')] }),
+      ST(106, 'tiep-nhan-bt', 'Tiếp nhận (Bảo trì)', 'task', { as: PE([], [2]), sla: 120, fields: [SF('chan-doan', 1), SF('cach-xu-ly', 1), SF('ngay-hen')] }),
+      ST(103, 'dang-sua', 'Đang sửa', 'task', { as: PE([], [], false, true), sla: 240, fields: [SF('ket-qua', 1), SF('chi-phi')], ck: [CI(1031, 'Chạy thử sau khi sửa'), CI(1032, 'Ghi sổ bảo trì thiết bị', false)] }),
+      ST(104, 'nghiem-thu', 'Nghiệm thu', 'task', { as: PE([], [], true), sla: 600, fields: [SF('ket-qua', 0, false), SF('chi-phi', 0, false)] }),
       ST(105, 'xong', 'Hoàn thành', 'end')],
     edges: [E(1001, 'gui', 'tiep-nhan-bt', { p: 1, cond: { field_id: 11, op: 'in', value: MAINT }, label: 'Thiết bị bảo trì' }), E(1002, 'gui', 'tiep-nhan', { fb: true, label: 'Còn lại' }),
       E(1003, 'tiep-nhan', 'dang-sua'), E(1004, 'tiep-nhan-bt', 'dang-sua'), E(1005, 'dang-sua', 'nghiem-thu'), E(1006, 'nghiem-thu', 'xong')] };
   W[2] = { id: 2, code: 'MS', name: 'Đề nghị vật tư – mua sắm', c: '#D97706', ic: 'cart', active: true, creator: 205, ver: 2, pubAt: D(1, 10, 0), pubBy: 205,
-    grants: [{ t: 'team', id: 9, cap: 'view' }, { t: 'team', id: 9, cap: 'create_case' }, { t: 'team', id: 3, cap: 'view' }, { t: 'team', id: 4, cap: 'view' }, { t: 'team', id: 4, cap: 'operate' }, { t: 'team', id: 5, cap: 'view' }, { t: 'member', id: 205, cap: 'design' }],
+    grants: [{ t: 'team', id: 9, cap: 'view' }, { t: 'team', id: 9, cap: 'create_case' }, { t: 'team', id: 3, cap: 'view' }, { t: 'team', id: 3, cap: 'operate' }, { t: 'team', id: 4, cap: 'view' }, { t: 'team', id: 4, cap: 'operate' }, { t: 'team', id: 5, cap: 'view' }, { t: 'team', id: 5, cap: 'operate' }, { t: 'member', id: 207, cap: 'view' }, { t: 'member', id: 207, cap: 'operate' }, { t: 'member', id: 205, cap: 'design' }],
     fields: [F(21, 'hang-can', 'Hàng cần', 'text'), F(22, 'so-luong', 'Số lượng', 'number'), F(23, 'so-tien', 'Số tiền dự kiến (đ)', 'number'), F(24, 'ly-do', 'Lý do', 'text'), F(25, 'can-truoc', 'Cần trước ngày', 'date'),
       F(26, 'ton-kho', 'Tồn kho', 'choice', ['Còn hàng, xuất kho', 'Hết hàng, cần mua']), F(27, 'so-po', 'Số đơn mua (PO)', 'text'), F(28, 'da-nhan-du', 'Đã nhận đủ hàng', 'boolean')],
     stages: [ST(201, 'gui', 'Gửi đề nghị', 'start', { sla: 600, fields: [SF('hang-can', 1), SF('so-luong', 1), SF('so-tien', 1), SF('ly-do', 1), SF('can-truoc')] }),
       ST(202, 'ql-duyet', 'QL chi nhánh duyệt', 'approval', { scope: 'case_branch', sla: 240 }),
-      ST(203, 'kho', 'Kho kiểm tra', 'task', { da: MA(204), sla: 600, fields: [SF('ton-kho', 1)] }),
-      ST(204, 'kt-duyet', 'Kế toán duyệt chi', 'approval', { da: MA(205), sla: 600 }),
-      ST(205, 'gd-duyet', 'Giám đốc vận hành duyệt', 'approval', { da: MA(207), sla: 600 }),
-      ST(206, 'mua', 'Mua hàng và giao', 'task', { mode: 'claim', da: TA(5), sla: 1800, fields: [SF('so-po', 1)] }),
-      ST(207, 'nhan', 'Chi nhánh nhận hàng', 'task', { mode: 'opener', sla: 600, fields: [SF('da-nhan-du', 1)] }),
+      ST(203, 'kho', 'Kho kiểm tra', 'task', { as: PE([204]), sla: 600, fields: [SF('ton-kho', 1)] }),
+      ST(204, 'kt-duyet', 'Kế toán duyệt chi', 'approval', { as: PE([205]), sla: 600 }),
+      ST(205, 'gd-duyet', 'Giám đốc vận hành duyệt', 'approval', { as: PE([207]), sla: 600 }),
+      ST(206, 'mua', 'Mua hàng và giao', 'task', { as: PE([], [5]), sla: 1800, fields: [SF('so-po', 1)] }),
+      ST(207, 'nhan', 'Chi nhánh nhận hàng', 'task', { as: PE([], [], true), sla: 600, fields: [SF('da-nhan-du', 1)] }),
       ST(208, 'xong', 'Hoàn thành', 'end')],
     edges: [E(2001, 'gui', 'ql-duyet'), E(2002, 'ql-duyet', 'kho', { cond: { field_id: 'decision', op: 'eq', value: 'approved' }, label: 'Duyệt' }), REJ(2010, 'ql-duyet', 'gui'), REJ(2011, 'kt-duyet', 'gui'), REJ(2012, 'gd-duyet', 'gui'),
       E(2003, 'kho', 'nhan', { p: 1, cond: { field_id: 26, op: 'eq', value: 'Còn hàng, xuất kho' }, label: 'Còn hàng' }), E(2004, 'kho', 'kt-duyet', { p: 2, cond: { field_id: 23, op: 'lt', value: 20000000 }, label: '< 20 triệu' }),
       E(2005, 'kho', 'gd-duyet', { p: 3, fb: true, label: '≥ 20 triệu' }), E(2006, 'kt-duyet', 'mua'), E(2007, 'gd-duyet', 'mua'), E(2008, 'mua', 'nhan'), E(2009, 'nhan', 'xong')] };
   W[3] = { id: 3, code: 'CL', name: 'Sự cố chất lượng mẫu', c: '#DC2626', ic: 'shield', active: true, creator: 208, ver: 1, pubAt: D(3, 9, 0), pubBy: 208,
-    grants: [{ t: 'team', id: 9, cap: 'create_case' }, { t: 'team', id: 6, cap: 'view' }, { t: 'team', id: 6, cap: 'operate' }, { t: 'member', id: 208, cap: 'design' }],
+    grants: [{ t: 'team', id: 9, cap: 'create_case' }, { t: 'team', id: 6, cap: 'view' }, { t: 'team', id: 6, cap: 'operate' }, { t: 'team', id: 10, cap: 'operate' }, { t: 'member', id: 208, cap: 'design' }],
     fields: [F(31, 'loai', 'Loại sự cố', 'choice', ['Mẫu tán huyết', 'Mẫu đổ, vỡ', 'Thất lạc mẫu', 'Sai thông tin khách', 'Sai nhiệt độ bảo quản', 'Khác']), F(32, 'sid', 'Mã mẫu (SID)', 'text'), F(33, 'xay-ra', 'Phát hiện lúc', 'timestamp'),
       F(34, 'phan-loai', 'Phân loại', 'choice', ['Tiền phân tích', 'Phân tích', 'Sau phân tích']), F(35, 'muc-do', 'Mức độ', 'choice', ['Nhẹ', 'Trung bình', 'Nghiêm trọng']), F(36, 'nguyen-nhan', 'Nguyên nhân gốc', 'text'), F(37, 'khac-phuc', 'Đã khắc phục', 'text')],
     stages: [ST(301, 'bao', 'Báo sự cố', 'start', { sla: 240, fields: [SF('loai', 1), SF('sid'), SF('xay-ra')] }),
-      ST(302, 'qa-ghi-nhan', 'QA ghi nhận', 'task', { mode: 'claim', da: TA(6), sla: 120, fields: [SF('phan-loai', 1), SF('muc-do', 1)] }),
-      ST(303, 'dieu-tra', 'Điều tra nguyên nhân', 'task', { mode: 'previous', sla: 1200, fields: [SF('nguyen-nhan', 1)] }),
-      ST(304, 'khac-phuc', 'Khắc phục', 'task', { scope: 'case_branch', sla: 1800, fields: [SF('khac-phuc', 1)], ck: [CI(3041, 'Đào tạo lại nhân viên liên quan'), CI(3042, 'Cập nhật SOP nếu cần', false)] }),
-      ST(305, 'qa-xac-nhan', 'QA xác nhận', 'approval', { da: MA(208), sla: 600 }), ST(306, 'xong', 'Hoàn thành', 'end')],
+      ST(302, 'qa-ghi-nhan', 'QA ghi nhận', 'task', { as: PE([], [6]), sla: 120, fields: [SF('phan-loai', 1), SF('muc-do', 1)] }),
+      ST(303, 'dieu-tra', 'Điều tra nguyên nhân', 'task', { as: PE([], [], false, true), sla: 1200, fields: [SF('nguyen-nhan', 1)] }),
+      ST(304, 'khac-phuc', 'Khắc phục', 'task', { as: PE([], [10]), scope: 'case_branch', sla: 1800, fields: [SF('khac-phuc', 1)], ck: [CI(3041, 'Đào tạo lại nhân viên liên quan'), CI(3042, 'Cập nhật SOP nếu cần', false)] }),
+      ST(305, 'qa-xac-nhan', 'QA xác nhận', 'approval', { as: PE([208]), sla: 600 }), ST(306, 'xong', 'Hoàn thành', 'end')],
     edges: [E(3001, 'bao', 'qa-ghi-nhan'), E(3002, 'qa-ghi-nhan', 'dieu-tra'), E(3003, 'dieu-tra', 'khac-phuc'), E(3004, 'khac-phuc', 'qa-xac-nhan'), E(3005, 'qa-xac-nhan', 'xong'), REJ(3006, 'qa-xac-nhan', 'bao')] };
   W[4] = { id: 4, code: 'NS', name: 'Tiếp nhận nhân viên mới', c: '#7C3AED', ic: 'userplus', active: true, creator: 209, ver: 1, pubAt: D(28, 15, 0, 10), pubBy: 209,
-    grants: [{ t: 'member', id: 209, cap: 'create_case' }, { t: 'team', id: 7, cap: 'view' }, { t: 'team', id: 7, cap: 'operate' }, { t: 'team', id: 1, cap: 'view' }, { t: 'member', id: 209, cap: 'design' }],
+    grants: [{ t: 'member', id: 209, cap: 'create_case' }, { t: 'team', id: 7, cap: 'view' }, { t: 'team', id: 7, cap: 'operate' }, { t: 'team', id: 1, cap: 'view' }, { t: 'team', id: 1, cap: 'operate' }, { t: 'team', id: 10, cap: 'operate' }, { t: 'member', id: 209, cap: 'design' }],
     fields: [F(41, 'nhan-vien', 'Nhân viên', 'text'), F(42, 'vi-tri', 'Vị trí', 'choice', ['Kỹ thuật viên lấy mẫu', 'Lễ tân', 'Điều dưỡng']), F(43, 'ngay-bat-dau', 'Ngày bắt đầu', 'date'), F(44, 'tai-khoan', 'Tài khoản đã cấp', 'text')],
     stages: [ST(401, 'ho-so', 'Hồ sơ nhân sự', 'start', { fields: [SF('nhan-vien', 1), SF('vi-tri', 1), SF('ngay-bat-dau', 1)] }),
-      ST(402, 'it', 'IT cấp tài khoản', 'task', { mode: 'claim', da: TA(1), sla: 240, fields: [SF('tai-khoan', 1)], ck: [CI(4021, 'Tài khoản Sapoche theo vị trí'), CI(4022, 'Email @diag.vn'), CI(4023, 'Vân tay máy chấm công', false)] }),
-      ST(403, 'dao-tao', 'Chi nhánh đào tạo', 'task', { scope: 'case_branch', sla: 4200, ck: [CI(4031, 'Định danh khách bằng 2 thông tin'), CI(4032, 'Lấy mẫu có người kèm: 5 ca'), CI(4033, 'Sapoche: tạo hồ sơ, in barcode, thu tiền'), CI(4034, 'An toàn sinh học và xử lý kim')] }),
-      ST(404, 'xac-nhan', 'Nhân sự xác nhận', 'approval', { da: MA(209), sla: 600 }), ST(405, 'xong', 'Hoàn thành', 'end')],
+      ST(402, 'it', 'IT cấp tài khoản', 'task', { as: PE([], [1]), sla: 240, fields: [SF('tai-khoan', 1, true, PE([209], [1]))], ck: [CI(4021, 'Tài khoản Sapoche theo vị trí'), CI(4022, 'Email @diag.vn'), CI(4023, 'Vân tay máy chấm công', false)] }),
+      ST(403, 'dao-tao', 'Chi nhánh đào tạo', 'task', { as: PE([], [10]), scope: 'case_branch', sla: 4200, ck: [CI(4031, 'Định danh khách bằng 2 thông tin'), CI(4032, 'Lấy mẫu có người kèm: 5 ca'), CI(4033, 'Sapoche: tạo hồ sơ, in barcode, thu tiền'), CI(4034, 'An toàn sinh học và xử lý kim')] }),
+      ST(404, 'xac-nhan', 'Nhân sự xác nhận', 'approval', { as: PE([209]), sla: 600 }), ST(405, 'xong', 'Hoàn thành', 'end')],
     edges: [E(4001, 'ho-so', 'it'), E(4002, 'it', 'dao-tao'), E(4003, 'dao-tao', 'xac-nhan'), E(4004, 'xac-nhan', 'xong'), REJ(4005, 'xac-nhan', 'ho-so')] };
   W[5] = { id: 5, code: 'KH', name: 'Góp ý, khiếu nại khách hàng', c: '#059669', ic: 'chat', active: false, creator: 207, ver: 1, pubAt: D(4, 11, 0), pubBy: 207,
     grants: [{ t: 'team', id: 9, cap: 'view' }, { t: 'team', id: 9, cap: 'create_case' }, { t: 'team', id: 8, cap: 'view' }, { t: 'team', id: 8, cap: 'operate' }, { t: 'member', id: 207, cap: 'design' }],
     fields: [F(51, 'loai', 'Loại', 'choice', ['Góp ý', 'Khiếu nại', 'Khen']), F(52, 'khach-noi', 'Khách nói gì', 'text'), F(53, 'sdt', 'Số điện thoại của khách', 'text'), F(54, 'can-goi-lai', 'Khách muốn được gọi lại', 'boolean')],
-    stages: [ST(501, 'ghi-nhan', 'Ghi nhận', 'start', { fields: [SF('loai', 1), SF('khach-noi', 1), SF('sdt'), SF('can-goi-lai')] }), ST(502, 'cskh', 'CSKH xử lý', 'task', { mode: 'claim', da: TA(8), sla: 240 }), ST(503, 'xong', 'Hoàn thành', 'end')],
+    stages: [ST(501, 'ghi-nhan', 'Ghi nhận', 'start', { fields: [SF('loai', 1), SF('khach-noi', 1), SF('sdt'), SF('can-goi-lai')] }), ST(502, 'cskh', 'CSKH xử lý', 'task', { as: PE([], [8]), sla: 240 }), ST(503, 'xong', 'Hoàn thành', 'end')],
     edges: [E(5001, 'ghi-nhan', 'cskh'), E(5002, 'cskh', 'xong')] };
   Object.keys(W).forEach(function (k) {
-    var w = W[k];
+    var w = W[k], s0 = w.stages.filter(function (x) { return x.kind === 'start'; })[0];
+    s0.kind = 'task'; s0.assignees = PE([], [], true);
+    w.stages.unshift(ST(s0.id - 1, 'bat-dau', 'Bắt đầu', 'start'));
+    w.edges.unshift(E(w.id * 1000, 'bat-dau', s0.key));
     w.cur = { version_no: w.ver, revision: 1, stages: w.stages, edges: w.edges, fields: w.fields };
     w.draft = null; delete w.stages; delete w.edges; delete w.fields;
   });
@@ -648,7 +675,7 @@ function caps(wid, uid) {
 }
 function can(wid, cap) { return caps(wid).indexOf(cap) >= 0; }
 var CAPN = { view: 'Xem', create_case: 'Tạo phiếu', operate: 'Điều hành', design: 'Thiết kế' };
-var CAPD = { view: 'thấy mọi phiếu của quy trình', create_case: 'mở phiếu mới', operate: 'giao lại, kết thúc phiếu bất kỳ', design: 'sửa quy trình và quyền' };
+var CAPD = { view: 'thấy mọi phiếu của quy trình', create_case: 'mở phiếu mới', operate: 'xử lý bước có tên mình', design: 'sửa quy trình và quyền, kết thúc phiếu' };
 
 /* ================= the case engine (the server rules, as the mobile mock) ================= */
 var seq = 1000;
@@ -680,21 +707,31 @@ function nextEdge(def, key, ans, dec) {
 function ev(c, type, actor, at, payload, vid) { c.events.push({ id: ++seq, event_type: type, occurred_at: at, actor: actor, visit_id: vid || null, payload: payload || {} }); }
 function lastVisitOf(c, key) { for (var i = c.visits.length - 1; i >= 0; i--) if (c.visits[i].sk === key) return c.visits[i]; return null; }
 function openVisit(c, key, at, prev) {
-  var st = stOf(c.def, key), v = { id: ++seq, sk: key, status: 'open', entered_at: at, left_at: null, due_at: st.sla_work_minutes ? workDue(at, st.sla_work_minutes) : null, member: null, team: null, ck: {}, approval: null };
+  var st = stOf(c.def, key), v = { id: ++seq, sk: key, status: 'open', entered_at: at, left_at: null, due_at: st.sla_work_minutes ? workDue(at, st.sla_work_minutes) : null, by: null, ck: {}, approval: null };
   if (st.kind === 'end') {
     v.status = 'completed'; v.left_at = at; c.visits.push(v); c.status = 'completed'; c.closed_at = at;
     ev(c, 'case.completed', null, at, { stage: st.name }); return v;
   }
-  var again = lastVisitOf(c, key);
-  if (st.kind === 'start' || st.assignment_mode === 'opener') v.member = c.by;
-  else if (again && again.member && st.kind !== 'approval') v.member = again.member; /* re-entry: back to the previous holder (mobile Q3) */
-  else if (st.assignment_scope === 'case_branch' && !st.default_assignee) v.member = BM[c.unit];
-  else if (st.assignment_mode === 'claim') v.team = st.default_assignee ? st.default_assignee.id : null;
-  else if (st.assignment_mode === 'previous') v.member = prev ? prev.member : null;
-  else if (st.default_assignee) { if (st.default_assignee.type === 'team') v.team = st.default_assignee.id; else v.member = st.default_assignee.id; }
-  if (st.kind === 'approval') v.approval = { policy: st.approval_policy || 'first', votes: [{ reviewer: v.member, status: 'pending', resolved_at: null, rationale: null }] };
+  /* who handles it comes from the stage (Visit.assignees); nobody claims or hands over */
+  v.assignees = isAuto(st) || !st.assignees ? null : clone(st.assignees);
+  v.scope = st.assignment_scope;
+  /* the flags stand for people the server resolves (they need no capability) */
+  v.flagMembers = [];
+  if (v.assignees) {
+    if (st.assignees.opener) v.flagMembers.push(c.by);
+    if (st.assignees.previous_actor) {
+      var again = lastVisitOf(c, key);
+      v.prevActor = again && again.prevActor ? again.prevActor : prev && prev.by ? prev.by : c.by;
+      if (v.flagMembers.indexOf(v.prevActor) < 0) v.flagMembers.push(v.prevActor);
+    }
+    v.flagMembers.forEach(function (m) { if (v.assignees.members.indexOf(m) < 0) v.assignees.members.push(m); });
+  }
+  if (st.kind === 'approval') {
+    var rv = v.assignees ? peopleOf(v.assignees).filter(function (m) { return v.scope !== 'case_branch' || P(m).u === c.unit; }) : [BM[c.unit]];
+    v.approval = { policy: st.approval_policy || 'first', votes: rv.map(function (m) { return { reviewer: m, status: 'pending', resolved_at: null, rationale: null }; }) };
+  }
   c.visits.push(v);
-  ev(c, 'visit.opened', null, at, { stage: st.name, to: v.member ? P(v.member).n : v.team ? data.T[v.team].n : null }, v.id);
+  ev(c, 'visit.opened', null, at, { stage: st.name, to: whoTxt(c, v) }, v.id);
   return v;
 }
 function moveOn(c, v, at, dec) {
@@ -710,17 +747,24 @@ function openCase(id, wid, by, at, title, answers, o) {
   Object.keys(answers || {}).forEach(function (k) { c.answers[k] = answers[k]; });
   data.C[id] = c;
   ev(c, 'case.opened', by, at, { title: title });
-  var start = c.def.stages.filter(function (s) { return s.kind === 'start'; })[0];
-  var v0 = openVisit(c, start.key, at, null);
-  v0.status = 'completed'; v0.left_at = at; v0.by = by;
-  ev(c, 'visit.completed', by, at, { stage: start.name }, v0.id);
-  moveOn(c, v0, at);
+  /* start passes on its own; opening the phiếu completes the opening step as the opener */
+  var e0 = nextEdge(c.def, startOf(c.def).key, c.answers);
+  var v1 = openVisit(c, e0.to_stage_key, at, null);
+  if (isOpening(c.def, stOf(c.def, v1.sk))) complete(by, c, v1, at, null);
   (o.watch || []).forEach(function (u) { c.watchers.push(u); });
   return c;
 }
 function ov(c) { return c.visits.filter(function (v) { return v.status === 'open'; }); }
-function claim(by, c, v, at) { v.member = by; ev(c, 'visit.claimed', by, at, { stage: stOf(c.def, v.sk).name }, v.id); }
-function assign(by, c, v, to, at) { v.member = to; if (v.approval) v.approval.votes[0].reviewer = to; ev(c, 'visit.assigned', by, at, { stage: stOf(c.def, v.sk).name, to: P(to).n }, v.id); }
+function peopleOf(p) { var r = []; if (!p) return r; p.members.forEach(function (m) { if (r.indexOf(m) < 0) r.push(m); }); p.teams.forEach(function (t) { if (data.T[t] && !data.T[t].del) data.T[t].m.forEach(function (m) { if (r.indexOf(m) < 0) r.push(m); }); }); return r; }
+function listed(p, u) { return !!p && (p.members.indexOf(u) >= 0 || p.teams.some(function (t) { return data.T[t] && !data.T[t].del && data.T[t].m.indexOf(u) >= 0; })); }
+function peopleTxt(p) { if (!p) return ''; return p.teams.map(function (t) { return data.T[t] ? data.T[t].n : '?'; }).concat(p.members.map(function (m) { return nm(m); })).join(', '); }
+/* who handles a visit, for list rows and step headers */
+function whoTxt(c, v) {
+  var st = stOf(c.def, v.sk);
+  if (st.kind === 'approval') return v.approval.votes.map(function (x) { return nm(x.reviewer); }).join(', ');
+  if (!v.assignees) return 'Chưa có người xử lý';
+  return peopleTxt(v.assignees) + (v.scope === 'case_branch' ? ' · ' + unitShort(c.unit) : '');
+}
 function saveAnswers(by, c, v, ans, at) { var labels = []; Object.keys(ans).forEach(function (k) { c.answers[k] = ans[k]; var f = fById(c.def, +k); if (f) labels.push(f.label); }); if (labels.length) ev(c, 'answers.saved', by, at, { fields: labels.join(', ') }, v.id); }
 function complete(by, c, v, at, ans, comment) {
   if (ans) saveAnswers(by, c, v, ans, at);
@@ -740,6 +784,9 @@ function approve(by, c, v, at, comment) {
   var vt = v.approval.votes.filter(function (x) { return x.reviewer === by; })[0];
   vt.status = 'approved'; vt.resolved_at = at; vt.rationale = comment || null;
   ev(c, 'approval.approved', by, at, { stage: stOf(c.def, v.sk).name, comment: comment || null }, v.id);
+  /* policy all: moves on once every vote that isn't cancelled is approved */
+  var left = v.approval.votes.filter(function (x) { return x.status === 'pending'; }).length;
+  if (v.approval.policy === 'all' && left) return { waiting: left };
   v.status = 'completed'; v.left_at = at; v.by = by;
   return moveOn(c, v, at, 'approved');
 }
@@ -768,46 +815,56 @@ function addFile(by, c, name, at, size) { var v = ov(c)[0] || c.visits[c.visits.
 function watch(by, c, at) { if (c.watchers.indexOf(by) < 0) { c.watchers.push(by); ev(c, 'watcher.added', by, at, { member: P(by).n }); } }
 
 /* ---------- what the API returns for the signed-in member ---------- */
-function involved(c, uid) { return c.by === uid || c.watchers.indexOf(uid) >= 0 || c.visits.some(function (v) { return v.member === uid || v.by === uid; }); }
-function mayView(c) { return can(c.wf, 'view') || involved(c, me()) || ov(c).some(function (v) { return v.team && myTeams().indexOf(v.team) >= 0; }); }
+function involved(c, uid) { return c.by === uid || c.watchers.indexOf(uid) >= 0 || c.visits.some(function (v) { return v.by === uid; }); }
+/* handling a step needs operate AND being listed (directly or via a team); case_branch also needs the case's branch */
+function mayHandle(c, v, u) {
+  u = u || me();
+  if (c.status !== 'open' || v.status !== 'open') return false;
+  var st = stOf(c.def, v.sk);
+  if (isAuto(st)) return false;
+  if (st.kind === 'approval') return v.approval.votes.some(function (x) { return x.reviewer === u && x.status === 'pending'; });
+  if (!v.assignees) return false;
+  if (v.flagMembers.indexOf(u) >= 0) return true; /* opener / previous_actor: no capability needed */
+  if (caps(c.wf, u).indexOf('operate') < 0) return false;
+  if (v.scope === 'case_branch' && P(u).u !== c.unit) return false;
+  return listed(st.assignees, u);
+}
+function mayView(c) { return can(c.wf, 'view') || involved(c, me()) || ov(c).some(function (v) { return mayHandle(c, v); }); }
 function actions(c, v) {
-  if (c.status !== 'open' || v.status !== 'open') return [];
-  var a = [], st = stOf(c.def, v.sk), u = me(), op = can(c.wf, 'operate');
-  if (st.kind === 'approval') {
-    if (v.approval.votes.some(function (x) { return x.reviewer === u && x.status === 'pending'; })) a.push('approve', 'reject');
-    if (op) a.push('assign');
-    return a;
-  }
-  if (!v.member && v.team && myTeams().indexOf(v.team) >= 0) a.push('claim');
-  if (v.member === u) { a.push('save_answers'); if (st.checklist.length) a.push('set_checklist'); a.push('complete'); if (sendBackTargets(c, v).length && st.kind !== 'start') a.push('send_back'); }
-  if (op || (v.member === u && v.team)) a.push('assign');
+  if (!mayHandle(c, v)) return [];
+  var st = stOf(c.def, v.sk);
+  if (st.kind === 'approval') return ['approve', 'reject'];
+  var a = ['save_answers'];
+  if (st.checklist.length) a.push('set_checklist');
+  a.push('complete');
+  if (!isOpening(c.def, st) && sendBackTargets(c, v).length) a.push('send_back');
   return a;
 }
 function sendBackTargets(c, v) {
   var seen = {}, r = [];
-  c.visits.forEach(function (x) { if (x !== v && x.status === 'completed' && x.sk !== v.sk && !seen[x.sk]) { var st = stOf(c.def, x.sk); if (st.kind !== 'end' && st.kind !== 'approval') { seen[x.sk] = 1; r.push({ stage_id: st.id, stage_name: st.name }); } } });
+  c.visits.forEach(function (x) { if (x !== v && x.status === 'completed' && x.sk !== v.sk && !seen[x.sk]) { var st = stOf(c.def, x.sk); if (!isAuto(st) && st.kind !== 'approval') { seen[x.sk] = 1; r.push({ stage_id: st.id, stage_name: st.name }); } } });
   return r;
 }
-function canCancel(c) { return c.status === 'open' && (c.by === me() || can(c.wf, 'operate')); }
-function handles(c) { var u = me(); return c.visits.some(function (v) { return v.member === u || v.by === u; }) || ov(c).some(function (v) { return v.team && myTeams().indexOf(v.team) >= 0; }) || can(c.wf, 'operate'); }
+/* cancel: the opener and members with design (2026-12-18) */
+function canCancel(c) { return c.status === 'open' && (c.by === me() || can(c.wf, 'design')); }
+function handles(c) { var u = me(); return c.visits.some(function (v) { return v.by === u; }) || ov(c).some(function (v) { return mayHandle(c, v); }) || can(c.wf, 'operate'); }
 function isOver(v) { return v.status === 'open' && v.due_at && v.due_at < NOW; }
 function listCases(view) {
-  var u = me(), tm = myTeams();
+  var u = me();
   return Object.keys(data.C).map(function (k) { return data.C[k]; }).filter(function (c) {
     var o = ov(c);
-    if (view === 'assigned') return o.some(function (v) { return v.member === u && stOf(c.def, v.sk).kind !== 'approval'; });
-    if (view === 'approvals') return o.some(function (v) { return v.approval && v.approval.votes.some(function (x) { return x.reviewer === u && x.status === 'pending'; }); });
-    if (view === 'team_queue') return o.some(function (v) { return !v.member && v.team && tm.indexOf(v.team) >= 0; });
+    if (view === 'assigned') return o.some(function (v) { return stOf(c.def, v.sk).kind !== 'approval' && mayHandle(c, v); });
+    if (view === 'approvals') return o.some(function (v) { return stOf(c.def, v.sk).kind === 'approval' && mayHandle(c, v); });
     if (view === 'opened') return c.by === u;
     if (view === 'watching') return c.watchers.indexOf(u) >= 0;
     return mayView(c);
   });
 }
 function counts() {
-  var a = listCases('assigned'), u = me();
-  return { assigned: a.length, approvals: listCases('approvals').length, team_queue: listCases('team_queue').length, opened: listCases('opened').filter(function (c) { return c.status === 'open'; }).length,
+  var a = listCases('assigned');
+  return { assigned: a.length, approvals: listCases('approvals').length, opened: listCases('opened').filter(function (c) { return c.status === 'open'; }).length,
     watching: listCases('watching').filter(function (c) { return c.status === 'open'; }).length,
-    overdue: a.filter(function (c) { return ov(c).some(function (v) { return v.member === u && isOver(v); }); }).length };
+    overdue: a.filter(function (c) { return ov(c).some(function (v) { return mayHandle(c, v) && isOver(v); }); }).length };
 }
 
 /* ================= seed: the mobile prototype's phiếu, replayed ================= */
@@ -817,7 +874,6 @@ function seed() {
   function tickAll(c, by, at) { var x = v(c); stOf(c.def, x.sk).checklist.forEach(function (it) { tick(by, c, x, it.id, true, at); }); }
   var sc41 = openCase(41, 1, 101, D(7, 8, 12), 'Máy in barcode quầy lấy mẫu 2 in nhãn mờ', { 11: 'Máy in barcode', 12: 'PN-IT-0087', 13: 'In mờ, máy quét không đọc được mã', 14: 'Chậm, vẫn làm được' }, { desc: 'Từ sáng 07/12 nhãn in ra mờ nửa bên phải. Lab trung tâm báo 3 ống không quét được.', watch: [103] });
   addFile(101, sc41, 'nhan-in-mo.jpg', D(7, 8, 13));
-  claim(202, sc41, v(sc41), D(7, 8, 21));
   complete(202, sc41, v(sc41), D(7, 8, 30), { 15: ['Đầu in mòn'], 16: 'Đến chi nhánh' });
   addComment(202, sc41, 'Đầu in phải lấy từ kho IT Hội sở. Chiều 09/12 em qua thay; quầy 2 tạm in ở máy quầy 1 giúp em nhé.', D(7, 9, 5));
   addComment(101, sc41, 'Dạ, tạm thời em in ở quầy 1.', D(7, 9, 12));
@@ -827,7 +883,6 @@ function seed() {
   addComment(202, sc41, 'Đã thay xong. Chị in thử vài nhãn rồi bấm hoàn thành nghiệm thu giúp em nhé.', D(9, 16, 42));
 
   var sc44 = openCase(44, 1, 101, D(9, 10, 5), 'Wi-Fi khu chờ chập chờn, khách không vào được mạng', { 11: 'Wi-Fi, mạng', 13: 'Chập chờn, hay rớt mạng', 14: 'Chậm, vẫn làm được' }, { desc: 'Khách quét QR đăng ký không vào được mạng, phải dùng 4G.', watch: [103] });
-  claim(201, sc44, v(sc44), D(9, 11, 30));
   addComment(201, sc44, 'Anh xem từ xa thấy bộ phát vẫn chạy, có thể nhiễu sóng giờ cao điểm.', D(9, 11, 40));
   sendBack(201, sc44, v(sc44), 101, 'Gửi giúp anh ảnh đo tốc độ mạng (fast.com) ở khu chờ và khu lấy mẫu, kèm giờ hay bị rớt mạng.', D(9, 11, 50));
 
@@ -835,30 +890,25 @@ function seed() {
   openCase(47, 1, 106, D(10, 9, 20), 'Màn hình gọi số thứ tự không hiện số', { 11: 'Màn hình gọi số', 13: 'Không hiện số, vẫn có tiếng gọi', 14: 'Chậm, vẫn làm được' });
 
   var sc46 = openCase(46, 1, 104, D(10, 7, 35), 'Máy tính quầy thu ngân không lên nguồn', { 11: 'Máy tính', 12: 'Q7-IT-0031', 13: 'Không lên nguồn', 14: 'Ngưng việc, ảnh hưởng mẫu hoặc khách' }, { prio: 'urgent', desc: 'Bấm nút nguồn không có đèn. Đang thu tiền bằng máy quầy lễ tân.' });
-  claim(201, sc46, v(sc46), D(10, 7, 50));
   complete(201, sc46, v(sc46), D(10, 7, 58), { 15: ['Hỏng nguồn'], 16: 'Đến chi nhánh', 19: '2026-12-10T09:30' });
   v(sc46).due_at = D(10, 9, 28);
   addComment(201, sc46, 'Anh mang bộ nguồn dự phòng qua, khoảng 9:30 tới.', D(10, 8, 0));
   addComment(104, sc46, 'Anh tới chưa ạ? Quầy lễ tân đang đông khách.', D(10, 9, 35));
 
   var sc39 = openCase(39, 1, 102, D(9, 16, 0), 'Máy tính quầy lễ tân khởi động rất chậm', { 11: 'Máy tính', 12: 'PN-IT-0042', 13: 'Chậm, treo', 14: 'Chậm, vẫn làm được' }, { desc: 'Mở máy mất 10 phút, Sapoche hay treo khi in phiếu.', watch: [103] });
-  claim(201, sc39, v(sc39), D(9, 16, 10));
   complete(201, sc39, v(sc39), D(9, 16, 20), { 15: ['Cần thay linh kiện'], 16: 'Đến chi nhánh' });
   addComment(201, sc39, 'Ổ cứng báo lỗi. Anh đặt ổ SSD, sáng nay qua thay.', D(9, 16, 25));
   addComment(201, sc39, 'Ổ HDD báo lỗi SMART. Lô máy Dell 2019 ở 4 chi nhánh cùng tuổi, đề xuất thay SSD cả lô trong quý 1.', D(9, 16, 28), true);
   addComment(102, sc39, 'Sáng mai anh qua trước 10:30 giúp em nhé, sau giờ đó đông khách.', D(9, 17, 10));
 
   var sc38 = openCase(38, 1, 108, D(9, 15, 0), 'Máy in barcode quầy 1 không nhận lệnh in', { 11: 'Máy in barcode', 12: 'CG-IT-0019', 13: 'Không in được', 14: 'Chậm, vẫn làm được' });
-  claim(201, sc38, v(sc38), D(9, 15, 20));
   complete(201, sc38, v(sc38), D(9, 15, 30), { 15: ['Cần thay linh kiện'], 16: 'Mang về Hội sở' });
   addComment(201, sc38, 'Hãng báo giá thay bo mạch 4,2 triệu, gần bằng máy mới. Anh đề xuất mua máy mới.', D(9, 16, 30));
 
   var sc36 = openCase(36, 1, 107, D(10, 7, 10), 'Tủ lạnh trữ mẫu số 2 báo 9°C', { 11: 'Tủ lạnh trữ mẫu', 13: 'Nhiệt độ trên 8°C', 14: 'Ngưng việc, ảnh hưởng mẫu hoặc khách' }, { prio: 'urgent', desc: 'Đã chuyển mẫu sang tủ số 1.' });
-  claim(203, sc36, v(sc36), D(10, 7, 20));
   complete(203, sc36, v(sc36), D(10, 7, 30), { 15: ['Cần thay linh kiện'], 16: 'Đến chi nhánh' });
 
   var sc40 = openCase(40, 1, 103, D(8, 8, 5), 'Điều hòa phòng lấy mẫu chảy nước', { 11: 'Điều hòa', 13: 'Chảy nước', 14: 'Chưa ảnh hưởng' }, { prio: 'low' });
-  claim(203, sc40, v(sc40), D(8, 8, 40));
   complete(203, sc40, v(sc40), D(8, 9, 0), { 15: ['Mạng, cáp'], 16: 'Đến chi nhánh' });
   tickAll(sc40, 203, D(8, 11, 25));
   complete(203, sc40, v(sc40), D(8, 11, 30), { 17: 'Thông ống thoát nước, vệ sinh dàn lạnh.', 18: 0 });
@@ -876,41 +926,48 @@ function seed() {
   addFile(102, ms21, 'may-do-cu.jpg', D(10, 8, 41)); addFile(102, ms21, 'bao-gia-omron.pdf', D(10, 8, 42), 180000);
 
   var cl7 = openCase(7, 3, 103, D(8, 11, 30), '3 mẫu tán huyết ca sáng 08/12', { 31: 'Mẫu tán huyết', 32: '2612-0371, 2612-0374, 2612-0380', 33: '2026-12-08T10:50' }, { desc: 'Lab trung tâm báo 3 ống EDTA tán huyết, phải lấy lại máu cho 3 khách.', watch: [101] });
-  claim(208, cl7, v(cl7), D(8, 12, 0));
   complete(208, cl7, v(cl7), D(8, 13, 10), { 34: 'Tiền phân tích', 35: 'Trung bình' });
   addComment(208, cl7, 'Ngọc Ánh xác nhận giúp giờ lấy 3 mẫu này và giờ xe tới lấy mẫu nhé.', D(9, 11, 2));
   addComment(101, cl7, 'Dạ 3 mẫu lấy lúc 7:10–7:25, xe tới 9:40 ạ.', D(9, 11, 20));
   addComment(208, cl7, 'Lô ống EDTA 2611 có thêm 2 chi nhánh báo tán huyết. Kiểm tra lô với nhà cung cấp trước khi kết luận lỗi ở chi nhánh.', D(9, 11, 40), true);
 
   var ns3 = openCase(3, 4, 209, D(1, 9, 0), 'Tiếp nhận Võ Đăng Khoa, kỹ thuật viên lấy mẫu', { 41: 'Võ Đăng Khoa', 42: 'Kỹ thuật viên lấy mẫu', 43: '2026-12-04' }, { unit: 11 });
-  claim(202, ns3, v(ns3), D(2, 10, 0));
   tickAll(ns3, 202, D(3, 9, 20));
   complete(202, ns3, v(ns3), D(3, 9, 30), { 44: 'Sapoche khoa.vo (KTV lấy mẫu), email khoa.vo@diag.vn' });
-  tick(103, ns3, v(ns3), 4031, true, D(4, 10, 0)); tick(102, ns3, v(ns3), 4033, true, D(7, 15, 0));
+  tick(103, ns3, v(ns3), 4031, true, D(4, 10, 0)); tick(103, ns3, v(ns3), 4033, true, D(7, 15, 0));
   openCase(4, 4, 209, D(9, 16, 0), 'Tiếp nhận Trần Bảo Châu, lễ tân', { 41: 'Trần Bảo Châu', 42: 'Lễ tân', 43: '2026-12-14' }, { unit: 12 });
   openCase(2, 5, 102, D(9, 18, 10), 'Khách chờ lấy máu quá lâu giờ cao điểm', { 51: 'Góp ý', 52: 'Khách đến 7:05, 7:50 mới được lấy máu, đề nghị thêm người giờ sáng.', 53: '09xx xxx 218', 54: true });
   seq = 5000;
 }
 
 /* ================= designer: graph checks and layout ================= */
-function problems(def) {
+function problems(def, wid) {
+  var w = wf(wid || S.p.wf);
   var P2 = [], st = def.stages, out = {}, starts = st.filter(function (s) { return s.kind === 'start'; });
   st.forEach(function (s) { out[s.key] = def.edges.filter(function (e) { return e.from_stage_key === s.key; }); });
   if (!starts.length) P2.push({ code: 'NO_START', message: 'Chưa có bước bắt đầu (người gửi điền biểu mẫu ở bước này).' });
   if (starts.length > 1) P2.push({ code: 'NO_START', message: 'Chỉ được một bước bắt đầu; đang có ' + starts.length + '.' });
   if (!st.some(function (s) { return s.kind === 'end'; })) P2.push({ code: 'NO_END', message: 'Chưa có bước kết thúc (Hoàn thành).' });
+  if (starts.length === 1) {
+    var o0 = out[starts[0].key];
+    if (o0.length !== 1 || o0[0].condition || o0[0].is_fallback) P2.push({ code: 'START_EDGE_INVALID', message: 'Bước bắt đầu phải dẫn tới đúng một bước, không điều kiện.', stage_key: starts[0].key });
+  }
   var seen = {};
   if (starts.length) { var q = [starts[0].key]; seen[starts[0].key] = 1; while (q.length) { var k = q.shift(); (out[k] || []).forEach(function (e) { if (!seen[e.to_stage_key]) { seen[e.to_stage_key] = 1; q.push(e.to_stage_key); } }); } }
   st.forEach(function (s) {
     var o = out[s.key];
     if (starts.length && !seen[s.key]) P2.push({ code: 'STAGE_UNREACHABLE', message: 'Bước "' + s.name + '" không có đường nào đi tới.', stage_key: s.key });
-    if (s.kind !== 'end' && !o.length) P2.push({ code: 'STAGE_NO_EXIT', message: 'Bước "' + s.name + '" chưa có đường đi tiếp.', stage_key: s.key });
+    if (s.kind !== 'end' && s.kind !== 'start' && !o.length) P2.push({ code: 'STAGE_NO_EXIT', message: 'Bước "' + s.name + '" chưa có đường đi tiếp.', stage_key: s.key });
     var fieldConds = o.filter(function (e) { return e.condition && e.condition.field_id !== 'decision'; });
     if (fieldConds.length && !o.some(function (e) { return e.is_fallback || !e.condition; })) P2.push({ code: 'DECISION_WITHOUT_FALLBACK', message: 'Bước "' + s.name + '" rẽ nhánh theo điều kiện nhưng chưa có đường mặc định khi không điều kiện nào khớp.', stage_key: s.key });
     if (s.kind === 'approval' && !o.some(function (e) { return e.condition && e.condition.field_id === 'decision' && e.condition.value === 'rejected'; }))
       P2.push({ code: 'APPROVAL_WITHOUT_REJECT_EDGE', message: 'Bước duyệt "' + s.name + '" chưa có đường "Không duyệt". Người duyệt bấm Không duyệt thì phiếu không biết quay về đâu.', stage_key: s.key });
-    if (s.kind !== 'end' && s.kind !== 'start' && ((s.assignment_mode === 'claim' && !(s.default_assignee && s.default_assignee.type === 'team')) || (s.assignment_mode === 'fixed' && !s.default_assignee && s.assignment_scope !== 'case_branch')))
-      P2.push({ code: 'ASSIGNEE_MISSING', message: 'Bước "' + s.name + '" chưa chọn ' + (s.assignment_mode === 'claim' ? 'nhóm nhận phiếu.' : 'người xử lý.'), stage_key: s.key });
+    if (isAuto(s) && s.fields.length) P2.push({ code: 'FIELDS_ON_AUTOMATIC_STAGE', message: 'Bước tự động "' + s.name + '" không có trường biểu mẫu: bỏ ' + s.fields.length + ' trường ở bước này.', stage_key: s.key });
+    var a = s.assignees;
+    if (s.kind === 'task' || (s.kind === 'approval' && a)) {
+      var ok = a && (a.opener || a.previous_actor || a.members.some(function (m) { return hasOp(w.grants, 'member', m); }) || a.teams.some(function (t) { return data.T[t] && !data.T[t].del && data.T[t].m.some(function (m) { return hasOp(w.grants, 'member', m); }); }));
+      if (!ok) P2.push({ code: 'STAGE_WITHOUT_HANDLER', message: 'Bước "' + s.name + '" chưa có ai xử lý được: tick Người gửi phiếu hoặc Người làm bước trước, hoặc chọn người, nhóm có quyền Điều hành.', stage_key: s.key });
+    }
   });
   return P2;
 }
@@ -953,26 +1010,29 @@ function openDraft(wid) {
 }
 var WS = [
   { c: 'W1', t: 'Cần xử lý', role: 'manh', go: function () { S.scr = 'list'; S.view = 'assigned'; },
-    n: ['Màn mở đầu của web, cùng ý với tab Cần xử lý của app: ba phần <b>Việc của tôi</b> (quá hạn lên đầu), <b>Chờ tôi duyệt</b>, <b>Hàng chờ nhóm</b>. Phần trống thì ẩn.', 'Hàng chờ nhóm có nút <b>Nhận</b> ngay trên dòng (<code>actions</code> có <code>claim</code>); bấm là phiếu chuyển sang Việc của tôi, không phải mở phiếu.', 'Cột Hạn bước dùng <code>due_at</code>, <code>overdue</code> của bước đang mở (<code>open_steps</code>); đỏ khi quá hạn, cam khi còn dưới 2 giờ.', 'Số trên menu là <code>GET /cases/counts</code>; đỏ khi có việc quá hạn.'],
-    api: ['user-mgt GET /api/v1/me (quyền)', 'GET /teams?mine=true', 'GET /cases/counts', 'GET /cases?view=assigned · approvals · team_queue', 'POST /cases/{id}/visits/{visit_id}/claim'] },
+    n: ['Màn mở đầu của web, cùng ý với tab Cần xử lý của app: hai phần <b>Việc của tôi</b> (quá hạn lên đầu) và <b>Chờ tôi duyệt</b>. Phần trống thì ẩn.', '<b>Việc của tôi</b> là mọi bước đang mở có tên bạn, trực tiếp hoặc qua nhóm, khi bạn có quyền Điều hành (<code>view=assigned</code>). Thêm bước có ô <b>Người gửi phiếu</b> khi bạn gửi phiếu, và ô <b>Người làm bước trước</b> khi đó là bạn: Đang sửa của ba phiếu đứng tên Đức Mạnh vì chính anh đã Tiếp nhận. Mọi người có tên đều thấy cùng một bước; không còn Nhận, Giao, hàng chờ nhóm.', 'Cột <b>Người xử lý</b> lấy từ <code>assignees</code> của bước: tên nhóm và tên người; bước của chi nhánh ghi thêm chi nhánh.', 'Cột Hạn bước dùng <code>due_at</code>, <code>overdue</code> của bước đang mở (<code>open_steps</code>); đỏ khi quá hạn, cam khi còn dưới 2 giờ.', 'Số trên menu là <code>GET /cases/counts</code>; đỏ khi có việc quá hạn.'],
+    api: ['user-mgt GET /api/v1/me (quyền)', 'GET /teams?mine=true', 'GET /cases/counts', 'GET /cases?view=assigned · approvals'] },
   { c: 'W2', t: 'Tất cả phiếu, bộ lọc', role: 'manh', go: function () { S.scr = 'list'; S.view = 'all'; S.f.wf = 1; S.f.status = ''; },
     n: ['Chỉ web có <b>Tất cả phiếu</b>: mọi phiếu người dùng được xem (quyền <code>view</code> của quy trình, hoặc có liên quan).', 'Bộ lọc khớp tham số API: quy trình, trạng thái (Đang chạy, Hoàn thành, Thất bại = <code>cancelled</code>), ưu tiên, chỉ quá hạn, tìm theo tiêu đề và mã.', 'Mã phiếu là mã quy trình và giờ tạo (<code>SC-261210075200</code>), giống app. Bộ lọc lưu sẵn và xuất Excel để GĐ2.'],
     api: ['GET /cases?view=all&workflow_id=&status=&priority=&overdue=&q=', 'GET /workflows'] },
   { c: 'W3', t: 'Chi tiết phiếu: bước đang làm', role: 'manh', go: function () { S.scr = 'case'; S.p = { id: 39 }; },
-    n: ['Bên trái: các bước đã qua và bước còn lại, rồi <b>khung bước đang mở</b> với biểu mẫu, việc cần làm và nút. Bên phải: Trao đổi và Lịch sử luôn mở.', 'Nút chỉ hiện khi có trong <code>actions</code> của bước: ở đây Lưu, Trả lại, Chuyển người xử lý, Hoàn thành bước. Không tự tính quyền.', 'Bấm Hoàn thành khi thiếu trường bắt buộc hoặc việc cần làm bắt buộc: tô đỏ, tô vàng theo <code>REQUIRED_FIELDS_MISSING</code>, <code>CHECKLIST_INCOMPLETE</code>. Thử bấm khi chưa điền Kết quả xử lý.', 'Ghi chú nội bộ (viền cam) chỉ người xử lý thấy. Web đoán ai được viết nội bộ như app (câu hỏi 1 của mobile).'],
-    api: ['GET /cases/{id}', 'PUT …/visits/{visit_id}/answers', 'PUT …/checklist/{item_id}', 'POST …/complete · send-back · assign', 'GET/POST /cases/{id}/comments', 'GET /cases/{id}/timeline'] },
+    n: ['Bên trái: các bước đã qua và bước còn lại, rồi <b>khung bước đang mở</b> với biểu mẫu, việc cần làm và nút. Bên phải: Trao đổi và Lịch sử luôn mở.', 'Nút chỉ hiện khi có trong <code>actions</code> của bước: ở đây Lưu, Trả lại, Hoàn thành bước. Không còn Nhận hay Chuyển người xử lý; không tự tính quyền.', 'Đầu khung bước ghi <b>Người xử lý</b> từ <code>assignees</code>; bước đã qua ghi người hoàn thành (<code>completed_by</code>) trong Thông tin phiếu và Lịch sử.', 'Bấm Hoàn thành khi thiếu trường bắt buộc hoặc việc cần làm bắt buộc: tô đỏ, tô vàng theo <code>REQUIRED_FIELDS_MISSING</code>, <code>CHECKLIST_INCOMPLETE</code>. Thử bấm khi chưa điền Kết quả xử lý.', 'Ghi chú nội bộ (viền cam) chỉ người xử lý thấy. Web đoán ai được viết nội bộ như app (câu hỏi 1 của mobile).'],
+    api: ['GET /cases/{id}', 'PUT …/visits/{visit_id}/answers', 'PUT …/checklist/{item_id}', 'POST …/complete · send-back', 'GET/POST /cases/{id}/comments', 'GET /cases/{id}/timeline'] },
+  { c: 'W3b', t: 'Hai người cùng xử lý một bước', role: 'manh', go: function () { S.scr = 'case'; S.p = { id: 45 }; S.race = true; S.form = { 15: ['Kẹt giấy, trục cuốn mòn'], 16: 'Đến chi nhánh' }; },
+    n: ['Bước Tiếp nhận liệt kê Nhóm IT: Đức Mạnh và Hữu Phước cùng thấy, cùng làm được. Không ai phải Nhận trước.', 'Bấm <b>Hoàn thành bước</b>: Hữu Phước đã bấm trước một phút, server trả <code>409 VISIT_NOT_OPEN</code>. Web báo "Phiếu đã chuyển bước. Đang tải lại." rồi tải lại phiếu; bước Tiếp nhận ghi Hữu Phước hoàn thành, và bước Đang sửa (Người làm bước trước) giờ là của Hữu Phước.', 'Trước đây <code>ALREADY_CLAIMED</code> chặn từ lúc Nhận; giờ hai người có thể cùng điền một lúc và người sau mất phần đã điền. Nên báo trước "Hữu Phước đang xem bước này"? Để GĐ2.'],
+    api: ['POST …/complete → 409 VISIT_NOT_OPEN', 'GET /cases/{id}'] },
   { c: 'W4', t: 'Duyệt hoặc Không duyệt', role: 'huy', go: function () { S.scr = 'case'; S.p = { id: 21 }; },
-    n: ['Bước duyệt có hai nút: <b>Duyệt</b> (ghi chú không bắt buộc) và <b>Không duyệt</b> (bắt buộc lý do). Không có "Từ chối → Thất bại" ở bước duyệt, như app.', 'Không duyệt đi theo đường "Không duyệt" của quy trình, thường về người gửi; nút ghi rõ "Trả lại cho Minh Tâm". Người gửi sửa rồi gửi lại, hoặc tự kết thúc.', 'Quốc Huy không có quyền Điều hành nên không có Kết thúc phiếu; người gửi và người có <code>operate</code> mới có (<code>can_cancel</code>).'],
+    n: ['Bước duyệt có hai nút: <b>Duyệt</b> (ghi chú không bắt buộc) và <b>Không duyệt</b> (bắt buộc lý do). Không có "Từ chối → Thất bại" ở bước duyệt, như app.', 'Không duyệt đi theo đường "Không duyệt" của quy trình, thường về người gửi; nút ghi rõ "Trả lại cho Minh Tâm". Người gửi sửa rồi gửi lại, hoặc tự kết thúc.', 'Kết thúc phiếu chỉ người gửi và người có <code>design</code> mới có (<code>can_cancel</code>, từ 18/12). Quốc Huy chỉ duyệt nên không thấy nút; người xử lý bước dùng Không duyệt hoặc Trả lại.', 'Không duyệt về <b>bước mở phiếu</b> Gửi đề nghị của Minh Tâm (ô Người gửi phiếu): sửa rồi gửi lại.', 'Người duyệt cố định lúc bước mở, mỗi người một phiếu bầu; bước duyệt của chi nhánh đi tới quản lý chi nhánh của phiếu. Cách duyệt "tất cả" bỏ qua phiếu bầu đã hủy (người rời nhóm, mất quyền).'],
     api: ['POST …/approve', 'POST …/reject (rationale)', 'GET /cases?view=approvals'] },
   { c: 'W5', t: 'Tạo phiếu trên web', role: 'huy', go: function () { S.scr = 'create'; S.p = { wf: 1 }; S.form = {}; },
-    n: ['Chỉ hiện quy trình người dùng được tạo phiếu (<code>capability=create_case</code>); quy trình tạm dừng hiện mờ, có ghi chú.', 'Biểu mẫu là các trường của bước bắt đầu, vẽ theo <code>field_type</code>. Thiếu trường bắt buộc thì tô đỏ, như lỗi <code>400 VALIDATION_FAILED</code> với <code>fields</code>.', 'Ảnh, tệp tải lên sau khi tạo phiếu (lấy upload URL, PUT lên kho, ghi nhận), không tạo lại phiếu nếu tải lỗi. Mỗi lần bấm Gửi một <code>Idempotency-Key</code>.'],
+    n: ['Chỉ hiện quy trình người dùng được tạo phiếu (<code>capability=create_case</code>); quy trình tạm dừng hiện mờ, có ghi chú.', 'Biểu mẫu là các trường của <b>bước mở phiếu</b> (<code>opening_stage_id</code>: bước việc ngay sau bước bắt đầu có ô Người gửi phiếu), vẽ theo <code>field_type</code>. Gửi phiếu là hoàn thành bước đó; không có bước mở phiếu thì chỉ có tiêu đề, mô tả, ưu tiên. Thiếu trường bắt buộc thì tô đỏ, như lỗi <code>400 VALIDATION_FAILED</code> với <code>fields</code>.', 'Ảnh, tệp tải lên sau khi tạo phiếu (lấy upload URL, PUT lên kho, ghi nhận), không tạo lại phiếu nếu tải lỗi. Mỗi lần bấm Gửi một <code>Idempotency-Key</code>.'],
     api: ['GET /workflows?capability=create_case', 'GET /workflows/{id}/current-version', 'POST /cases', 'POST /cases/{id}/files/upload-url → PUT → POST /cases/{id}/files'] },
   { c: 'W6', t: 'Danh sách quy trình', role: 'manh', go: function () { S.scr = 'wfs'; },
-    n: ['Mỗi quy trình: bản đang dùng, có nháp chưa, đang dùng hay tạm dừng, số phiếu đang chạy và <b>quyền của bạn</b> (<code>capabilities</code>).', 'Thiết kế, Quyền, Tạm dừng chỉ hiện với quy trình bạn có <code>design</code>. Tạm dừng: phiếu đang chạy vẫn chạy, không nhận phiếu mới (<code>PATCH is_active</code>).', 'Nút <b>Tạo quy trình</b> theo quyền ERP <code>create_workflow</code>, không theo quyền từng quy trình.'],
+    n: ['Mỗi quy trình: bản đang dùng, có nháp chưa, đang dùng hay tạm dừng, số phiếu đang chạy và <b>quyền của bạn</b> (<code>capabilities</code>).', 'Thiết kế, Quyền, Tạm dừng chỉ hiện với quy trình bạn có <code>design</code>. Tạm dừng: phiếu đang chạy vẫn chạy, không nhận phiếu mới (<code>PATCH is_active</code>).', 'Nút <b>Tạo quy trình</b> theo quyền ERP <code>erp_workflow:create</code>, không theo quyền từng quy trình.'],
     api: ['GET /workflows?include_inactive=true', 'PATCH /workflows/{id}', 'POST /workflows'] },
   { c: 'W7', t: 'Thiết kế: bước và đường đi', role: 'manh', go: function () { openDraft(1); S.scr = 'design'; S.p = { wf: 1 }; S.dz = { tab: 'flow', sel: { t: 'stage', k: 'dang-sua' } }; },
-    n: ['Sơ đồ vẽ từ <code>stages</code> và <code>edges</code> của bản nháp. Bấm một bước để sửa bên phải: tên, loại (bắt đầu, việc, duyệt, kết thúc), ai xử lý, hạn bước, trường biểu mẫu (sửa được, bắt buộc), việc cần làm.', 'Ai xử lý theo <code>assignment_mode</code>: Chọn khi chuyển, Một người cố định, Hàng chờ nhóm, Người làm bước trước. "Người gửi phiếu" chưa có trong API (câu hỏi 1).', 'Mọi thay đổi chỉ ở bản nháp; <b>Lưu nháp</b> gửi cả định nghĩa kèm <code>revision</code>. Phiếu đang chạy giữ bản cũ.', 'Mỗi mục có <code>key</code> do web đặt (vd <code>dang-sua</code>) để nối bước mới trước khi có id.'],
-    api: ['GET /workflows/{id}/draft (404 NO_DRAFT → POST …/draft)', 'PUT /workflows/{id}/draft', 'GET /members, GET /teams (chọn người xử lý)'] },
+    n: ['Sơ đồ vẽ từ <code>stages</code> và <code>edges</code> của bản nháp. Bấm một bước để sửa bên phải: tên, loại (bắt đầu, việc, duyệt, kết thúc), ai xử lý, hạn bước, trường biểu mẫu (sửa được, bắt buộc), việc cần làm.', '<b>Người xử lý</b> là danh sách người và nhóm (<code>assignees</code>), chọn nhiều; ai có tên đều làm được, cần thêm quyền Điều hành (thiếu thì có cảnh báo). Bật "Chỉ người cùng chi nhánh" là <code>case_branch</code>. Bước duyệt chọn quản lý chi nhánh của phiếu (không danh sách) hoặc người duyệt cụ thể.', 'Mỗi trường ở bước có <b>Ai được xem</b> (<code>viewers</code>): để trống là mọi người xem được bước. Ví dụ: Tài khoản đã cấp ở quy trình Tiếp nhận nhân viên mới chỉ Nhóm IT và Ngọc Sơn xem.', 'Hai ô tick <b>Người gửi phiếu</b> (<code>opener</code>) và <b>Người làm bước trước</b> (<code>previous_actor</code>), không cần quyền: Nghiệm thu là người gửi; Đang sửa là người đã Tiếp nhận (bị trả lại thì vẫn người đó). Lưu dạng <code>{member_ids, team_ids, opener, previous_actor}</code>; hợp lệ khi có danh sách hoặc một ô được tick.', 'Bước <b>Bắt đầu</b>, Kết thúc là bước tự động, không người xử lý, không trường. Gửi yêu cầu là <b>bước mở phiếu</b> (nhãn "Mở phiếu" trên sơ đồ): trường của nó là biểu mẫu Tạo phiếu.', 'Mọi thay đổi chỉ ở bản nháp; <b>Lưu nháp</b> gửi cả định nghĩa kèm <code>revision</code>. Phiếu đang chạy giữ bản cũ.', 'Mỗi mục có <code>key</code> do web đặt (vd <code>dang-sua</code>) để nối bước mới trước khi có id.'],
+    api: ['GET /workflows/{id}/draft (404 NO_DRAFT → POST …/draft)', 'PUT /workflows/{id}/draft', 'GET /members, GET /teams (chọn người xử lý, người xem)'] },
   { c: 'W8', t: 'Thiết kế: điều kiện rẽ nhánh', role: 'manh', go: function () { openDraft(1); S.scr = 'design'; S.p = { wf: 1 }; S.dz = { tab: 'flow', sel: { t: 'edge', k: 'e1001' } }; },
     n: ['Bấm một mũi tên để sửa đường đi: bước đích, thứ tự thử (<code>priority</code>, nhỏ thử trước), điều kiện theo trường biểu mẫu, hoặc <b>đường mặc định</b> (<code>is_fallback</code>) khi không điều kiện nào khớp.', 'Ví dụ: Thiết bị thuộc tủ lạnh, điều hòa, thiết bị lấy mẫu thì sang Tiếp nhận (Bảo trì); còn lại sang Nhóm IT.', 'Bước duyệt rẽ theo kết quả: <code>{"field_id": "decision", "value": "approved" | "rejected"}</code>. GĐ1 web dựng một điều kiện mỗi đường; nhóm "tất cả / một trong" (<code>all</code>, <code>any</code>) để sau.'],
     api: ['PUT /workflows/{id}/draft (edges[].condition, priority, is_fallback, label)'] },
@@ -982,27 +1042,27 @@ var WS = [
   { c: 'W10', t: 'Xuất bản bị chặn', role: 'manh', go: function () {
       var d = openDraft(1);
       if (!stOf(d, 'duyet-chi-phi')) {
-        d.stages.splice(4, 0, ST(9001, 'duyet-chi-phi', 'Duyệt chi phí sửa', 'approval', { scope: 'case_branch', sla: 240 }));
+        d.stages.splice(5, 0, ST(9001, 'duyet-chi-phi', 'Duyệt chi phí sửa', 'approval', { scope: 'case_branch', sla: 240 }));
         d.edges = d.edges.filter(function (e) { return e.key !== 'e1005'; });
         d.edges.push(E(9002, 'dang-sua', 'duyet-chi-phi', { p: 1, cond: { field_id: 18, op: 'gte', value: 2000000 }, label: '≥ 2 triệu' }), E(9003, 'dang-sua', 'nghiem-thu', { p: 2, fb: true, label: 'Dưới 2 triệu' }), E(9004, 'duyet-chi-phi', 'nghiem-thu', { cond: { field_id: 'decision', op: 'eq', value: 'approved' }, label: 'Duyệt' }));
         d.revision++;
       }
       S.scr = 'design'; S.p = { wf: 1 }; S.dz = { tab: 'flow', sel: { t: 'stage', k: 'duyet-chi-phi' }, probs: problems(d), tried: true };
     },
-    n: ['Đức Mạnh thêm bước <b>Duyệt chi phí sửa</b> (chi phí từ 2 triệu thì quản lý chi nhánh duyệt) nhưng quên đường "Không duyệt". Bấm Xuất bản: server trả <code>422 PUBLISH_INVALID</code> với <code>details.problems</code>.', 'Mỗi lỗi một dòng, bấm vào thì chọn đúng bước trên sơ đồ (<code>stage_key</code>), bước lỗi viền đỏ. Lỗi ở đây là <code>APPROVAL_WITHOUT_REJECT_EDGE</code>.', 'Bấm <b>Thêm đường Không duyệt</b> rồi chọn bước đích (mặc định về bước bắt đầu, tức người gửi), Lưu nháp, Xuất bản lại: thành bản 4, phiếu đang chạy giữ bản 3.'],
+    n: ['Đức Mạnh thêm bước <b>Duyệt chi phí sửa</b> (chi phí từ 2 triệu thì quản lý chi nhánh duyệt) nhưng quên đường "Không duyệt". Bấm Xuất bản: server trả <code>422 PUBLISH_INVALID</code> với <code>details.problems</code>.', 'Mỗi lỗi một dòng, bấm vào thì chọn đúng bước trên sơ đồ (<code>stage_key</code>), bước lỗi viền đỏ. Lỗi ở đây là <code>APPROVAL_WITHOUT_REJECT_EDGE</code>.', 'Bấm <b>Thêm đường Không duyệt</b> rồi chọn bước đích (mặc định về bước mở phiếu, tức người gửi), Lưu nháp, Xuất bản lại: thành bản 4, phiếu đang chạy giữ bản 3.'],
     api: ['POST /workflows/{id}/draft/publish (revision) → 200 hoặc 422 PUBLISH_INVALID'] },
   { c: 'W11', t: 'Lưu nháp trùng người khác', role: 'manh', go: function () { var d = openDraft(1); stOf(d, 'tiep-nhan').sla_work_minutes = 90; S.scr = 'design'; S.p = { wf: 1 }; S.dz = { tab: 'flow', sel: { t: 'stage', k: 'tiep-nhan' }, dirty: true, conflict: true }; },
     n: ['Hai người cùng sửa một bản nháp: Hữu Phước vừa lưu trước. Bấm <b>Lưu nháp</b>: server trả <code>409 DRAFT_CHANGED</code> vì <code>revision</code> đã đổi.', 'Web không ghi đè: hỏi tải lại bản nháp mới (mất thay đổi của mình) hay ở lại để chép tay. GĐ1 không gộp tự động.'],
     api: ['PUT /workflows/{id}/draft → 409 DRAFT_CHANGED', 'GET /workflows/{id}/draft'] },
   { c: 'W12', t: 'Quyền của quy trình', role: 'manh', go: function () { S.scr = 'design'; S.p = { wf: 1 }; S.dz = { tab: 'grants', sel: null }; S.gr = null; },
-    n: ['Bảng người hoặc nhóm × bốn quyền: <b>Xem</b>, <b>Tạo phiếu</b>, <b>Điều hành</b>, <b>Thiết kế</b>. Lưu là thay cả danh sách (<code>PUT grants</code>); dòng bỏ đi là thu quyền.', 'Người tạo quy trình luôn có Thiết kế (ô khóa). Xử lý một bước không cần quyền ở đây: người giữ bước hoặc ở trong nhóm là đủ.', 'Quyền áp dụng ngay, không cần xuất bản.'],
+    n: ['Bảng người hoặc nhóm × bốn quyền: <b>Xem</b>, <b>Tạo phiếu</b>, <b>Điều hành</b>, <b>Thiết kế</b>. Lưu là thay cả danh sách (<code>PUT grants</code>); dòng bỏ đi là thu quyền.', 'Người tạo quy trình luôn có Thiết kế (ô khóa).', 'Người hoặc nhóm có tên ở <b>Người xử lý</b> của bước cần thêm <b>Điều hành</b> mới làm được bước; thiếu thì trang ghi tên ra. Thử bỏ ô Điều hành của Nhóm IT: Tiếp nhận không còn ai làm được (cảnh báo ở đây, <code>STAGE_WITHOUT_HANDLER</code> khi xuất bản). Hai ô Người gửi phiếu, Người làm bước trước không cần quyền.', 'Kết thúc phiếu giờ thuộc Thiết kế (và người gửi), không thuộc Điều hành.', 'Quyền áp dụng ngay, không cần xuất bản.'],
     api: ['GET /workflows/{id}/grants', 'PUT /workflows/{id}/grants', 'GET /members?q=, GET /teams'] },
   { c: 'W13', t: 'Quy trình khi chỉ được xem', role: 'huy', go: function () { S.scr = 'wfs'; },
-    n: ['Quốc Huy có quyền ERP <code>view</code> nhưng không <code>create_workflow</code>: không có nút Tạo quy trình, không thấy mục Nhóm.', 'Với từng quy trình, cột Quyền của bạn ghi rõ được gì; không có Thiết kế thì chỉ xem được sơ đồ bản đang dùng, không sửa.'],
+    n: ['Quốc Huy có quyền ERP <code>erp_workflow:read</code> nhưng không <code>erp_workflow:create</code>: không có nút Tạo quy trình; không có quyền nào của <code>erp_workflow_team</code> nên không thấy mục Nhóm.', 'Với từng quy trình, cột Quyền của bạn ghi rõ được gì; không có Thiết kế thì chỉ xem được sơ đồ bản đang dùng, không sửa.'],
     api: ['GET /me (permissions)', 'GET /workflows (capabilities)'] },
   { c: 'W14', t: 'Nhóm và thành viên', role: 'son', go: function () { S.scr = 'teams'; S.team = 1; },
-    n: ['Nhóm dùng cho hàng chờ (bước "Hàng chờ nhóm") và để cấp quyền theo nhóm. Chỉ người có quyền ERP <code>manage_teams</code> thấy mục này.', 'Bớt người khỏi nhóm: bước họ đã nhận vẫn ở lại với họ. Xóa nhóm là xóa mềm; quy trình còn dùng nhóm thì nên chặn (chưa có trong hợp đồng).', 'Nhóm "Phòng CSKH" chưa có ai: phiếu Góp ý đang nằm ở hàng chờ không ai nhận.'],
-    api: ['GET /teams, GET /teams/{id}', 'POST /teams, PATCH /teams/{id}, DELETE /teams/{id}', 'POST /teams/{id}/members, DELETE /teams/{id}/members/{member_id}', 'GET /members?q='] },
+    n: ['Nhóm dùng để liệt kê người xử lý bước, người được xem trường, và để cấp quyền theo nhóm. Mục này hiện khi có ít nhất một quyền ERP của module <code>erp_workflow_team</code>; từng nút theo từng quyền: Tạo nhóm cần <code>create</code>, đổi tên, đơn vị, thêm, bớt thành viên cần <code>update</code>, Xóa nhóm cần <code>delete</code>. Không có <code>update</code> thì tên, đơn vị chỉ xem.', 'Bớt người khỏi nhóm: các bước liệt kê nhóm thôi tính người đó ngay. Xóa nhóm là xóa mềm; quy trình còn dùng nhóm thì nên chặn (chưa có trong hợp đồng).', 'Nhóm "Phòng CSKH" chưa có ai: bước CSKH xử lý của phiếu Góp ý không ai làm được.', 'Nhóm "Quản lý chi nhánh" là nhóm mới của prototype: bước Khắc phục, Chi nhánh đào tạo liệt kê nhóm này kèm "cùng chi nhánh", thay cho người quản lý chi nhánh của phiếu (hợp đồng chỉ còn cách này cho bước việc).'],
+    api: ['GET /teams, GET /teams/{id}', 'POST /teams (erp_workflow_team:create)', 'PATCH /teams/{id} (update)', 'DELETE /teams/{id} (delete)', 'POST /teams/{id}/members, DELETE /teams/{id}/members/{member_id} (update)', 'GET /members?q='] },
   { c: 'W15', t: 'Tạo quy trình mới', role: 'son', go: function () { S.scr = 'wfs'; S.modal = 'newwf'; S.mf = { code: '', name: '' }; },
     n: ['Chỉ cần mã (dùng làm đầu mã phiếu, tối đa 32 ký tự) và tên. Server tạo quy trình với bản nháp trống; người tạo có quyền Thiết kế.', 'Mở thẳng trình thiết kế với sơ đồ trống. Bấm Xuất bản ngay sẽ thấy lỗi NO_START, NO_END.'],
     api: ['POST /workflows (workflow_code, name)', 'GET /workflows/{id}/draft'] }
@@ -1037,13 +1097,13 @@ function sidebar() {
   var c = counts(), rail = S.scr === 'design', L = S.scr === 'list' || S.scr === 'case';
   var h = '<nav class="side' + (rail ? ' rail' : '') + '">';
   if (!rail) h += '<div class="nav-h" style="padding-top:2px">Phiếu</div>';
-  h += navItem('view', 'assigned', 'Cần xử lý', 'inbox', c.assigned + c.approvals + c.team_queue, c.overdue > 0, L && S.view === 'assigned');
+  h += navItem('view', 'assigned', 'Cần xử lý', 'inbox', c.assigned + c.approvals, c.overdue > 0, L && S.view === 'assigned');
   h += navItem('view', 'opened', 'Tôi gửi', 'send2', c.opened, false, L && S.view === 'opened');
   h += navItem('view', 'watching', 'Theo dõi', 'eye', c.watching, false, L && S.view === 'watching');
   h += navItem('view', 'all', 'Tất cả phiếu', 'list', 0, false, L && S.view === 'all');
   if (!rail) h += '<div class="nav-h">Quản lý</div>';
   h += navItem('go', 'wfs', 'Quy trình', 'flow', 0, false, S.scr === 'wfs' || S.scr === 'design');
-  if (erp('manage_teams')) h += navItem('go', 'teams', 'Nhóm', 'users', 0, false, S.scr === 'teams');
+  if (erpTeam()) h += navItem('go', 'teams', 'Nhóm', 'users', 0, false, S.scr === 'teams');
   if (!rail) h += '<div class="nav-h">Giai đoạn 2</div><span class="nav-i off">' + ic('board', 18) + 'Bảng theo bước<span class="gd">GĐ2</span></span><span class="nav-i off">' + ic('chart', 18) + 'Báo cáo<span class="gd">GĐ2</span></span>';
   return h + '</nav>';
 }
@@ -1061,13 +1121,12 @@ function dueChip(v) {
   if (ms < 7200000) return '<span class="chip c-soon">' + ic('clock', 12, '#8A4B00', 2.4) + 'Còn ' + dur(ms) + '</span>';
   return '<span class="t13 nw">' + when(v.due_at) + '</span>';
 }
-function holder(v) {
-  if (v.member) return '<span class="who">' + av(v.member, 22) + '<span class="ell">' + esc(nm(v.member)) + '</span></span>';
-  if (v.team) return '<span class="who warn">' + ic('users', 14) + '<span class="ell">' + esc(data.T[v.team].n) + '</span></span>';
-  return '<span class="t12">Chưa giao</span>';
+function holder(c, v) {
+  var st = stOf(c.def, v.sk), one = st.kind === 'approval' && v.approval.votes.length === 1 ? v.approval.votes[0].reviewer : v.assignees && !v.assignees.teams.length && v.assignees.members.length === 1 ? v.assignees.members[0] : null;
+  return '<span class="who' + (mayHandle(c, v) ? '' : '') + '" title="' + esc(whoTxt(c, v)) + '">' + (one ? av(one, 22) : ic('users', 14)) + '<span class="ell">' + esc(whoTxt(c, v)) + '</span></span>';
 }
 function statusChip(c) { return c.status === 'completed' ? '<span class="chip c-completed">' + ic('check', 12, '#0C7640', 3) + 'Hoàn thành</span>' : c.status === 'cancelled' ? '<span class="chip c-cancelled">Thất bại</span>' : '<span class="chip c-open">Đang chạy</span>'; }
-function mainVisit(c) { var o = ov(c), u = me(); return o.filter(function (v) { return v.member === u; })[0] || o[0] || null; }
+function mainVisit(c) { var o = ov(c); return o.filter(function (v) { return mayHandle(c, v); })[0] || o[0] || null; }
 function fmtVal(f, v) {
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '<span class="t13">—</span>';
   switch (f.field_type) {
@@ -1086,12 +1145,12 @@ function emptyRow(n, txt) { return '<tr><td colspan="' + n + '" style="height:90
 function caseRow(c, ctx) {
   var v = mainVisit(c), st = v ? stOf(c.def, v.sk) : null, a = v ? actions(c, v) : [];
   var stepCell = c.status === 'open' && v ? '<div class="ttl ell" style="font-size:13.5px">' + esc(st.name) + '</div>' + (v.backFrom ? '<div class="mut red">' + ic('undo', 12, '#B42318') + 'bị trả lại</div>' : v.rejected ? '<div class="mut red">' + ic('undo', 12, '#B42318') + 'không duyệt</div>' : '') : statusChip(c);
-  var whoCell = c.status === 'open' && v ? (a.indexOf('claim') >= 0 && ctx === 'queue' ? '<button class="claim" data-act="claim" data-id="' + c.id + '" data-v="' + v.id + '">' + ic('check', 14, '#fff', 2.6) + 'Nhận</button>' : holder(v)) : '<span class="t12">' + (c.closed_at ? when(c.closed_at) : '') + '</span>';
+  var whoCell = c.status === 'open' && v ? holder(c, v) : '<span class="t12">' + (c.closed_at ? when(c.closed_at) : '') + '</span>';
   return '<tr class="rw" data-act="case" data-id="' + c.id + '"><td><div class="row" style="gap:10px">' + wic(c.wf, 30) + '<div class="col"><div class="ttl ell">' + esc(c.title) + '</div><div class="mut"><span class="code">' + c.code + '</span>' + (c.comments.length ? '· ' + ic('chat', 12) + c.comments.length : '') + (c.files.length ? ' · ' + ic('clip', 12) + c.files.length : '') + '</div></div></div></td>' +
     '<td>' + stepCell + '</td><td>' + whoCell + '</td><td>' + (c.status === 'open' && v ? dueChip(v) : '<span class="t12">—</span>') + '</td><td>' + prio(c.priority) + '</td><td><span class="row" style="gap:6px">' + unitTag(c.unit) + '<span class="t13 ell">' + esc(P(c.by).s) + '</span></span></td></tr>';
 }
 function caseTable(list, ctx) {
-  return '<table class="tb">' + cols([null, 180, 160, 150, 80, 150]) + '<thead><tr><th>Phiếu</th><th>Bước hiện tại</th><th>Người giữ</th><th>Hạn bước</th><th>Ưu tiên</th><th>Chi nhánh · người gửi</th></tr></thead><tbody>' +
+  return '<table class="tb">' + cols([null, 180, 160, 150, 80, 150]) + '<thead><tr><th>Phiếu</th><th>Bước hiện tại</th><th>Người xử lý</th><th>Hạn bước</th><th>Ưu tiên</th><th>Chi nhánh · người gửi</th></tr></thead><tbody>' +
     (list.length ? list.map(function (c) { return caseRow(c, ctx); }).join('') : emptyRow(6, 'Không có phiếu nào khớp bộ lọc.')) + '</tbody></table>';
 }
 function byDue(a, b) { var va = mainVisit(a), vb = mainVisit(b); return ((va && va.due_at) || 9e15) - ((vb && vb.due_at) || 9e15); }
@@ -1109,15 +1168,14 @@ function applyF(list) {
 }
 function scrList() {
   var c = counts(), h = '<div class="content">', v = S.view;
-  var TT = { assigned: ['Cần xử lý', 'Phiếu đang đến lượt bạn, chờ bạn duyệt và hàng chờ của nhóm bạn'], opened: ['Tôi gửi', 'Phiếu bạn đã gửi'], watching: ['Theo dõi', 'Phiếu bạn theo dõi, không phải xử lý'], all: ['Tất cả phiếu', 'Mọi phiếu bạn được xem'] };
+  var TT = { assigned: ['Cần xử lý', 'Bước có tên bạn hoặc nhóm bạn, và phiếu chờ bạn duyệt'], opened: ['Tôi gửi', 'Phiếu bạn đã gửi'], watching: ['Theo dõi', 'Phiếu bạn theo dõi, không phải xử lý'], all: ['Tất cả phiếu', 'Mọi phiếu bạn được xem'] };
   h += '<div class="ch"><div><h1>' + TT[v][0] + '</h1><div class="sub">' + TT[v][1] + '</div></div></div>';
   if (v === 'assigned') {
-    var mine = listCases('assigned').sort(byDue), apv = listCases('approvals').sort(byDue), q = listCases('team_queue').sort(byDue);
-    var any = mine.length + apv.length + q.length;
+    var mine = listCases('assigned').sort(byDue), apv = listCases('approvals').sort(byDue);
+    var any = mine.length + apv.length;
     if (!any) h += '<div class="box"><div class="empty">' + ic('check', 30, '#12A150', 2.4) + '<span class="b">Không có phiếu nào cần bạn xử lý</span><span>Phiếu đến lượt bạn hoặc chờ bạn duyệt sẽ hiện ở đây.</span></div></div>';
-    if (mine.length) h += '<div class="box"><div class="bx-h">' + ic('user', 16) + 'Việc của tôi <span class="t13">' + mine.length + '</span>' + (c.overdue ? '<span class="chip c-over" style="margin-left:4px">' + c.overdue + ' quá hạn</span>' : '') + '</div>' + caseTable(mine, 'mine') + '</div>';
+    if (mine.length) h += '<div class="box"><div class="bx-h">' + ic('user', 16) + 'Việc của tôi <span class="t13">' + mine.length + '</span><span class="t12" style="font-weight:500">· mọi người có tên ở bước đều thấy bước đó; ai Hoàn thành trước thì phiếu chuyển bước</span>' + (c.overdue ? '<span class="chip c-over" style="margin-left:4px">' + c.overdue + ' quá hạn</span>' : '') + '</div>' + caseTable(mine, 'mine') + '</div>';
     if (apv.length) h += '<div class="box"><div class="bx-h">' + ic('vote', 16) + 'Chờ tôi duyệt <span class="t13">' + apv.length + '</span></div>' + caseTable(apv, 'apv') + '</div>';
-    if (q.length) h += '<div class="box"><div class="bx-h">' + ic('users', 16) + 'Hàng chờ nhóm <span class="t13">' + q.length + '</span><span class="more" style="color:#6F777F;font-weight:500">' + myTeams().filter(function (t) { return t !== 9; }).map(function (t) { return esc(data.T[t].n); }).join(', ') + ' · ai trong nhóm cũng nhận được</span></div>' + caseTable(q, 'queue') + '</div>';
     return h + '</div>';
   }
   var list = applyF(listCases(v)).sort(S.f.status === 'open' ? byDue : byOpened);
@@ -1137,7 +1195,7 @@ function stepper(c) {
     var st = stOf(c.def, v.sk); if (st.kind === 'end') return;
     n++;
     var cls = v.status === 'open' ? 'c' : v.sentBack || (v.approval && v.approval.votes.some(function (x) { return x.status === 'rejected'; })) ? 'b' : v.status === 'cancelled' ? 'f' : 'd';
-    h += (i ? '<span class="sline"></span>' : '') + '<span class="sp ' + cls + '" title="' + esc(st.name + (v.member ? ' · ' + P(v.member).s : '')) + '"><span class="dot">' + (cls === 'd' ? ic('check', 12, '#fff', 3) : cls === 'b' ? ic('undo', 12, '#B42318', 2.6) : cls === 'f' ? ic('x', 12, '#fff', 3) : n) + '</span>' + esc(st.name) + '</span>';
+    h += (i ? '<span class="sline"></span>' : '') + '<span class="sp ' + cls + '" title="' + esc(st.name + (v.by ? ' · ' + P(v.by).s : '')) + '"><span class="dot">' + (cls === 'd' ? ic('check', 12, '#fff', 3) : cls === 'b' ? ic('undo', 12, '#B42318', 2.6) : cls === 'f' ? ic('x', 12, '#fff', 3) : n) + '</span>' + esc(st.name) + '</span>';
     seen[v.sk] = 1;
   });
   if (c.status === 'completed') h += '<span class="sline"></span><span class="sp g"><span class="dot">' + ic('check', 12, '#fff', 3) + '</span>Hoàn thành</span>';
@@ -1167,6 +1225,7 @@ function fieldInput(f, val, ed, req, hl) {
   }
   return h + '</div>';
 }
+function seeField(sf) { return !sf.viewers || listed(sf.viewers, me()); }
 function curVal(c, fid) { return S.form.hasOwnProperty(fid) ? S.form[fid] : c.answers[fid]; }
 function scrCase() {
   var c = data.C[S.p.id], w = wf(c.wf), v = mainVisit(c), st = v ? stOf(c.def, v.sk) : null, a = v ? actions(c, v) : [], u = me();
@@ -1179,19 +1238,19 @@ function scrCase() {
   if (c.status === 'completed') h += '<div class="note green">' + ic('check', 16) + '<span><b>Hoàn thành</b> lúc ' + when(c.closed_at) + ', sau ' + dur(c.closed_at - c.opened_at) + '.</span></div>';
   /* open step */
   if (v && c.status === 'open') {
-    var mineStep = v.member === u, appr = st.kind === 'approval';
+    var mineStep = mayHandle(c, v), appr = st.kind === 'approval';
     h += '<div class="cur"><div class="cur-h"><div class="col" style="gap:4px"><div class="t12" style="font-weight:700;color:#0564BB">' + (appr ? 'BƯỚC DUYỆT ĐANG MỞ' : 'BƯỚC ĐANG MỞ') + '</div><div class="row" style="gap:10px"><span style="font-size:18px;font-weight:750">' + esc(st.name) + '</span>' + dueChip(v) + '</div></div>' +
-      '<div class="row" style="gap:8px;margin-left:auto">' + holder(v) + '<span class="t12">từ ' + when(v.entered_at) + '</span></div></div><div class="cur-b">';
+      '<div class="row" style="gap:8px;margin-left:auto"><span class="t12">Người xử lý</span>' + holder(c, v) + '<span class="t12">từ ' + when(v.entered_at) + '</span></div></div><div class="cur-b">';
     if (v.backFrom) h += '<div class="note red">' + ic('undo', 16) + '<span><b>' + esc(nm(v.backFrom.by)) + ' trả lại</b> từ bước ' + esc(v.backFrom.from) + '<span class="q">' + esc(v.backFrom.reason) + '</span></span></div>';
     if (v.rejected) h += '<div class="note red">' + ic('undo', 16) + '<span><b>' + esc(nm(v.rejected.by)) + ' không duyệt</b> ở bước ' + esc(v.rejected.from) + '<span class="q">' + esc(v.rejected.reason) + '</span></span></div>';
     if (v.rejectedNoRoute) h += '<div class="note amber">' + ic('alert', 16) + '<span>Đã có người không duyệt nhưng quy trình chưa có đường "Không duyệt". Phiếu đứng ở bước này; người có quyền Điều hành kết thúc phiếu.</span></div>';
-    if (!a.length) h += '<div class="note gray">' + ic('info', 16) + '<span>' + (v.team && !v.member ? 'Đang ở hàng chờ ' + esc(data.T[v.team].n) + ', chưa ai nhận.' : 'Bước này do ' + esc(P(v.member).n) + ' xử lý. Bạn xem được nhưng không có thao tác.') + '</span></div>';
-    if (a.indexOf('claim') >= 0) h += '<div class="note blue">' + ic('users', 16) + '<span>Phiếu đang ở hàng chờ <b>' + esc(data.T[v.team].n) + '</b>. Nhận để bắt đầu xử lý; người khác trong nhóm sẽ thấy tên bạn.</span></div>';
+    if (!a.length) h += '<div class="note gray">' + ic('info', 16) + '<span>Người xử lý bước này: ' + esc(whoTxt(c, v)) + '. Bạn xem được nhưng không có thao tác' + (v.assignees && listed(v.assignees, u) && !can(c.wf, 'operate') ? ' (có tên nhưng chưa có quyền Điều hành)' : '') + '.</span></div>';
+    else if (!appr && v.assignees && peopleOf(v.assignees).length > 1) h += '<div class="note blue">' + ic('users', 16) + '<span>' + esc(whoTxt(c, v)) + ' đều thấy và làm được bước này. Ai bấm Hoàn thành trước thì phiếu chuyển bước; người sau được báo phiếu đã chuyển bước.</span></div>';
     if (appr) {
       h += '<div class="kv2">' + v.approval.votes.map(function (x) { return '<span class="k">Người duyệt</span><span class="v">' + av(x.reviewer, 22) + esc(nm(x.reviewer)) + ' <span class="chip ' + (x.status === 'pending' ? 'c-soon' : x.status === 'approved' ? 'c-completed' : 'c-over') + '">' + { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Không duyệt', cancelled: 'Đã hủy' }[x.status] + '</span></span>'; }).join('') + '<span class="k">Cách duyệt</span><span class="v">' + (v.approval.policy === 'first' ? 'Một người duyệt là đủ' : 'Tất cả phải duyệt') + '</span></div>';
     }
     /* fields of this step */
-    var sfs = st.fields.slice(), editable = a.indexOf('save_answers') >= 0;
+    var sfs = st.fields.filter(seeField), editable = a.indexOf('save_answers') >= 0;
     if (sfs.length) {
       h += '<div class="fgrid">' + sfs.map(function (sf) { var f = fOf(c.def, sf.field_key); return fieldInput(f, curVal(c, f.id), editable && sf.editable, mineStep && sf.required, S.hl['f' + f.id]); }).join('') + '</div>';
     }
@@ -1205,19 +1264,17 @@ function scrCase() {
     h += '</div>';
     /* buttons, only from actions */
     var bb = '';
-    if (a.indexOf('claim') >= 0) bb += '<button class="btn" data-act="claim" data-id="' + c.id + '" data-v="' + v.id + '">' + ic('check', 16, '#fff', 2.6) + 'Nhận phiếu</button>';
     if (a.indexOf('approve') >= 0) bb += '<button class="btn grn" data-act="modal" data-k="approve">' + ic('check', 16, '#fff', 2.6) + 'Duyệt</button><button class="btn ghost" data-act="modal" data-k="reject">' + ic('undo', 16) + 'Không duyệt</button>';
     if (a.indexOf('save_answers') >= 0 && sfs.some(function (sf) { return sf.editable; })) bb += '<button class="btn gray" data-act="save">Lưu</button>';
     if (a.indexOf('send_back') >= 0) bb += '<button class="btn gray" data-act="modal" data-k="back">' + ic('undo', 15) + 'Trả lại</button>';
-    if (a.indexOf('assign') >= 0) bb += '<button class="btn gray" data-act="modal" data-k="assign">' + ic('users', 15) + (v.member ? 'Chuyển người xử lý' : 'Giao cho') + '</button>';
-    if (a.indexOf('complete') >= 0) { var nx = nextEdge(c.def, v.sk, Object.assign({}, c.answers, S.form)); bb += '<button class="btn" style="margin-left:auto" data-act="complete">' + (st.kind === 'start' ? 'Gửi lại' : 'Hoàn thành bước') + (nx ? ' · sang ' + esc(stOf(c.def, nx.to_stage_key).name) : '') + ic('send2', 16, '#fff', 2.4) + '</button>'; }
+    if (a.indexOf('complete') >= 0) { var nx = nextEdge(c.def, v.sk, Object.assign({}, c.answers, S.form)); bb += '<button class="btn" style="margin-left:auto" data-act="complete">' + (isOpening(c.def, st) ? 'Gửi lại' : 'Hoàn thành bước') + (nx ? ' · sang ' + esc(stOf(c.def, nx.to_stage_key).name) : '') + ic('send2', 16, '#fff', 2.4) + '</button>'; }
     if (bb) h += '<div class="cur-f">' + bb + '</div>';
     h += '</div>';
   }
   /* answers from earlier steps */
   var shown = {}; if (v && c.status === 'open') st.fields.forEach(function (sf) { shown[sf.field_key] = 1; });
   var groups = [];
-  c.visits.forEach(function (x) { var s2 = stOf(c.def, x.sk); if (x.status === 'open' && c.status === 'open') return; var fs = s2.fields.filter(function (sf) { var f = fOf(c.def, sf.field_key); return sf.editable && !shown[sf.field_key] && c.answers[f.id] != null; }); fs.forEach(function (sf) { shown[sf.field_key] = 1; }); if (fs.length) groups.push({ s: s2, fs: fs, x: x }); });
+  c.visits.forEach(function (x) { var s2 = stOf(c.def, x.sk); if (x.status === 'open' && c.status === 'open') return; var fs = s2.fields.filter(function (sf) { var f = fOf(c.def, sf.field_key); return seeField(sf) && sf.editable && !shown[sf.field_key] && c.answers[f.id] != null; }); fs.forEach(function (sf) { shown[sf.field_key] = 1; }); if (fs.length) groups.push({ s: s2, fs: fs, x: x }); });
   h += '<div class="box"><div class="bx-h">' + ic('doc', 16) + 'Thông tin phiếu</div><div class="bx-b" style="display:flex;flex-direction:column;gap:14px">';
   if (c.description) h += '<div class="kv2"><span class="k">Mô tả</span><span class="v">' + esc(c.description) + '</span></div>';
   groups.forEach(function (g) { h += '<div><div class="sec" style="margin-bottom:8px">' + esc(g.s.name) + ' <span class="c">' + (g.x.by ? esc(nm(g.x.by)) + ' · ' : '') + (g.x.left_at ? when(g.x.left_at) : '') + '</span></div><div class="kv2">' + g.fs.map(function (sf) { var f = fOf(c.def, sf.field_key); return '<span class="k">' + esc(f.label) + '</span><span class="v">' + fmtVal(f, c.answers[f.id]) + '</span>'; }).join('') + '</div></div>'; });
@@ -1258,8 +1315,6 @@ function evText(e) {
     case 'case.completed': return 'Phiếu hoàn thành';
     case 'case.cancelled': return 'kết thúc phiếu: thất bại. ' + esc(p.reason);
     case 'visit.opened': return 'Sang bước <b>' + esc(p.stage) + '</b>' + (p.to ? ' · ' + esc(p.to) : '');
-    case 'visit.claimed': return 'nhận bước ' + esc(p.stage);
-    case 'visit.assigned': return 'giao bước ' + esc(p.stage) + ' cho ' + esc(p.to);
     case 'visit.completed': return e.actor ? 'xong bước ' + esc(p.stage) + (p.to_stage ? ', chuyển sang ' + esc(p.to_stage) : '') : 'Xong bước ' + esc(p.stage);
     case 'visit.sent_back': return 'trả lại từ ' + esc(p.from_stage) + ' về ' + esc(p.to_stage) + ': ' + esc(p.reason);
     case 'approval.approved': return 'duyệt bước ' + esc(p.stage) + (p.comment ? ': ' + esc(p.comment) : '');
@@ -1278,26 +1333,26 @@ function visibleComments(c) { var hi = handles(c); return c.comments.filter(func
 function scrCreate() {
   var list = Object.keys(data.W).map(function (k) { return wf(+k); }).filter(function (w) { return can(w.id, 'create_case'); });
   var w = wf(S.p.wf) && can(S.p.wf, 'create_case') ? wf(S.p.wf) : list[0];
-  var h = '<div class="content"><div class="ch"><div><h1>Tạo phiếu</h1><div class="sub">Chọn quy trình rồi điền biểu mẫu của bước đầu</div></div></div><div class="row" style="align-items:flex-start;gap:18px">';
+  var h = '<div class="content"><div class="ch"><div><h1>Tạo phiếu</h1><div class="sub">Chọn quy trình rồi điền biểu mẫu của bước mở phiếu</div></div></div><div class="row" style="align-items:flex-start;gap:18px">';
   h += '<div class="pickw" style="width:330px;flex-shrink:0">' + list.map(function (x) {
-    var start = x.cur.stages.filter(function (s) { return s.kind === 'start'; })[0], nx = x.cur.edges.filter(function (e) { return e.from_stage_key === start.key; }).map(function (e) { return stOf(x.cur, e.to_stage_key).name; });
+    var from = openingStage(x.cur) || startOf(x.cur), nx = x.cur.edges.filter(function (e) { return e.from_stage_key === from.key; }).map(function (e) { return stOf(x.cur, e.to_stage_key).name; });
     return '<button class="wfc" data-act="pickwf" data-v="' + x.id + '" aria-pressed="' + (x === w) + '"' + (x.active ? '' : ' style="opacity:.55"') + '>' + wic(x.id) + '<span class="col"><span class="t14 b">' + esc(x.name) + '</span><span class="t12">' + (x.active ? 'Tiếp theo: ' + esc(nx.join(' hoặc ')) : 'Đang tạm dừng, chưa nhận phiếu mới') + '</span></span></button>';
   }).join('') + '<div class="t12" style="padding:6px 4px">Chỉ hiện quy trình bạn được tạo phiếu. Cần quy trình khác: hỏi người thiết kế quy trình đó.</div></div>';
   if (!w) return h + '</div></div>';
-  var start = w.cur.stages.filter(function (s) { return s.kind === 'start'; })[0];
+  var op = openingStage(w.cur);
   h += '<div class="box" style="flex:1"><div class="bx-h">' + wic(w.id, 26) + esc(w.name) + '<span class="t12" style="font-weight:500">bản ' + w.cur.version_no + '</span></div><div class="bx-b" style="display:flex;flex-direction:column;gap:14px">';
   if (!w.active) h += '<div class="note amber">' + ic('pause', 16) + '<span>Quy trình đang tạm dừng: server trả <code>409 WORKFLOW_INACTIVE</code> nếu gửi.</span></div>';
   h += '<div class="fld' + (S.hl.title ? ' hl' : '') + '"><div class="fl"><label for="c-title">Tiêu đề</label><span class="rq">*</span></div><input class="inp" id="c-title" data-inp="ctitle" value="' + esc(S.form.title || '') + '" placeholder="Ngắn gọn, ví dụ: Máy in A4 quầy 2 kẹt giấy"></div>';
-  h += '<div class="fgrid">' + start.fields.map(function (sf) { var f = fOf(w.cur, sf.field_key); return fieldInput(f, S.form[f.id], true, sf.required, S.hl['f' + f.id]); }).join('') + '</div>';
+  h += op ? '<div class="fgrid">' + op.fields.map(function (sf) { var f = fOf(w.cur, sf.field_key); return fieldInput(f, S.form[f.id], true, sf.required, S.hl['f' + f.id]); }).join('') + '</div>' : '<div class="note gray">' + ic('info', 16) + '<span>Quy trình không có bước mở phiếu: biểu mẫu chỉ có tiêu đề, mô tả, ưu tiên, chi nhánh.</span></div>';
   h += '<div class="fgrid"><div class="fld"><div class="fl"><label for="c-desc">Mô tả</label><span class="fo">không bắt buộc</span></div><textarea class="inp" id="c-desc" data-inp="cdesc">' + esc(S.form.desc || '') + '</textarea></div><div class="fld"><div class="fl">Ưu tiên</div><div class="optw">' + ['low', 'normal', 'high', 'urgent'].map(function (p) { return '<button class="opt" data-act="cprio" data-v="' + p + '" aria-pressed="' + ((S.form.prio || 'normal') === p) + '">' + PRIO[p][0] + '</button>'; }).join('') + '</div><div class="fl" style="margin-top:12px">Chi nhánh</div><div class="t14">' + unitTag(P(me()).u) + ' ' + esc(UNITS[P(me()).u].n) + ' <span class="t12">(mặc định đơn vị của bạn)</span></div></div></div>';
   h += '<div><div class="fl">Ảnh, tệp</div><div class="row" style="gap:8px">' + (S.form.files || []).map(function (n) { return '<span class="chip c-ok">' + ic('clip', 12) + esc(n) + '</span>'; }).join('') + '<button class="btn gray sm" data-act="cfile">' + ic('upload', 14) + 'Chọn tệp</button><span class="t12">Tải lên sau khi phiếu được tạo</span></div></div>';
-  h += '</div><div class="cur-f" style="border-radius:0 0 12px 12px"><span class="t12">Gửi xong phiếu sang bước tiếp theo theo quy trình.</span><button class="btn" style="margin-left:auto" data-act="createcase" data-v="' + w.id + '"' + (w.active ? '' : ' aria-disabled="true"') + '>Gửi phiếu' + ic('send2', 16, '#fff', 2.4) + '</button></div></div>';
+  h += '</div><div class="cur-f" style="border-radius:0 0 12px 12px"><span class="t12">Gửi là hoàn thành bước ' + (op ? esc(op.name) : 'đầu') + '; phiếu sang bước tiếp theo.</span><button class="btn" style="margin-left:auto" data-act="createcase" data-v="' + w.id + '"' + (w.active ? '' : ' aria-disabled="true"') + '>Gửi phiếu' + ic('send2', 16, '#fff', 2.4) + '</button></div></div>';
   return h + '</div></div>';
 }
 
 /* ================= W: workflows ================= */
 function scrWfs() {
-  var h = '<div class="content"><div class="ch"><div><h1>Quy trình</h1><div class="sub">Mỗi quy trình là một mẫu: các bước, ai xử lý, biểu mẫu. Mỗi lần xuất bản thành một bản mới.</div></div><div class="right">' + (erp('create_workflow') ? '<button class="btn" data-act="modal" data-k="newwf">' + ic('plus', 16, '#fff', 2.6) + 'Tạo quy trình</button>' : '') + '</div></div>';
+  var h = '<div class="content"><div class="ch"><div><h1>Quy trình</h1><div class="sub">Mỗi quy trình là một mẫu: các bước, ai xử lý, biểu mẫu. Mỗi lần xuất bản thành một bản mới.</div></div><div class="right">' + (erp('erp_workflow:create') ? '<button class="btn" data-act="modal" data-k="newwf">' + ic('plus', 16, '#fff', 2.6) + 'Tạo quy trình</button>' : '') + '</div></div>';
   var list = Object.keys(data.W).map(function (k) { return wf(+k); }).filter(function (w) { return caps(w.id).length || w.creator === me(); });
   h += '<div class="box"><table class="tb">' + cols([null, 110, 120, 116, 250, 200]) + '<thead><tr><th>Quy trình</th><th>Bản đang dùng</th><th>Trạng thái</th><th class="c">Phiếu đang chạy</th><th>Quyền của bạn</th><th></th></tr></thead><tbody>';
   h += list.map(function (w) {
@@ -1360,21 +1415,52 @@ function dzFlow(d, ro) {
   d.stages.forEach(function (s) {
     var p = L.pos[s.key], on = sel.t === 'stage' && sel.k === s.key;
     h += '<button class="gnode k-' + s.kind + (bad[s.key] ? ' bad' : '') + '" style="left:' + p.x + 'px;top:' + p.y + 'px" data-act="selstage" data-k="' + s.key + '" aria-pressed="' + on + '">' +
-      (s.kind === 'end' ? '<span class="nm">' + esc(s.name) + '</span>' : '<span class="k" style="color:' + KN[s.kind][1] + '">' + KN[s.kind][0] + (s.sla_work_minutes ? '<span style="color:#8A939C;font-weight:650;text-transform:none;letter-spacing:0">· ' + slaTxt(s.sla_work_minutes) + '</span>' : '') + '</span><span class="nm">' + esc(s.name) + '</span><span class="as">' + ic(s.assignment_mode === 'claim' ? 'users' : 'user', 12) + '<span class="ell">' + esc(assignTxt(d, s)) + '</span></span>') + '</button>';
+      (s.kind === 'end' ? '<span class="nm">' + esc(s.name) + '</span>' : '<span class="k" style="color:' + KN[s.kind][1] + '">' + (isOpening(d, s) ? 'Mở phiếu' : KN[s.kind][0]) + (s.sla_work_minutes ? '<span style="color:#8A939C;font-weight:650;text-transform:none;letter-spacing:0">· ' + slaTxt(s.sla_work_minutes) + '</span>' : '') + '</span><span class="nm">' + esc(s.name) + '</span><span class="as">' + ic(s.assignees && s.assignees.teams.length ? 'users' : 'user', 12) + '<span class="ell">' + esc(assignTxt(d, s)) + '</span></span>') + '</button>';
   });
   h += '</div></div></div>';
   return h + dzInspector(d, ro);
 }
 function slaTxt(m) { return m >= 600 && m % 600 === 0 ? (m / 600) + ' ngày LV' : m >= 60 ? (Math.round(m / 6) / 10).toString().replace('.', ',') + ' giờ' : m + ' phút'; }
 function assignTxt(d, s) {
-  if (s.kind === 'start' || s.assignment_mode === 'opener') return 'Người gửi phiếu';
-  if (s.assignment_scope === 'case_branch' && !s.default_assignee) return 'Quản lý chi nhánh của phiếu';
-  if (s.assignment_mode === 'claim') return s.default_assignee ? 'Hàng chờ ' + data.T[s.default_assignee.id].n : 'Hàng chờ: chưa chọn nhóm';
-  if (s.assignment_mode === 'previous') return 'Người làm bước trước';
-  if (s.assignment_mode === 'manual') return 'Chọn khi chuyển bước';
-  if (s.default_assignee) return s.default_assignee.type === 'team' ? data.T[s.default_assignee.id].n : P(s.default_assignee.id).n;
-  return 'Chưa chọn người';
+  if (isAuto(s)) return 'Tự động';
+  if (s.kind === 'approval' && !s.assignees) return 'Quản lý chi nhánh của phiếu';
+  var a = s.assignees, parts = [];
+  if (a && a.opener) parts.push('Người gửi phiếu');
+  if (a && a.previous_actor) parts.push('Người làm bước trước');
+  if (a && peopleTxt(a)) parts.push(peopleTxt(a));
+  return parts.length ? parts.join(', ') + (s.assignment_scope === 'case_branch' ? ' · cùng CN' : '') : 'Chưa có người xử lý';
 }
+function flagBoxes(a, ro) {
+  return '<div class="row" style="gap:16px;margin-top:8px;flex-wrap:wrap">' + [['opener', 'Người gửi phiếu'], ['previous_actor', 'Người làm bước trước']].map(function (f) {
+    var on = !!(a && a[f[0]]);
+    return '<button class="tgl" style="font-size:13px" data-act="asflag" data-v="' + f[0] + '" role="checkbox" aria-checked="' + on + '"' + dis(ro) + '><span class="cbx' + (on ? ' on' : '') + '">' + (on ? ic('check', 12, '#fff', 3.4) : '') + '</span>' + f[1] + '</button>';
+  }).join('') + '</div>';
+}
+/* operate check: handlers need operate (contract 2026-12-16) */
+function hasOp(G, t, id) {
+  if (t === 'team') return G.some(function (g) { return g.t === 'team' && g.id === id && g.cap === 'operate'; }) || (data.T[id].m.length > 0 && data.T[id].m.every(function (m) { return hasOp(G, 'member', m); }));
+  return G.some(function (g) { return g.cap === 'operate' && ((g.t === 'member' && g.id === id) || (g.t === 'team' && data.T[g.id] && !data.T[g.id].del && data.T[g.id].m.indexOf(id) >= 0)); });
+}
+function opMissing(G, p) { var r = []; if (!p) return r; p.teams.forEach(function (t) { if (!hasOp(G, 'team', t)) r.push(data.T[t].n); }); p.members.forEach(function (m) { if (!hasOp(G, 'member', m)) r.push(P(m).s); }); return r; }
+function noOperate(p) {
+  var miss = opMissing(wf(S.p.wf).grants, p);
+  return miss.length ? '<div class="note amber" style="margin-top:8px">' + ic('key', 16) + '<span>Chưa có quyền Điều hành: <b>' + esc(miss.join(', ')) + '</b>. Có tên mà thiếu quyền thì không xử lý được bước. <button class="lnk" data-act="dztab" data-v="grants">Mở tab Quyền</button></span></div>' : '';
+}
+/* multi-select of people and teams (People / PeopleIds) */
+function peoplePicker(p, k, ro, empty, i) {
+  var di = i == null ? '' : ' data-i="' + i + '"', chips = [];
+  if (p) {
+    p.teams.forEach(function (t) { chips.push('<span class="pchip">' + ic('users', 13) + esc(data.T[t] ? data.T[t].n : '?') + (ro ? '' : '<button class="px" data-act="' + k + 'del" data-t="team" data-id="' + t + '"' + di + ' aria-label="Bỏ ' + esc(data.T[t] ? data.T[t].n : '') + '">' + ic('x', 12) + '</button>') + '</span>'); });
+    p.members.forEach(function (m) { chips.push('<span class="pchip" style="padding-left:3px">' + av(m, 20) + esc(P(m).s) + (ro ? '' : '<button class="px" data-act="' + k + 'del" data-t="member" data-id="' + m + '"' + di + ' aria-label="Bỏ ' + esc(P(m).s) + '">' + ic('x', 12) + '</button>') + '</span>'); });
+  }
+  var h = '<div class="pchips">' + (chips.length ? chips.join('') : '<span class="t12' + (k === 'as' && /^Chưa/.test(empty) ? ' red' : '') + '">' + empty + '</span>') + '</div>';
+  if (!ro) h += '<select class="inp" style="margin-top:6px;height:34px;font-size:13px" data-chg="' + k + 'add"' + di + ' aria-label="Thêm người hoặc nhóm"><option value="">+ Thêm người hoặc nhóm…</option><optgroup label="Nhóm">' +
+    Object.keys(data.T).filter(function (t) { return !data.T[t].del && !(p && p.teams.indexOf(+t) >= 0); }).map(function (t) { return '<option value="team:' + t + '">' + esc(data.T[t].n) + ' (' + data.T[t].m.length + ' người)</option>'; }).join('') + '</optgroup><optgroup label="Người">' +
+    Object.keys(M).filter(function (m) { return !(p && p.members.indexOf(+m) >= 0); }).map(function (m) { return '<option value="member:' + m + '">' + esc(M[m].n) + ' · ' + esc(M[m].t) + '</option>'; }).join('') + '</optgroup></select>';
+  return h;
+}
+function pAdd(p, val) { var x = val.split(':'), id = +x[1]; p = p || PE(); var L = x[0] === 'team' ? p.teams : p.members; if (L.indexOf(id) < 0) L.push(id); return p; }
+function pDel(p, t, id) { var L = t === 'team' ? p.teams : p.members, i = L.indexOf(id); if (i >= 0) L.splice(i, 1); return p; }
 function dzInspector(d, ro) {
   var sel = S.dz.sel, h = '<aside class="insp">';
   if (S.dz.probs && S.dz.probs.length) {
@@ -1392,27 +1478,30 @@ function stageInsp(d, s, ro) {
   var h = '<h2>' + esc(s.name) + '<span class="code" style="margin-left:auto">' + esc(s.key) + '</span></h2>';
   h += '<div class="fld"><div class="fl"><label for="s-name">Tên bước</label></div><input class="inp" id="s-name" data-inp="sname" value="' + esc(s.name) + '"' + dis(ro) + '></div>';
   h += '<div class="fld"><div class="fl">Loại bước</div><div class="seg2">' + ['start', 'task', 'approval', 'end'].map(function (k) { return '<button data-act="skind" data-v="' + k + '" aria-pressed="' + (s.kind === k) + '"' + dis(ro) + '>' + KN[k] + '</button>'; }).join('') + '</div></div>';
-  if (s.kind === 'end') return h + '<div class="note gray">' + ic('info', 16) + '<span>Phiếu tới bước này là Hoàn thành. Bước kết thúc không có người xử lý.</span></div>' + (ro ? '' : '<button class="btn ghost sm" data-act="delstage">' + ic('trash', 14) + 'Xóa bước</button>');
-  /* who */
-  h += '<div class="fld"><div class="fl">Ai xử lý</div>';
-  if (s.kind === 'start') h += '<div class="t13">Người gửi phiếu điền biểu mẫu ở bước này; bị trả lại thì cũng về người gửi.</div>';
+  if (s.kind === 'end') return h + '<div class="note gray">' + ic('info', 16) + '<span>Phiếu tới bước này là Hoàn thành. Bước tự động: không có người xử lý, không có trường.</span></div>' + (s.fields.length ? '<div class="note red">' + ic('alert', 16) + '<span>Bước này còn ' + s.fields.length + ' trường: xuất bản sẽ báo FIELDS_ON_AUTOMATIC_STAGE.</span></div>' : '') + (ro ? '' : '<button class="btn ghost sm" data-act="delstage">' + ic('trash', 14) + 'Xóa bước</button>');
+  /* who: assignees, a list of people and teams */
+  h += '<div class="fld"><div class="fl">Người xử lý</div>';
+  if (s.kind === 'start') h += '<div class="t13">Bước tự động: phiếu tự qua, không có người xử lý, không có trường. Bước bắt đầu dẫn tới đúng một bước, không điều kiện; nếu bước đó tick <b>Người gửi phiếu</b>, nó là bước mở phiếu và trường của nó là biểu mẫu Tạo phiếu.</div>';
   else {
-    var modes = s.kind === 'approval' ? [['fixed', 'Một người cố định'], ['branch', 'Quản lý chi nhánh của phiếu']] : [['manual', 'Chọn khi chuyển bước'], ['fixed', 'Một người cố định'], ['claim', 'Hàng chờ nhóm'], ['previous', 'Người làm bước trước'], ['branch', 'Quản lý chi nhánh của phiếu'], ['opener', 'Người gửi phiếu']];
-    var curm = s.assignment_scope === 'case_branch' && !s.default_assignee ? 'branch' : s.assignment_mode;
-    h += '<div class="seg2">' + modes.map(function (m) { return '<button data-act="smode" data-v="' + m[0] + '" aria-pressed="' + (curm === m[0]) + '"' + dis(ro) + '>' + m[1] + (m[0] === 'opener' ? '<span class="api">chưa có trong API</span>' : '') + '</button>'; }).join('') + '</div>';
-    if (curm === 'claim') h += '<select class="inp" style="margin-top:8px" data-chg="steam" aria-label="Nhóm"' + dis(ro) + '><option value="">Chọn nhóm…</option>' + Object.keys(data.T).filter(function (k) { return !data.T[k].del; }).map(function (k) { return '<option value="' + k + '"' + (s.default_assignee && s.default_assignee.id === +k ? ' selected' : '') + '>' + esc(data.T[k].n) + ' (' + data.T[k].m.length + ' người)</option>'; }).join('') + '</select>';
-    if (curm === 'fixed') h += '<select class="inp" style="margin-top:8px" data-chg="smember" aria-label="Người xử lý"' + dis(ro) + '><option value="">Chọn người…</option>' + Object.keys(M).filter(function (k) { return +k > 200; }).map(function (k) { return '<option value="' + k + '"' + (s.default_assignee && s.default_assignee.id === +k ? ' selected' : '') + '>' + esc(M[k].n) + ' · ' + esc(M[k].t) + '</option>'; }).join('') + '</select>';
-    var hint = { manual: 'Người làm bước trước chọn người khi bấm Hoàn thành.', claim: 'Phiếu vào hàng chờ, ai trong nhóm cũng Nhận được.', previous: 'Người đã làm bước liền trước làm tiếp.', branch: 'Theo chi nhánh của phiếu (assignment_scope: case_branch).', opener: 'Hợp đồng chưa có kiểu này: câu hỏi 1 cho backend.', fixed: '' }[curm];
-    if (hint) h += '<div class="t12" style="margin-top:6px">' + hint + '</div>';
+    var brA = s.kind === 'approval' && !s.assignees;
+    if (s.kind === 'approval') h += '<div class="seg2" style="margin-bottom:8px"><button data-act="apmode" data-v="branch" aria-pressed="' + brA + '"' + dis(ro) + '>Quản lý chi nhánh của phiếu</button><button data-act="apmode" data-v="list" aria-pressed="' + !brA + '"' + dis(ro) + '>Người duyệt cụ thể</button></div>';
+    if (brA) h += '<div class="t12">Phiếu đến quản lý chi nhánh của phiếu (<code>assignment_scope: case_branch</code>, không danh sách).</div>';
+    else h += peoplePicker(s.assignees, 'as', ro, s.assignees && (s.assignees.opener || s.assignees.previous_actor) ? 'Không thêm người, nhóm nào' : 'Chưa chọn người, nhóm') + flagBoxes(s.assignees, ro) +
+      '<button class="tgl" style="margin-top:8px" data-act="sbranch"' + dis(ro) + '><span class="sw sm" role="switch" aria-checked="' + (s.assignment_scope === 'case_branch') + '"></span>Chỉ người cùng chi nhánh với phiếu</button>' +
+      '<div class="t12" style="margin-top:6px">' + (s.kind === 'approval' ? 'Mỗi người có tên được một phiếu bầu khi bước mở.' : 'Ai có tên, trực tiếp hoặc qua nhóm, đều thấy bước và làm được; không có Nhận hay Giao. Ai bấm Hoàn thành trước thì phiếu chuyển bước.') + ' Người, nhóm có tên cần thêm quyền Điều hành; Người gửi phiếu và Người làm bước trước thì không.</div>' + noOperate(s.assignees);
+    if (isOpening(d, s)) h += '<div class="note blue" style="margin-top:8px">' + ic('doc', 16) + '<span><b>Bước mở phiếu</b> (<code>opening_stage_id</code>): trường ở bước này là biểu mẫu Tạo phiếu; gửi phiếu là hoàn thành bước này. Trả lại, Không duyệt về đây cho người gửi sửa.</span></div>';
   }
   h += '</div>';
   if (s.kind === 'approval') h += '<div class="fld"><div class="fl">Cách duyệt</div><div class="seg2"><button data-act="spol" data-v="first" aria-pressed="' + (s.approval_policy !== 'all') + '"' + dis(ro) + '>Một người duyệt là đủ</button><button data-act="spol" data-v="all" aria-pressed="' + (s.approval_policy === 'all') + '"' + dis(ro) + '>Tất cả phải duyệt</button></div><div class="t12" style="margin-top:6px">Một người Không duyệt là bước dừng, theo cả hai cách.</div></div>';
   h += '<div class="fld"><div class="fl"><label for="s-sla">Hạn bước (giờ làm việc)</label><span class="fo">để trống: không hạn</span></div><div class="row" style="gap:8px"><input class="inp" id="s-sla" style="width:110px" inputmode="decimal" data-inp="ssla" value="' + (s.sla_work_minutes ? String(Math.round(s.sla_work_minutes / 6) / 10).replace('.', ',') : '') + '"' + dis(ro) + '><span class="t13">giờ · tính 7:30–17:30, T2–T7 (điểm mở 6)</span></div></div>';
-  /* fields */
-  if (s.kind !== 'approval' || s.fields.length) {
+  /* fields: none on automatic steps */
+  if (isAuto(s) && s.fields.length) h += '<div class="note red">' + ic('alert', 16) + '<span>Bước tự động không có trường: bỏ ' + s.fields.length + ' trường dưới đây (FIELDS_ON_AUTOMATIC_STAGE).</span></div>';
+  if (s.kind === 'task' || s.fields.length) {
     h += '<div><div class="sec" style="margin-bottom:2px">' + ic('doc', 14) + 'Trường biểu mẫu ở bước này <span class="c">' + s.fields.length + '</span></div>' + s.fields.map(function (sf, i) {
-      var f = fOf(d, sf.field_key); return '<div class="frow"><span class="nm ell">' + esc(f ? f.label : sf.field_key) + '</span><button class="tgl" data-act="sfed" data-i="' + i + '"' + dis(ro) + '><span class="sw sm" role="switch" aria-checked="' + sf.editable + '"></span>Sửa được</button><button class="tgl" data-act="sfreq" data-i="' + i + '"' + dis(ro || !sf.editable) + '><span class="sw sm" role="switch" aria-checked="' + sf.required + '"></span>Bắt buộc</button>' + (ro ? '' : '<button class="xbtn" data-act="sfdel" data-i="' + i + '" aria-label="Bỏ trường">' + ic('x', 14) + '</button>') + '</div>';
-    }).join('') + (ro ? '' : '<select class="inp" style="margin-top:6px" data-chg="sfadd" aria-label="Thêm trường"><option value="">+ Thêm trường có sẵn…</option>' + d.fields.filter(function (f) { return !s.fields.some(function (sf) { return sf.field_key === f.key; }); }).map(function (f) { return '<option value="' + esc(f.key) + '">' + esc(f.label) + ' · ' + FT[f.field_type] + '</option>'; }).join('') + '</select>') + '</div>';
+      var f = fOf(d, sf.field_key), fk = s.key + ':' + i; return '<div class="fitem"><div class="frow"><span class="nm ell">' + esc(f ? f.label : sf.field_key) + '</span><button class="tgl" data-act="sfed" data-i="' + i + '"' + dis(ro) + '><span class="sw sm" role="switch" aria-checked="' + sf.editable + '"></span>Sửa được</button><button class="tgl" data-act="sfreq" data-i="' + i + '"' + dis(ro || !sf.editable) + '><span class="sw sm" role="switch" aria-checked="' + sf.required + '"></span>Bắt buộc</button>' + (ro ? '' : '<button class="xbtn" data-act="sfdel" data-i="' + i + '" aria-label="Bỏ trường">' + ic('x', 14) + '</button>') + '</div>' +
+        '<div class="fvw"><button class="lnk" style="font-size:12px;min-height:0;font-weight:600;color:' + (sf.viewers ? '#8A4B00' : '#6F777F') + '" data-act="fvopen" data-i="' + i + '" aria-expanded="' + (S.dz.fv === fk) + '">' + ic('eye', 12) + 'Ai được xem: ' + (sf.viewers ? esc(peopleTxt(sf.viewers)) : 'mọi người xem được bước') + '</button>' +
+        (S.dz.fv === fk ? '<div style="margin-top:6px">' + peoplePicker(sf.viewers, 'fv', ro, 'Trống: mọi người xem được phiếu và bước đều thấy trường này', i) + (sf.viewers && !ro ? '<button class="lnk" style="margin-top:4px" data-act="fvall" data-i="' + i + '">Cho mọi người xem</button>' : '') + '</div>' : '') + '</div></div>';
+    }).join('') + (ro || isAuto(s) ? '' : '<select class="inp" style="margin-top:6px" data-chg="sfadd" aria-label="Thêm trường"><option value="">+ Thêm trường có sẵn…</option>' + d.fields.filter(function (f) { return !s.fields.some(function (sf) { return sf.field_key === f.key; }); }).map(function (f) { return '<option value="' + esc(f.key) + '">' + esc(f.label) + ' · ' + FT[f.field_type] + '</option>'; }).join('') + '</select>') + '</div>';
   }
   /* checklist */
   if (s.kind === 'task' || s.checklist.length) {
@@ -1469,27 +1558,31 @@ function dzGrants(w) {
   var G = S.gr || (S.gr = clone(w.grants)), rows = [], idx = {};
   G.forEach(function (g) { var k = g.t + g.id; if (!idx[k]) { idx[k] = { t: g.t, id: g.id, caps: {} }; rows.push(idx[k]); } idx[k].caps[g.cap] = 1; });
   if (!idx['member' + w.creator]) { idx['member' + w.creator] = { t: 'member', id: w.creator, caps: {} }; rows.unshift(idx['member' + w.creator]); }
-  var h = '<div class="content" style="background:#F4F6F9"><div class="box"><div class="bx-h">' + ic('key', 16) + 'Ai được dùng quy trình này <span class="t12" style="font-weight:500">' + rows.length + ' dòng</span>' + (S.grDirty ? '<span class="dirty" style="margin-left:auto">' + ic('edit', 13, '#B54708') + 'Chưa lưu</span><button class="btn sm" data-act="grsave">Lưu quyền</button>' : '<span class="saved" style="margin-left:auto">' + ic('check', 13, '#0C7640', 2.6) + 'Đã lưu</span>') + '</div><table class="tb gt">' + cols([null, 112, 112, 112, 112, 44]) + '<thead><tr><th>Người hoặc nhóm</th>' + ['view', 'create_case', 'operate', 'design'].map(function (c) { return '<th class="c" title="' + CAPD[c] + '">' + CAPN[c] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+  var dd = w.draft || w.cur, missAll = [];
+  dd.stages.forEach(function (st) { opMissing(G, st.assignees).forEach(function (n) { if (missAll.indexOf(n) < 0) missAll.push(n); }); });
+  var h = '<div class="content" style="background:#F4F6F9"><div class="note blue">' + ic('info', 16) + '<span>Người hoặc nhóm có tên ở <b>Người xử lý</b> của một bước cần quyền <b>Điều hành</b>; có tên mà thiếu quyền thì không làm được bước đó. <b>Người gửi phiếu</b>, <b>Người làm bước trước</b> không cần quyền. Kết thúc phiếu: người gửi và người có Thiết kế.</span></div>' +
+    (missAll.length ? '<div class="note amber">' + ic('key', 16) + '<span>Đang xử lý bước nhưng thiếu Điều hành: <b>' + esc(missAll.join(', ')) + '</b>.</span></div>' : '') +
+    '<div class="box"><div class="bx-h">' + ic('key', 16) + 'Ai được dùng quy trình này <span class="t12" style="font-weight:500">' + rows.length + ' dòng</span>' + (S.grDirty ? '<span class="dirty" style="margin-left:auto">' + ic('edit', 13, '#B54708') + 'Chưa lưu</span><button class="btn sm" data-act="grsave">Lưu quyền</button>' : '<span class="saved" style="margin-left:auto">' + ic('check', 13, '#0C7640', 2.6) + 'Đã lưu</span>') + '</div><table class="tb gt">' + cols([null, 112, 112, 112, 112, 44]) + '<thead><tr><th>Người hoặc nhóm</th>' + ['view', 'create_case', 'operate', 'design'].map(function (c) { return '<th class="c" title="' + CAPD[c] + '">' + CAPN[c] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
   h += rows.map(function (r) {
     var who = r.t === 'team' ? '<span class="row"><span class="tic" style="width:28px;height:28px">' + ic('users', 15) + '</span><span class="col"><span class="ttl">' + esc(data.T[r.id].n) + '</span><span class="mut">Nhóm · ' + data.T[r.id].m.length + ' người</span></span></span>' : '<span class="row">' + av(r.id, 28) + '<span class="col"><span class="ttl">' + esc(P(r.id).n) + (r.id === w.creator ? ' <span class="chip c-ok" style="height:18px">Người tạo</span>' : '') + '</span><span class="mut">' + esc(P(r.id).t) + '</span></span></span>';
     return '<tr><td>' + who + '</td>' + ['view', 'create_case', 'operate', 'design'].map(function (c) { var lock = r.t === 'member' && r.id === w.creator && c === 'design', on = r.caps[c] || lock; return '<td class="c"><button class="cbx' + (on ? ' on' : '') + (lock ? ' lock' : '') + '" data-act="grt" data-t="' + r.t + '" data-id="' + r.id + '" data-v="' + c + '" role="checkbox" aria-checked="' + !!on + '" aria-label="' + CAPN[c] + '"' + (lock ? ' disabled' : '') + '>' + (on ? ic('check', 12, '#fff', 3.4) : '') + '</button></td>'; }).join('') + '<td>' + (r.t === 'member' && r.id === w.creator ? '' : '<button class="xbtn" data-act="grdel" data-t="' + r.t + '" data-id="' + r.id + '" aria-label="Bỏ dòng">' + ic('x', 14) + '</button>') + '</td></tr>';
   }).join('');
   h += '</tbody></table><div class="row" style="padding:10px 16px;border-top:1px solid #EEF1F4;gap:8px"><select class="fsel" data-chg="gradd" aria-label="Thêm người hoặc nhóm"><option value="">+ Thêm người hoặc nhóm…</option><optgroup label="Nhóm">' + Object.keys(data.T).filter(function (k) { return !data.T[k].del && !idx['team' + k]; }).map(function (k) { return '<option value="team:' + k + '">' + esc(data.T[k].n) + '</option>'; }).join('') + '</optgroup><optgroup label="Người">' + Object.keys(M).filter(function (k) { return !idx['member' + k]; }).map(function (k) { return '<option value="member:' + k + '">' + esc(M[k].n) + ' · ' + esc(M[k].t) + '</option>'; }).join('') + '</optgroup></select><span class="t12">Quyền áp dụng ngay khi lưu, không cần xuất bản.</span></div></div>';
-  h += '<div class="box"><div class="bx-b"><table class="dbt" style="font-size:13px">' + ['view', 'create_case', 'operate', 'design'].map(function (c) { return '<tr><td style="width:120px"><span class="capc cap-' + c + '">' + CAPN[c] + '</span></td><td style="color:#3B444D">' + CAPD[c].charAt(0).toUpperCase() + CAPD[c].slice(1) + '.' + (c === 'view' ? ' Không có quyền này vẫn thấy phiếu mình gửi, đang giữ hoặc theo dõi.' : c === 'operate' ? ' Không cần để xử lý bước của mình.' : c === 'design' ? ' Người tạo luôn có.' : '') + '</td></tr>'; }).join('') + '</table></div></div></div>';
+  h += '<div class="box"><div class="bx-b"><table class="dbt" style="font-size:13px">' + ['view', 'create_case', 'operate', 'design'].map(function (c) { return '<tr><td style="width:120px"><span class="capc cap-' + c + '">' + CAPN[c] + '</span></td><td style="color:#3B444D">' + CAPD[c].charAt(0).toUpperCase() + CAPD[c].slice(1) + '.' + (c === 'view' ? ' Không có quyền này vẫn thấy phiếu mình gửi, đã xử lý hoặc theo dõi.' : c === 'operate' ? ' Người xử lý bước cần quyền này, cùng với có tên ở bước. Không còn kết thúc được phiếu.' : c === 'design' ? ' Người tạo luôn có. Kết thúc được mọi phiếu của quy trình.' : c === 'design' ? ' Người tạo luôn có.' : '') + '</td></tr>'; }).join('') + '</table></div></div></div>';
   return h;
 }
 
 /* ================= W: teams ================= */
 function scrTeams() {
   var ids = Object.keys(data.T).filter(function (k) { return !data.T[k].del; }).map(Number), t = data.T[S.team] && !data.T[S.team].del ? data.T[S.team] : data.T[ids[0]];
-  if (!erp('manage_teams')) return '<div class="content"><div class="box"><div class="empty">' + ic('lock', 28, '#A2AAB3') + '<span class="b">Bạn chưa có quyền quản lý nhóm</span><span>Quyền ERP manage_teams của module Workflow.</span></div></div></div>';
-  var h = '<div class="content"><div class="ch"><div><h1>Nhóm</h1><div class="sub">Nhóm nhận phiếu ở hàng chờ và nhận quyền theo quy trình</div></div><div class="right"><button class="btn" data-act="modal" data-k="newteam">' + ic('plus', 16, '#fff', 2.6) + 'Tạo nhóm</button></div></div><div class="row" style="align-items:flex-start;gap:18px">';
-  h += '<div class="tlist">' + ids.map(function (k) { var x = data.T[k], uses = teamUses(k); return '<button class="titem" data-act="selteam" data-v="' + k + '" aria-current="' + (x === t) + '"><span class="tic">' + ic('users', 17) + '</span><span class="col"><span class="t14 b">' + esc(x.n) + '</span><span class="t12">' + x.m.length + ' người' + (uses.length ? ' · ' + uses.length + ' bước dùng' : '') + '</span></span></button>'; }).join('') + '</div>';
-  var tid = +Object.keys(data.T).filter(function (k) { return data.T[k] === t; })[0], uses = teamUses(tid);
-  h += '<div class="box" style="flex:1"><div class="bx-h"><span class="tic">' + ic('users', 17) + '</span><input class="inp" style="max-width:320px;font-weight:700" data-inp="tname" value="' + esc(t.n) + '" aria-label="Tên nhóm"><select class="fsel" data-chg="tunit" aria-label="Đơn vị"><option value="">Không thuộc đơn vị</option>' + Object.keys(UNITS).map(function (k) { return '<option value="' + k + '"' + (t.u === +k ? ' selected' : '') + '>' + esc(UNITS[k].n) + '</option>'; }).join('') + '</select><button class="btn ghost sm" style="margin-left:auto" data-act="modal" data-k="delteam">' + ic('trash', 14) + 'Xóa nhóm</button></div><div class="bx-b" style="display:flex;flex-direction:column;gap:14px">';
-  if (!t.m.length) h += '<div class="note amber">' + ic('alert', 16) + '<span>Nhóm chưa có ai. Phiếu vào hàng chờ của nhóm sẽ không ai nhận.</span></div>';
-  h += '<div><div class="sec" style="margin-bottom:4px">Thành viên <span class="c">' + t.m.length + '</span></div>' + t.m.map(function (id) { return '<div class="frow">' + av(id, 28) + '<span class="col"><span class="t14 b">' + esc(P(id).n) + '</span><span class="t12">' + esc(P(id).t) + ' · ' + esc(unitShort(P(id).u)) + '</span></span><button class="btn gray sm" data-act="tmdel" data-v="' + id + '">Bớt khỏi nhóm</button></div>'; }).join('') + '</div>';
-  h += '<div class="row" style="gap:8px"><select class="fsel" style="width:320px" data-chg="tmadd" aria-label="Thêm thành viên"><option value="">+ Thêm thành viên…</option>' + Object.keys(M).filter(function (k) { return t.m.indexOf(+k) < 0; }).map(function (k) { return '<option value="' + k + '">' + esc(M[k].n) + ' · ' + esc(M[k].t) + '</option>'; }).join('') + '</select><span class="t12">Tìm trong danh sách nhân viên đã đăng nhập Workflow ít nhất một lần (GET /members).</span></div>';
+  if (!erpTeam()) return '<div class="content"><div class="box"><div class="empty">' + ic('lock', 28, '#A2AAB3') + '<span class="b">Bạn chưa có quyền quản lý nhóm</span><span>Cần quyền ERP của module erp_workflow_team (create, update hoặc delete).</span></div></div></div>';
+  var h = '<div class="content"><div class="ch"><div><h1>Nhóm</h1><div class="sub">Nhóm được liệt kê làm người xử lý bước, người xem trường, và nhận quyền theo quy trình</div></div><div class="right">' + (erp('erp_workflow_team:create') ? '<button class="btn" data-act="modal" data-k="newteam">' + ic('plus', 16, '#fff', 2.6) + 'Tạo nhóm</button>' : '') + '</div></div><div class="row" style="align-items:flex-start;gap:18px">';
+  h += '<div class="tlist">' + ids.map(function (k) { var x = data.T[k], uses = teamUses(k); return '<button class="titem" data-act="selteam" data-v="' + k + '" aria-current="' + (x === t) + '"><span class="tic">' + ic('users', 17) + '</span><span class="col"><span class="t14 b">' + esc(x.n) + '</span><span class="t12">' + x.m.length + ' người' + (uses.length ? ' · ' + uses.length + ' chỗ dùng' : '') + '</span></span></button>'; }).join('') + '</div>';
+  var tu = erp('erp_workflow_team:update'), tdis = tu ? '' : ' disabled', tid = +Object.keys(data.T).filter(function (k) { return data.T[k] === t; })[0], uses = teamUses(tid);
+  h += '<div class="box" style="flex:1"><div class="bx-h"><span class="tic">' + ic('users', 17) + '</span><input class="inp" style="max-width:320px;font-weight:700" data-inp="tname" value="' + esc(t.n) + '" aria-label="Tên nhóm"' + tdis + '><select class="fsel" data-chg="tunit" aria-label="Đơn vị"' + tdis + '><option value="">Không thuộc đơn vị</option>' + Object.keys(UNITS).map(function (k) { return '<option value="' + k + '"' + (t.u === +k ? ' selected' : '') + '>' + esc(UNITS[k].n) + '</option>'; }).join('') + '</select>' + (erp('erp_workflow_team:delete') ? '<button class="btn ghost sm" style="margin-left:auto" data-act="modal" data-k="delteam">' + ic('trash', 14) + 'Xóa nhóm</button>' : '') + '</div><div class="bx-b" style="display:flex;flex-direction:column;gap:14px">';
+  if (!t.m.length) h += '<div class="note amber">' + ic('alert', 16) + '<span>Nhóm chưa có ai. Bước chỉ liệt kê nhóm này sẽ không ai xử lý được.</span></div>';
+  h += '<div><div class="sec" style="margin-bottom:4px">Thành viên <span class="c">' + t.m.length + '</span></div>' + t.m.map(function (id) { return '<div class="frow">' + av(id, 28) + '<span class="col"><span class="t14 b">' + esc(P(id).n) + '</span><span class="t12">' + esc(P(id).t) + ' · ' + esc(unitShort(P(id).u)) + '</span></span>' + (tu ? '<button class="btn gray sm" data-act="tmdel" data-v="' + id + '">Bớt khỏi nhóm</button>' : '') + '</div>'; }).join('') + '</div>';
+  if (tu) h += '<div class="row" style="gap:8px"><select class="fsel" style="width:320px" data-chg="tmadd" aria-label="Thêm thành viên"><option value="">+ Thêm thành viên…</option>' + Object.keys(M).filter(function (k) { return t.m.indexOf(+k) < 0; }).map(function (k) { return '<option value="' + k + '">' + esc(M[k].n) + ' · ' + esc(M[k].t) + '</option>'; }).join('') + '</select><span class="t12">Tìm trong danh sách nhân viên đã đăng nhập Workflow ít nhất một lần (GET /members).</span></div>';
   h += '<div><div class="sec" style="margin-bottom:6px">Đang được dùng ở</div>' + (uses.length ? uses.map(function (u) { return '<div class="row" style="gap:8px;padding:4px 0">' + wtag(u.w) + '<span class="t13">· ' + esc(u.what) + '</span></div>'; }).join('') : '<div class="t13">Chưa quy trình nào dùng nhóm này.</div>') + '</div>';
   return h + '</div></div></div></div>';
 }
@@ -1497,7 +1590,10 @@ function teamUses(tid) {
   var r = [];
   Object.keys(data.W).forEach(function (k) {
     var w = wf(+k);
-    w.cur.stages.forEach(function (s) { if (s.default_assignee && s.default_assignee.type === 'team' && s.default_assignee.id === +tid) r.push({ w: w.id, what: 'hàng chờ bước ' + s.name }); });
+    w.cur.stages.forEach(function (s) {
+      if (s.assignees && s.assignees.teams.indexOf(+tid) >= 0) r.push({ w: w.id, what: 'xử lý bước ' + s.name });
+      s.fields.forEach(function (sf) { if (sf.viewers && sf.viewers.teams.indexOf(+tid) >= 0) r.push({ w: w.id, what: 'xem trường ' + (fOf(w.cur, sf.field_key) || {}).label + ' ở bước ' + s.name }); });
+    });
     var cs = w.grants.filter(function (g) { return g.t === 'team' && g.id === +tid; }).map(function (g) { return CAPN[g.cap]; });
     if (cs.length) r.push({ w: w.id, what: 'quyền ' + cs.join(', ') });
   });
@@ -1514,21 +1610,15 @@ function modalHtml() {
   switch (S.modal) {
     case 'approve': return mhead('Duyệt bước ' + esc(st.name)) + '<div class="modal-b"><div class="note green">' + ic('check', 16) + '<span>Phiếu sẽ sang <b>' + esc(stOf(c.def, (nextEdge(c.def, v.sk, c.answers, 'approved') || {}).to_stage_key || v.sk).name) + '</b>.</span></div><div class="fld"><div class="fl"><label for="m-r">Ghi chú</label><span class="fo">không bắt buộc</span></div><textarea class="inp" id="m-r" data-inp="mr"></textarea></div></div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn grn" data-act="doapprove">' + ic('check', 16, '#fff', 2.6) + 'Duyệt</button></div>';
     case 'reject':
-      var e = nextEdge(c.def, v.sk, c.answers, 'rejected'), to = e && e.condition && e.condition.field_id === 'decision' ? stOf(c.def, e.to_stage_key) : null, toWho = to ? (to.kind === 'start' || to.assignment_mode === 'opener' ? c.by : (lastVisitOf(c, to.key) || {}).member) : null;
+      var e = nextEdge(c.def, v.sk, c.answers, 'rejected'), to = e && e.condition && e.condition.field_id === 'decision' ? stOf(c.def, e.to_stage_key) : null, toWho = to && to.assignees && to.assignees.opener ? c.by : null;
       return mhead('Không duyệt') + '<div class="modal-b">' + reasonBox('reject', 'Lý do', 'Người gửi đọc lý do này để sửa') + (to ? '<div class="note blue">' + ic('undo', 16) + '<span>Phiếu về bước <b>' + esc(to.name) + '</b>' + (toWho ? ' cho <b>' + esc(P(toWho).s) + '</b>' : '') + '. Người đó sửa rồi gửi lại, hoặc kết thúc phiếu.</span></div>' : '<div class="note amber">' + ic('alert', 16) + '<span>Quy trình chưa có đường Không duyệt: phiếu đứng ở bước này chờ người Điều hành kết thúc.</span></div>') + '</div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button>' + goBtn(to && toWho ? 'Trả lại cho ' + esc(P(toWho).s) : 'Không duyệt', 'danger', 'doreject') + '</div>';
     case 'back':
       var T = sendBackTargets(c, v); if (S.mf.to == null) S.mf.to = T.length ? T[T.length - 1].stage_id : null;
       return mhead('Trả lại bước trước') + '<div class="modal-b"><div class="fld"><div class="fl">Trả về bước</div><div class="seg2">' + T.map(function (t) { return '<button data-act="mto" data-v="' + t.stage_id + '" aria-pressed="' + (S.mf.to === t.stage_id) + '">' + esc(t.stage_name) + '</button>'; }).join('') + '</div></div>' + reasonBox('back', 'Lý do', 'Cần bổ sung gì') + '</div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button>' + goBtn('Trả lại', 'danger', 'doback') + '</div>';
-    case 'assign':
-      var tset = [], cand = [];
-      if (v.team) tset = [v.team]; else c.def.stages.forEach(function (x) { if (x.default_assignee && x.default_assignee.type === 'team' && tset.indexOf(x.default_assignee.id) < 0) tset.push(x.default_assignee.id); });
-      tset.forEach(function (t) { data.T[t].m.forEach(function (x) { if (cand.indexOf(x) < 0) cand.push(x); }); });
-      if (!cand.length || st.kind === 'approval') cand = Object.keys(M).map(Number).filter(function (x) { return x > 200; });
-      return mhead((v.member ? 'Chuyển người xử lý' : 'Giao cho') + ' · ' + esc(st.name)) + '<div class="modal-b"><div class="mpick">' + cand.filter(function (x) { return x !== v.member; }).map(function (x) { return '<button data-act="mpick" data-v="' + x + '" aria-pressed="' + (S.mf.to === x) + '">' + av(x, 28) + '<span class="col"><span class="t14 b">' + esc(P(x).n) + '</span><span class="t12">' + esc(P(x).t) + '</span></span></button>'; }).join('') + '</div><div class="t12">Danh sách từ GET /members?team_id=. Người được giao thấy phiếu ở Việc của tôi.</div></div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn" data-act="doassign"' + (S.mf.to ? '' : ' aria-disabled="true"') + '>Giao</button></div>';
     case 'cancel': return mhead('Kết thúc phiếu: Thất bại') + '<div class="modal-b"><div class="note amber">' + ic('alert', 16) + '<span>Phiếu dừng ở bước hiện tại và không mở lại được. Mọi người liên quan thấy lý do.</span></div>' + reasonBox('cancel', 'Lý do', 'Vì sao kết thúc') + '</div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button>' + goBtn('Kết thúc phiếu', 'danger', 'docancel') + '</div>';
     case 'newwf': var okw = S.mf.code && S.mf.name; return mhead('Tạo quy trình') + '<div class="modal-b"><div class="fgrid"><div class="fld"><div class="fl"><label for="m-code">Mã quy trình</label><span class="rq">*</span></div><input class="inp" id="m-code" data-inp="mcode" maxlength="32" value="' + esc(S.mf.code || '') + '" placeholder="vd TS"><div class="t12" style="margin-top:4px">Đầu mã phiếu: ' + esc((S.mf.code || 'TS').toUpperCase()) + '-261210094100</div></div><div class="fld"><div class="fl"><label for="m-name">Tên</label><span class="rq">*</span></div><input class="inp" id="m-name" data-inp="mname" value="' + esc(S.mf.name || '') + '" placeholder="vd Thanh lý tài sản"></div></div><div class="note blue">' + ic('info', 16) + '<span>Quy trình mới có bản nháp trống và chưa ai dùng được. Bạn có quyền Thiết kế; thêm bước, xuất bản rồi cấp quyền Tạo phiếu.</span></div></div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn" id="m-go" data-act="donewwf"' + (okw ? '' : ' aria-disabled="true"') + '>Tạo và mở thiết kế</button></div>';
     case 'newteam': return mhead('Tạo nhóm') + '<div class="modal-b"><div class="fld"><div class="fl"><label for="m-name">Tên nhóm</label><span class="rq">*</span></div><input class="inp" id="m-name" data-inp="mname" value="' + esc(S.mf.name || '') + '" placeholder="vd Nhóm Lab trung tâm"></div><div class="t12">Thêm thành viên sau khi tạo.</div></div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn" id="m-go" data-act="donewteam"' + (S.mf.name ? '' : ' aria-disabled="true"') + '>Tạo nhóm</button></div>';
-    case 'delteam': var tu = teamUses(S.team); return mhead('Xóa nhóm ' + esc(data.T[S.team].n) + '?') + '<div class="modal-b">' + (tu.length ? '<div class="note red">' + ic('alert', 16) + '<span>Nhóm đang được dùng ở ' + tu.length + ' chỗ (' + tu.map(function (x) { return esc(wf(x.w).code + ': ' + x.what); }).join('; ') + '). Xóa thì hàng chờ đó không ai nhận. Đề xuất server chặn khi còn dùng.</span></div>' : '<div class="t14">Nhóm bị xóa mềm; lịch sử phiếu vẫn giữ tên nhóm.</div>') + '</div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn danger" data-act="dodelteam">Xóa nhóm</button></div>';
+    case 'delteam': var tu = teamUses(S.team); return mhead('Xóa nhóm ' + esc(data.T[S.team].n) + '?') + '<div class="modal-b">' + (tu.length ? '<div class="note red">' + ic('alert', 16) + '<span>Nhóm đang được dùng ở ' + tu.length + ' chỗ (' + tu.map(function (x) { return esc(wf(x.w).code + ': ' + x.what); }).join('; ') + '). Xóa thì bước chỉ liệt kê nhóm này sẽ không ai xử lý. Đề xuất server chặn khi còn dùng.</span></div>' : '<div class="t14">Nhóm bị xóa mềm; lịch sử phiếu vẫn giữ tên nhóm.</div>') + '</div><div class="modal-f"><button class="btn gray" data-act="closemodal">Hủy</button><button class="btn danger" data-act="dodelteam">Xóa nhóm</button></div>';
     case 'conflict': return mhead('Bản nháp đã thay đổi') + '<div class="modal-b"><div class="note amber">' + ic('alert', 16) + '<span><b>Hữu Phước</b> lưu bản nháp lúc 9:40, sau khi bạn mở. Server trả <code>409 DRAFT_CHANGED</code>; thay đổi của bạn chưa được lưu.</span></div><div class="t14">Tải lại để lấy bản mới nhất (mất thay đổi chưa lưu của bạn), hoặc ở lại để xem và ghi lại thay đổi của mình trước.</div></div><div class="modal-f"><button class="btn gray" data-act="stay">Ở lại</button><button class="btn" data-act="reloaddraft">Tải lại bản nháp</button></div>';
     case 'published': var w2 = wf(S.p.wf); return mhead('Đã xuất bản bản ' + w2.cur.version_no) + '<div class="modal-b"><div class="note green">' + ic('check', 16) + '<span>Phiếu mới của <b>' + esc(w2.name) + '</b> chạy theo bản ' + w2.cur.version_no + '. ' + S.mf.running + ' phiếu đang chạy giữ bản cũ đến khi xong.</span></div>' + (w2.grants.some(function (g) { return g.cap === 'create_case'; }) ? '' : '<div class="note amber">' + ic('key', 16) + '<span>Chưa ai có quyền Tạo phiếu. Cấp ở tab Quyền.</span></div>') + '</div><div class="modal-f"><button class="btn gray" data-act="closemodal">Đóng</button><button class="btn" data-act="grants" data-v="' + w2.id + '">Mở Quyền</button></div>';
   }
@@ -1584,9 +1674,6 @@ function onClick(ev) {
     case 'case': S.p = { id: +a.getAttribute('data-id') }; S.scr = 'case'; S.form = {}; S.hl = {}; S.ctab = 'cm'; S.cint = false; render(true); break;
     case 'fst': S.f.status = a.getAttribute('data-v'); render(); break;
     case 'fod': S.f.overdue = !S.f.overdue; render(); break;
-    case 'claim':
-      ev.stopPropagation(); c = data.C[+a.getAttribute('data-id')]; v = c.visits.filter(function (x) { return x.id === +a.getAttribute('data-v'); })[0];
-      claim(me(), c, v, new Date(NOW)); after('Bạn đã nhận ' + c.code + '. Phiếu chuyển sang Việc của tôi.'); break;
     /* case detail */
     case 'ctab': S.ctab = a.getAttribute('data-v'); render(true); break;
     case 'cint': S.cint = a.getAttribute('data-v') === '1'; render(); break;
@@ -1605,17 +1692,16 @@ function onClick(ev) {
       var miss = s.fields.filter(function (sf) { var f = fOf(c.def, sf.field_key), x = curVal(c, f.id); return sf.required && sf.editable && (x == null || x === '' || (Array.isArray(x) && !x.length)); }).map(function (sf) { return fOf(c.def, sf.field_key).id; });
       var mck = s.checklist.filter(function (it) { return it.required && !v.ck[it.id]; }).map(function (it) { return it.id; });
       if (miss.length || mck.length) { S.hl = {}; miss.forEach(function (x) { S.hl['f' + x] = 1; }); mck.forEach(function (x) { S.hl['c' + x] = 1; }); after(miss.length ? 'Điền ' + miss.length + ' trường bắt buộc đang tô đỏ' + (mck.length ? ' và tick ' + mck.length + ' việc tô vàng' : '') : 'Tick ' + mck.length + ' việc bắt buộc đang tô vàng'); break; }
+      if (S.race) { complete(202, c, v, new Date(NOW.getTime() - 60000), { 15: ['Kẹt giấy, trục cuốn mòn'], 16: 'Hướng dẫn từ xa' }); S.race = false; S.form = {}; S.hl = {}; after('Phiếu đã chuyển bước. Đang tải lại. (409 VISIT_NOT_OPEN: Hữu Phước đã hoàn thành trước)'); break; }
       var ans = {}; Object.keys(S.form).forEach(function (k) { ans[k] = S.form[k]; });
       var r = complete(me(), c, v, new Date(NOW), Object.keys(ans).length ? ans : null); S.form = {}; S.hl = {};
       after(r.error ? 'Quy trình chưa cấu hình bước tiếp theo, liên hệ người quản lý quy trình.' : c.status === 'completed' ? 'Phiếu đã hoàn thành' : 'Đã chuyển sang ' + r.to.name); break;
     case 'modal': S.modal = a.getAttribute('data-k'); S.mf = {}; if (S.modal === 'newwf') S.mf = { code: '', name: '' }; render(); var f1 = document.querySelector('.modal textarea, .modal input'); if (f1) f1.focus(); break;
     case 'qr': S.mf.r = a.getAttribute('data-v') + '. '; render(); var ta = document.getElementById('m-r'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } break;
     case 'mto': S.mf.to = +a.getAttribute('data-v'); render(); break;
-    case 'mpick': S.mf.to = +a.getAttribute('data-v'); render(); break;
-    case 'doapprove': c = curCase(); v = mainVisit(c); r = approve(me(), c, v, new Date(NOW), (S.mf.r || '').trim()); S.modal = null; after('Đã duyệt. Phiếu sang ' + r.to.name); break;
+    case 'doapprove': c = curCase(); v = mainVisit(c); r = approve(me(), c, v, new Date(NOW), (S.mf.r || '').trim()); S.modal = null; after(r.waiting ? 'Đã duyệt. Còn ' + r.waiting + ' người chưa duyệt.' : 'Đã duyệt. Phiếu sang ' + r.to.name); break;
     case 'doreject': c = curCase(); v = mainVisit(c); r = reject(me(), c, v, new Date(NOW), S.mf.r.trim()); S.modal = null; after(r.stuck ? 'Đã ghi Không duyệt. Phiếu đứng ở bước này.' : 'Đã trả lại, phiếu về ' + r.to.name); break;
     case 'doback': c = curCase(); v = mainVisit(c); var tn = stById(c.def, S.mf.to).name; sendBack(me(), c, v, S.mf.to, S.mf.r.trim(), new Date(NOW)); S.modal = null; after('Đã trả lại về ' + tn); break;
-    case 'doassign': c = curCase(); v = mainVisit(c); assign(me(), c, v, S.mf.to, new Date(NOW)); S.modal = null; after('Đã giao cho ' + P(S.mf.to).s); break;
     case 'docancel': cancelCase(me(), curCase(), S.mf.r.trim(), new Date(NOW)); S.modal = null; after('Phiếu đã kết thúc: Thất bại'); break;
     case 'upload': c = curCase(); addFile(me(), c, 'anh-' + (c.files.length + 1) + '.jpg', new Date(NOW)); after('Đã tải lên: lấy upload URL, PUT lên kho, ghi nhận tệp'); break;
     /* create */
@@ -1623,7 +1709,7 @@ function onClick(ev) {
     case 'cprio': S.form.prio = a.getAttribute('data-v'); render(); break;
     case 'cfile': S.form.files = (S.form.files || []).concat(['anh-hien-trang-' + ((S.form.files || []).length + 1) + '.jpg']); render(); break;
     case 'createcase':
-      var w = wf(+a.getAttribute('data-v')), st0 = w.cur.stages.filter(function (x) { return x.kind === 'start'; })[0], hl = {};
+      var w = wf(+a.getAttribute('data-v')), st0 = openingStage(w.cur) || { fields: [] }, hl = {};
       if (!(S.form.title || '').trim()) hl.title = 1;
       st0.fields.forEach(function (sf) { var f = fOf(w.cur, sf.field_key), x = S.form[f.id]; if (sf.required && (x == null || x === '' || (Array.isArray(x) && !x.length))) hl['f' + f.id] = 1; });
       if (Object.keys(hl).length) { S.hl = hl; after('Điền ' + Object.keys(hl).length + ' mục bắt buộc đang tô đỏ'); break; }
@@ -1643,18 +1729,24 @@ function onClick(ev) {
       S.p = { wf: id }; S.scr = 'design'; S.dz = { tab: 'flow', sel: null }; S.modal = null; render(true); toast('Đã tạo ' + name + ' với bản nháp trống'); break;
     /* designer */
     case 'dztab': S.dz.tab = a.getAttribute('data-v'); S.dz.sel = null; render(true); break;
-    case 'selstage': S.dz.sel = { t: 'stage', k: a.getAttribute('data-k') }; render(); break;
+    case 'selstage': S.dz.sel = { t: 'stage', k: a.getAttribute('data-k') }; S.dz.fv = null; render(); break;
     case 'seledge': S.dz.sel = { t: 'edge', k: a.getAttribute('data-k') }; render(); break;
     case 'selfield': S.dz.sel = { t: 'field', k: a.getAttribute('data-k') }; render(); break;
     case 'selprob': var pb = S.dz.probs[+a.getAttribute('data-i')]; if (pb.stage_key) { S.dz.sel = { t: 'stage', k: pb.stage_key }; S.dz.tab = 'flow'; render(); } break;
     case 'addstage':
       d = dzDef(); var kind = a.getAttribute('data-v'), nmS = { task: 'Bước mới', approval: 'Duyệt mới', start: 'Gửi yêu cầu', end: 'Hoàn thành' }[kind], key = uniqKey(d, slug(nmS), d.stages);
-      var ns = ST(null, key, nmS, kind, kind === 'approval' ? { scope: 'case_branch' } : kind === 'task' ? { mode: 'manual' } : {}); delete ns.id;
+      var ns = ST(null, key, nmS, kind, kind === 'approval' ? { scope: 'case_branch' } : {}); delete ns.id;
       if (kind === 'start') d.stages.unshift(ns); else if (kind === 'end') d.stages.push(ns); else { var endI = d.stages.findIndex(function (x) { return x.kind === 'end'; }); d.stages.splice(endI < 0 ? d.stages.length : endI, 0, ns); }
       S.dz.sel = { t: 'stage', k: key }; editDraft(); render(); setTimeout(function () { var n = document.getElementById('s-name'); if (n) { n.focus(); n.select(); } }, 0); break;
     case 'delstage': d = dzDef(); s = selStage(); d.stages.splice(d.stages.indexOf(s), 1); d.edges = d.edges.filter(function (x) { return x.from_stage_key !== s.key && x.to_stage_key !== s.key; }); S.dz.sel = null; editDraft(); after('Đã xóa bước ' + s.name + ' và các đường nối'); break;
-    case 'skind': s = selStage(); s.kind = a.getAttribute('data-v'); s.approval_policy = s.kind === 'approval' ? 'first' : null; if (s.kind === 'approval' && s.assignment_mode !== 'fixed') { s.assignment_mode = 'fixed'; s.assignment_scope = 'case_branch'; s.default_assignee = null; } editDraft(); render(); break;
-    case 'smode': s = selStage(); var m = a.getAttribute('data-v'); if (m === 'branch') { s.assignment_mode = 'fixed'; s.assignment_scope = 'case_branch'; s.default_assignee = null; } else { s.assignment_mode = m; s.assignment_scope = 'shared'; if (m !== 'fixed' && m !== 'claim') s.default_assignee = null; if (m === 'claim' && s.default_assignee && s.default_assignee.type !== 'team') s.default_assignee = null; if (m === 'fixed' && s.default_assignee && s.default_assignee.type !== 'member') s.default_assignee = null; } editDraft(); render(); break;
+    case 'skind': s = selStage(); s.kind = a.getAttribute('data-v'); s.approval_policy = s.kind === 'approval' ? 'first' : null; if (s.kind === 'start' || s.kind === 'end') { s.assignees = null; s.assignment_scope = 'shared'; } editDraft(); render(); break;
+    case 'apmode': s = selStage(); if (a.getAttribute('data-v') === 'branch') { s.assignees = null; s.assignment_scope = 'case_branch'; } else { s.assignees = s.assignees || PE(); s.assignment_scope = 'shared'; } editDraft(); render(); break;
+    case 'asflag': s = selStage(); s.assignees = s.assignees || PE(); var fl = a.getAttribute('data-v'); s.assignees[fl] = !s.assignees[fl]; editDraft(); render(); break;
+    case 'sbranch': s = selStage(); s.assignment_scope = s.assignment_scope === 'case_branch' ? 'shared' : 'case_branch'; editDraft(); render(); break;
+    case 'asdel': s = selStage(); pDel(s.assignees, a.getAttribute('data-t'), +a.getAttribute('data-id')); editDraft(); render(); break;
+    case 'fvopen': s = selStage(); var fvk = s.key + ':' + a.getAttribute('data-i'); S.dz.fv = S.dz.fv === fvk ? null : fvk; render(); break;
+    case 'fvdel': s = selStage(); sf = s.fields[+a.getAttribute('data-i')]; pDel(sf.viewers, a.getAttribute('data-t'), +a.getAttribute('data-id')); if (!sf.viewers.members.length && !sf.viewers.teams.length) sf.viewers = null; editDraft(); render(); break;
+    case 'fvall': s = selStage(); s.fields[+a.getAttribute('data-i')].viewers = null; editDraft(); render(); break;
     case 'spol': selStage().approval_policy = a.getAttribute('data-v'); editDraft(); render(); break;
     case 'sfed': s = selStage(); var sf = s.fields[+a.getAttribute('data-i')]; sf.editable = !sf.editable; if (!sf.editable) sf.required = false; editDraft(); render(); break;
     case 'sfreq': s = selStage(); sf = s.fields[+a.getAttribute('data-i')]; sf.required = !sf.required; editDraft(); render(); break;
@@ -1663,7 +1755,7 @@ function onClick(ev) {
     case 'ckreq': s = selStage(); var it = s.checklist[+a.getAttribute('data-i')]; it.required = !it.required; editDraft(); render(); break;
     case 'ckdel': s = selStage(); s.checklist.splice(+a.getAttribute('data-i'), 1); editDraft(); render(); break;
     case 'edgeadd': d = dzDef(); s = selStage(); var tgt = d.stages.filter(function (x) { return x.key !== s.key && x.kind !== 'start'; }); var ne = { key: uniqKey(d, 'e-' + s.key, d.edges), from_stage_key: s.key, to_stage_key: (tgt[d.stages.indexOf(s)] || tgt[tgt.length - 1] || s).key, priority: 2, condition: null, is_fallback: false, label: '' }; d.edges.push(ne); S.dz.sel = { t: 'edge', k: ne.key }; editDraft(); render(); break;
-    case 'addrej': d = dzDef(); s = selStage(); var stt = d.stages.filter(function (x) { return x.kind === 'start'; })[0]; var re = { key: uniqKey(d, 'e-' + s.key + '-khong-duyet', d.edges), from_stage_key: s.key, to_stage_key: stt ? stt.key : d.stages[0].key, priority: 1, condition: { field_id: 'decision', op: 'eq', value: 'rejected' }, is_fallback: false, label: 'Không duyệt' }; d.edges.push(re); S.dz.sel = { t: 'edge', k: re.key }; editDraft(); after('Đã thêm đường Không duyệt về ' + (stt ? stt.name : '') + '. Đổi bước đích nếu cần.'); break;
+    case 'addrej': d = dzDef(); s = selStage(); var stt = openingStage(d) || startOf(d); var re = { key: uniqKey(d, 'e-' + s.key + '-khong-duyet', d.edges), from_stage_key: s.key, to_stage_key: stt ? stt.key : d.stages[0].key, priority: 1, condition: { field_id: 'decision', op: 'eq', value: 'rejected' }, is_fallback: false, label: 'Không duyệt' }; d.edges.push(re); S.dz.sel = { t: 'edge', k: re.key }; editDraft(); after('Đã thêm đường Không duyệt về ' + (stt ? stt.name : '') + '. Đổi bước đích nếu cần.'); break;
     case 'emode': e = selEdge(); m = a.getAttribute('data-v'); e.is_fallback = m === 'fallback'; d = dzDef();
       e.condition = m === 'decision' ? { field_id: 'decision', op: 'eq', value: 'approved' } : m === 'field' ? { field_id: d.fields[0] ? d.fields[0].id || d.fields[0].key : null, op: 'eq', value: null } : null;
       if (m === 'fallback') e.priority = 9; e.label = ''; editDraft(); render(); break;
@@ -1694,9 +1786,9 @@ function onClick(ev) {
     case 'grsave': w = wf(S.p.wf); w.grants = clone(S.gr); S.grDirty = false; after('Đã lưu quyền (PUT grants: ' + w.grants.length + ' dòng)'); break;
     /* teams */
     case 'selteam': S.team = +a.getAttribute('data-v'); render(); break;
-    case 'tmdel': var tm = data.T[S.team], mid = +a.getAttribute('data-v'); tm.m.splice(tm.m.indexOf(mid), 1); after('Đã bớt ' + P(mid).s + '. Bước họ đã nhận vẫn ở lại với họ.'); break;
-    case 'donewteam': var tid = 10 + Object.keys(data.T).length; data.T[tid] = { n: S.mf.name.trim(), u: null, m: [] }; S.team = tid; S.modal = null; after('Đã tạo nhóm. Thêm thành viên bên dưới.'); break;
-    case 'dodelteam': data.T[S.team].del = true; S.modal = null; S.team = 1; after('Đã xóa nhóm (xóa mềm)'); break;
+    case 'tmdel': if (!erp('erp_workflow_team:update')) break; var tm = data.T[S.team], mid = +a.getAttribute('data-v'); tm.m.splice(tm.m.indexOf(mid), 1); after('Đã bớt ' + P(mid).s + '. Các bước liệt kê nhóm thôi tính người này ngay.'); break;
+    case 'donewteam': if (!erp('erp_workflow_team:create')) break; var tid = 10 + Object.keys(data.T).length; data.T[tid] = { n: S.mf.name.trim(), u: null, m: [] }; S.team = tid; S.modal = null; after('Đã tạo nhóm. Thêm thành viên bên dưới.'); break;
+    case 'dodelteam': if (!erp('erp_workflow_team:delete')) break; data.T[S.team].del = true; S.modal = null; S.team = 1; after('Đã xóa nhóm (xóa mềm)'); break;
   }
 }
 function onInput(ev) {
@@ -1731,8 +1823,8 @@ function onChange(ev) {
     switch (k) {
       case 'fwf': S.f.wf = +v; break;
       case 'fprio': S.f.prio = v; break;
-      case 'steam': s = selStage(); s.default_assignee = v ? TA(+v) : null; editDraft(); break;
-      case 'smember': s = selStage(); s.default_assignee = v ? MA(+v) : null; editDraft(); break;
+      case 'asadd': if (!v) return; s = selStage(); s.assignees = pAdd(s.assignees, v); editDraft(); break;
+      case 'fvadd': if (!v) return; s = selStage(); var sf2 = s.fields[+a.getAttribute('data-i')]; sf2.viewers = pAdd(sf2.viewers, v); editDraft(); break;
       case 'sfadd': if (!v) return; s = selStage(); s.fields.push({ field_key: v, editable: true, required: false }); editDraft(); break;
       case 'eto': selEdge().to_stage_key = v; editDraft(); break;
       case 'efield': e = selEdge(); e.condition = { field_id: +v, op: 'eq', value: null }; e.label = ''; editDraft(); break;
